@@ -1,0 +1,339 @@
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:var(--sc-space-6);-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark;scrollbar-color:var(--sc-divider) var(--sc-canvas)}
+body{margin:0;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+::selection{background:var(--sc-accent);color:var(--sc-on-accent)}
+h1,h2,h3,h4,p,ul{margin:0}
+ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block;max-width:100%;overflow:visible}
+.sc-mono,.say,.lead{text-wrap:balance}
+.shell{max-width:var(--sc-content-max);margin:auto;padding-inline:var(--sc-gutter)}
+.caps{text-transform:uppercase}
+.flame{color:var(--sc-accent)}
+.skip{position:absolute;left:var(--sc-gutter);top:-80px;z-index:2;background:var(--sc-accent);color:var(--sc-on-accent);padding:12px 16px;font-weight:600}
+.skip:focus{top:12px}
+
+/* Header */
+.top{max-width:none;border-bottom:1px solid var(--sc-rule);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:79px}
+.brand{display:flex;align-items:center;gap:11px;min-height:var(--sc-hit);white-space:nowrap;font-weight:700;font-size:22px;letter-spacing:-.03em}
+.brand svg{width:40px;height:auto}
+.top nav{display:flex;gap:8px;margin-right:-12px}
+.top nav a{display:flex;align-items:center;min-height:var(--sc-hit);padding-inline:12px;font-size:15px;transition:color var(--sc-motion-fast)}
+.top nav a:hover{color:var(--sc-accent)}
+
+/* Hero: a poster. The face fills it, the name lies across the chest, and the flags spell the name down the edge. */
+.hero{position:relative;z-index:1;--tail:600;--band:clamp(40px,5.4vw,96px);--head:clamp(28px,min(3.6vw,5svh),56px);overflow-x:clip}
+/* The lines in front: they run over the name, and where the screen does not hold, over what comes next. */
+.first{position:relative;z-index:1}
+.drip{position:absolute;left:0;top:0;width:calc(100% - var(--band));height:calc(100% + var(--tail)*1px);image-rendering:pixelated;pointer-events:none}
+.hero-in{position:relative;display:grid;grid-template:"lead" auto "nodes" 1fr "name" auto/minmax(0,1fr);height:clamp(600px,calc(100svh - 79px),1120px);padding:var(--head) calc(var(--band) + 24px) clamp(44px,calc(24svh - 118px),124px) var(--sc-gutter)}
+.hero h1{grid-area:name;--sc-display-size:min(14.9vw,30svh);margin:0 0 0 -.035em}
+.beat{display:inline-block;animation:rise var(--sc-motion-reveal) var(--sc-ease) both}
+.beat.flame{animation-delay:90ms}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.lead{grid-area:lead;align-self:start;font-size:clamp(22px,min(2.15vw,3.6svh),36px);line-height:1.08;letter-spacing:-.03em;font-weight:650;max-width:9.4em}
+/* --at and --eye: where the mask is. --zoom: its size for the height of the screen, --wide: the most for the width, or --fit: only for the width. --tail: how far the lines hang below. */
+.diver{position:absolute;inset:0 var(--band) 0 0;pointer-events:none;container-type:size;--at:51%;--eye:28.5%;--zoom:1.56;--wide:.93;--fit:0;--melt:.3;--size:min(1cqh*var(--zoom),1cqw*var(--wide))}
+.diver canvas{display:block;width:100%;height:calc(100% + var(--tail)*1px);image-rendering:pixelated}
+/* The still picture, where there are no scripts or no WebGL */
+.diver::before{content:"";display:none;position:absolute;inset:0 auto 0 var(--at);aspect-ratio:300/274;transform:translateX(-50%);background:url("diver.png") 0/100% 100%;image-rendering:pixelated}
+.diver.flat::before{display:block}
+.diver.flat canvas{visibility:hidden}
+@media(scripting:none){.diver::before{display:block}}
+/* The frame rides on the mask, and the corner says which project it shows. */
+.track{position:absolute;left:calc(var(--at) - 24*var(--size));top:calc(var(--eye) - 15.6*var(--size));width:calc(48*var(--size));height:calc(31.2*var(--size));translate:var(--fx,0) var(--fy,0);border:2px solid var(--sc-text);--m:linear-gradient(#000 0 0);-webkit-mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;-webkit-mask-repeat:no-repeat;mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;mask-repeat:no-repeat}
+.tag{position:absolute;right:24px;top:var(--head);width:clamp(172px,13.2vw,230px);white-space:nowrap}
+.tag .name{font-size:clamp(20px,1.7vw,28px);font-weight:750;line-height:1.1;letter-spacing:-.03em;text-transform:uppercase}
+.tag .note{margin-top:4px;font-size:15px;line-height:1.3;color:var(--sc-muted)}
+.stack{display:grid;align-items:center}
+.stack>*{grid-area:1/1;clip-path:inset(100% 0 0);transition:clip-path var(--sc-motion-panel) var(--sc-ease)}
+.stack>.on{clip-path:inset(-4px);transition:none;animation:wipe var(--sc-motion-panel) var(--sc-ease)}
+@keyframes wipe{from{clip-path:inset(0 0 100%)}}
+/* Morse: the line of the project, bar by bar */
+.code{position:absolute;right:24px;top:calc(var(--head) + 78px);width:clamp(172px,13.2vw,230px);align-items:start}
+.code svg{width:100%;fill:var(--sc-text)}
+.map-nodes{grid-area:nodes;position:relative;display:grid;grid-template-columns:max-content;align-self:start;justify-self:start;margin:clamp(6px,calc(3.4svh - 12px),30px) 0 0 -8px}
+.node{display:flex;align-items:center;gap:11px;min-height:36px;padding:0 14px 0 8px;font-size:15px;font-weight:600;line-height:1.15;transition:background var(--sc-motion-fast),color var(--sc-motion-fast),border-color var(--sc-motion-fast)}
+.node .glyph{flex:none;width:24px;height:24px;color:var(--sc-accent)}
+.node:is(:focus-visible,.now){background:var(--sc-accent);color:var(--sc-on-accent)}
+.node:is(:focus-visible,.now) .glyph{color:var(--sc-on-accent)}
+/* A finger leaves :hover behind, so only a real pointer lights a part. */
+@media(hover:hover){.also a:hover{color:var(--sc-accent)}.node:hover{background:var(--sc-accent);color:var(--sc-on-accent)}.node:hover .glyph{color:var(--sc-on-accent)}.card:hover{outline:2px solid var(--sc-accent);outline-offset:-2px}.card.feature:hover{outline-color:var(--sc-text)}}
+
+.back{grid-area:nodes;align-self:start;margin-top:22px}
+
+/* Signal flags */
+.flags{position:absolute;width:0;height:0}
+.w{fill:#fff}.f{fill:var(--ff,var(--sc-accent))}.s{fill:var(--fs,var(--sc-carbon))}.g{fill:var(--fg,var(--sc-divider))}.k{fill:var(--fk,var(--sc-canvas))}
+.hoist,.hoist span{display:flex;gap:var(--g,4px)}
+.hoist>span+span{margin-left:var(--g,4px)}
+.hoist svg{width:var(--z,20px);height:var(--z,20px);shape-rendering:crispEdges}
+.hoist.down{position:absolute;inset:0 0 0 auto;width:var(--band);flex-direction:column;align-items:center;justify-content:space-between;gap:0;padding-block:clamp(16px,2.4vh,26px);background:var(--sc-accent);--z:calc(var(--band)*.62);--ff:var(--sc-canvas);--fg:#fff;--fk:transparent}
+.hoist.down .i{--fk:var(--sc-canvas)}
+.hoist.down span{display:contents}
+.hoist.wide{flex-basis:100%;--g:clamp(4px,.9vw,14px);--fk:var(--sc-surface)}
+.hoist.wide span{display:contents}
+.hoist.wide i{flex:1;font-style:normal}
+.hoist.wide svg{width:100%;height:auto}
+.hoist.wide b{display:block;margin-top:10px;font:500 13px/1 var(--sc-font-mono);color:var(--sc-muted)}
+
+/* Marks */
+.glyph path{fill:none;stroke:currentColor;stroke-linecap:square;stroke-width:2.5}
+.node .glyph path{stroke-dasharray:1 1;animation:draw var(--sc-motion-reveal) var(--sc-ease) both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.map-nodes li:nth-child(1) path{animation-delay:200ms}.map-nodes li:nth-child(2) path{animation-delay:260ms}.map-nodes li:nth-child(3) path{animation-delay:320ms}
+.map-nodes li:nth-child(4) path{animation-delay:380ms}.map-nodes li:nth-child(5) path{animation-delay:440ms}.map-nodes li:nth-child(n+6) path{animation-delay:500ms}
+
+/* Projects: each one is a poster with its symbol as a solid block */
+.work{position:relative;scroll-margin-top:calc(var(--sc-space-6)*-1);background:var(--sc-canvas);border-top:1px solid var(--sc-rule);padding:clamp(56px,5.6vw,88px) 0 calc(min(190px,20svh) + 12px)}
+/* The names end where the glow of the last screen begins, and that is half as high on a phone. */
+@media(max-width:760px){.work{padding-bottom:calc(10svh + 24px)}}
+.work h2{--sc-section-size:clamp(50px,8.6vw,136px);margin:0 0 clamp(26px,3vw,44px) -.03em;line-height:.86}
+.group{border-top:1px solid var(--sc-rule);padding:14px 0;color:var(--sc-accent);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.row:has(+:not(.row),+.row .group) .cards{margin-bottom:clamp(28px,3vw,44px)}
+/* Work in the projects of others: only their names and how often */
+.also{border-top:1px solid var(--sc-rule)}
+.also h3{max-width:none;padding:18px 0 4px}
+.also ul{display:flex;flex-wrap:wrap;gap:0 clamp(22px,3.4vw,56px);margin:clamp(2px,.6vw,10px) 0 0 -.03em;font-size:clamp(min(34px,8.4vw),5.4vw,79px);font-weight:750;line-height:1.08;letter-spacing:-.045em;text-transform:uppercase}
+.also a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 .24em;transition:color var(--sc-motion-fast)}
+.also .sc-mark{margin:0;font-size:clamp(13px,.24em,30px);font-weight:600;letter-spacing:-.01em;text-transform:none}
+.card{position:relative;overflow:hidden;overflow:clip;grid-column:span 2;display:grid;align-items:end;min-height:clamp(430px,38vw,620px);background:var(--sc-canvas);border:1px solid var(--sc-divider)}
+.pair .card{grid-column:span 3}
+.one .card{grid-column:1/-1;min-height:clamp(460px,47vw,760px)}
+.art{position:absolute;inset:0}
+.art canvas,.over{display:block;width:100%;height:100%;image-rendering:pixelated}
+.over{position:absolute;inset:0;pointer-events:none}
+.over[hidden]{display:none}
+.art .glyph{display:none;position:absolute;left:50%;top:23%;width:auto;height:34%;transform:translate(-50%,-50%);color:var(--sc-accent)}
+.flat .art .glyph{display:block}
+@media(scripting:none){.art .glyph{display:block}}
+/* The first project is the one feature block: a Flame poster with a white block. */
+.card.feature{background:var(--sc-accent);color:var(--sc-on-accent);border-color:var(--sc-accent)}
+.card.feature .links a:hover{color:var(--sc-text)}
+.card.feature .links a:focus-visible{outline-color:var(--sc-on-accent)}
+.card.feature .art .glyph{color:var(--sc-text);left:80%}
+@media(max-aspect-ratio:1/1) and (max-width:700px){.card.feature .art .glyph{left:50%}}
+.feature .tape{--ff:var(--sc-canvas)}
+/* Each card carries its own name as a tape of flags. */
+.tape{position:absolute;right:-1px;top:-1px;gap:0;--z:16px}
+.tape span{gap:0}
+.tape>span+span{margin-left:8px}
+.feature .tape{--z:26px}
+/* A grid item takes z-index without a position, so the link of the name covers the whole card and not only this part. */
+.in{z-index:1;padding:clamp(18px,2vw,30px);padding-bottom:clamp(8px,1vw,14px)}
+.card h4{font-size:clamp(38px,3.9vw,64px);font-weight:750;line-height:.86;letter-spacing:-.045em;text-transform:uppercase}
+.pair h4{font-size:clamp(42px,5.4vw,79px)}
+.feature h4{font-size:clamp(58px,12vw,192px);margin-left:-.03em}
+.card h4 a::after{content:"";position:absolute;inset:0}
+.card h4 a:focus-visible{outline:0}
+.card:has(h4 a:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
+/* Where a link leads, and where the keyboard is, the marker lies there at once. */
+:is(.card:target,:is(.card,.also li):has(:focus-visible)) .sc-mark{--sc-ink:100%!important}
+.say{max-width:33em;margin:14px 0 6px;font-size:16px;line-height:1.42;color:var(--sc-muted)}
+.feature .say{font-size:clamp(17px,1.5vw,22px);margin-top:22px;color:inherit}
+/* Words at the start of a line stay in line with those below them, and the marker hangs out. */
+.sc-mark.start{margin-left:-.2em}
+/* The scroll has stopped half way, and the marker runs on from there to the end of its words. */
+.sc-mark.done{animation:done 420ms var(--sc-ease)}
+@keyframes done{from{--sc-ink:var(--from)}}
+/* On Flame the marker is ink. */
+.feature .sc-mark{--sc-accent:var(--sc-canvas);--sc-on-accent:var(--sc-focus);--sc-quiet:var(--sc-canvas)}
+.links{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-inline:-10px}
+.links a{display:flex;align-items:center;min-height:var(--sc-hit);padding-inline:10px;font-size:15px;font-weight:600;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;transition:color var(--sc-motion-fast)}
+.links a:hover{color:var(--sc-accent)}
+.state{margin-left:auto;padding-inline:10px;text-transform:uppercase;color:var(--sc-accent)}
+
+/* Bring your own model: each square is a question, and it falls to no, to yes or to the reader. --fit is the size that fits the window (scene.js). */
+.decide{--fit:1;border-top:1px solid var(--sc-rule);margin-bottom:clamp(28px,3vw,44px)}
+.decide>.pin{display:grid;grid-template:"title title" auto "own own" auto "tell asked" auto "piles piles" minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(24px,4vw,72px);padding-block:clamp(18px,3svh,34px)}
+.decide h3{grid-area:title;--sc-section-size:calc(min(7.2vw,13svh)*var(--fit));margin-left:-.03em;line-height:.9}
+.own{grid-area:own;margin:calc(10px*var(--fit)) 0 calc(min(3.4svh,30px)*var(--fit));font-size:calc(clamp(17px,1.7vw,26px)*var(--fit));line-height:1.3;color:var(--sc-muted)}
+/* The scene moves its markers itself. */
+.decide .sc-mark{animation:none}
+.tell{grid-area:tell;display:grid;grid-template-columns:1fr auto;align-items:center;align-content:start}
+.decide .links{margin-right:-10px}
+.decide h4{font-size:calc(clamp(30px,3.4vw,56px)*var(--fit));font-weight:750;line-height:.9;letter-spacing:-.045em;text-transform:uppercase}
+.decide h4 a:hover{color:var(--sc-accent)}
+.acts{grid-column:1/-1;grid-row:2;display:grid;gap:12px;margin:calc(8px*var(--fit)) 0 0;padding:0;list-style:none;font-size:calc(clamp(17px,1.5vw,23px)*var(--fit));line-height:1.45;color:var(--sc-muted);text-wrap:pretty}
+.asked{grid-area:asked;align-self:start;padding:calc(16px*var(--fit)) 18px calc(14px*var(--fit));background:var(--sc-tile);border:1px solid var(--sc-divider);font-size:calc(clamp(16px,1.25vw,19px)*var(--fit));line-height:1.35}
+.asked .sc-mono{color:var(--sc-muted)}
+.asked dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;margin:8px 0 10px}
+.asked dt{color:var(--sc-muted)}
+.asked dd{margin:0;font-weight:600}
+.verdict{font-weight:700}
+.verdict.ask{color:var(--sc-accent)}
+.piles{grid-area:piles;position:relative;display:grid;grid-template:minmax(calc(170px*var(--fit)),1fr) auto/repeat(3,minmax(0,1fr));gap:0 clamp(12px,2.6vw,44px);margin:0;padding-top:calc(16px*var(--fit))}
+.piles canvas{display:none;position:absolute;left:0;top:0;width:100%;image-rendering:pixelated}
+.pile{display:flex;flex-direction:column;justify-content:flex-end;min-width:0}
+.pile .n{margin-bottom:6px;font-size:calc(clamp(20px,2.3vw,38px)*var(--fit));line-height:1;letter-spacing:-.03em}
+.pile svg{width:100%;max-height:100%}
+.pile path{fill:var(--sc-text)}
+.pile .bad{fill:var(--sc-muted)}
+.pile p{margin:calc(10px*var(--fit)) 0 0 -.04em;border-top:0;font-size:calc(min(7vw,14svh)*var(--fit));font-weight:750;line-height:.82;letter-spacing:-.05em;text-transform:uppercase;white-space:nowrap}
+.pile.ask,.ask path{color:var(--sc-accent);fill:var(--sc-accent)}
+.piles figcaption{grid-column:1/-1;margin-top:calc(12px*var(--fit));font-size:14px;line-height:1.4;color:var(--sc-muted)}
+.piles figcaption a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){
+  .decide>.pin{grid-template:"title" auto "own" auto "tell" auto "asked" auto "piles" minmax(0,1fr)/minmax(0,1fr)}
+  .decide h3{--sc-section-size:calc(min(13vw,9.4svh)*var(--fit));max-width:6.6em}
+  .own{margin-bottom:calc(18px*var(--fit))}
+  .asked{margin-top:calc(12px*var(--fit));padding:calc(12px*var(--fit)) 14px}
+  .asked .sc-mono{font-size:calc(13px*var(--fit));letter-spacing:0}
+  .asked dl{margin:calc(6px*var(--fit)) 0}
+  .piles{grid-template-rows:minmax(calc(150px*var(--fit)),1fr) auto;padding-top:calc(10px*var(--fit))}
+  .piles figcaption{font-size:calc(14px*max(.9,var(--fit)))}
+}
+
+/* The last screen and the footer fill the window, so the page ends on a whole picture. --foot is the height of the footer: its flags, the letters and the link under them, and its padding. */
+body{--foot-top:clamp(22px,2.6vw,38px);--foot-end:22px}
+.last{position:relative;background:var(--sc-accent)}
+.last .sc-end{--foot:calc((100vw - 2*var(--sc-gutter) - 8*clamp(4px,.9vw,14px))/9 + 71px + var(--foot-top) + var(--foot-end));display:grid;grid-template:auto 1fr auto/minmax(0,1fr);min-height:calc(100svh - var(--foot) + 3px)}
+footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
+/* The end. Thirteen names need smaller letters, and a phone has five in a row. */
+/* --all: how many divers the still print has. They stand in one row there, and each row of the page shows its part of it. */
+.sc-end .sc-crew{--all:15;--wide:calc(100%*var(--all)/var(--n)) auto;--next:calc(100%*var(--n)/(var(--all) - var(--n)))}
+@media(min-width:1100px){.sc-end .sc-crew{--strip:64px;--n:13}.sc-crew:not(.live)::before{background:url("crew.png") 0 100%/var(--wide) no-repeat}.sc-end .sc-crew a{font-size:clamp(12px,.98vw,20px);padding-bottom:23px}}
+@media(min-width:700px) and (max-width:1099px){.sc-end .sc-crew{--strip:54px;--n:7;--row:calc(141vw/var(--n));background:linear-gradient(#0000 calc(var(--row) - 2px),var(--sc-canvas) 0 calc(100% - 1px),#0000 0) 0 0/100% calc(var(--row) + var(--strip)) repeat-y}.sc-end .sc-crew canvas{inset:0;height:100%}.sc-end .sc-crew a{height:calc(var(--row) + var(--strip));font-size:15px}.sc-crew:not(.live)::before{inset:0;background:url("crew.png") 0 0/var(--wide) no-repeat,url("crew.png") var(--next) calc(var(--row) + var(--strip))/var(--wide) no-repeat}}
+@media(max-width:699px){.sc-end .sc-crew{--n:5;--strip:46px}.sc-end .sc-crew a{padding-bottom:9px;font-size:clamp(12px,3.4vw,15px)}.sc-end .sc-crew a span{width:min-content}.sc-crew:not(.live)::before{inset:0;height:auto;background:url("crew.png") 0 0/var(--wide) no-repeat,url("crew.png") var(--next) calc(var(--row) + var(--strip))/var(--wide) no-repeat,url("crew.png") calc(2*var(--next)) calc(2*(var(--row) + var(--strip)))/var(--wide) no-repeat}.sc-crew:not(.live)::after{display:none}}
+.sc-end>p{position:relative;max-width:none;margin-inline:0;padding-top:clamp(26px,3.2vw,52px);font-size:clamp(19px,1.9vw,30px);font-weight:650;letter-spacing:-.02em}
+.sc-end .sc-name{padding-top:clamp(12px,1.5vw,24px);white-space:normal}
+.foot{max-width:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 40px;padding-block:var(--foot-top) var(--foot-end);font-size:15px}
+.foot a{display:inline-flex;align-items:center;min-height:var(--sc-hit);text-decoration:underline;text-underline-offset:4px}
+.foot a:hover{color:var(--sc-accent)}
+@media(min-width:1100px) and (min-aspect-ratio:5/3){.sc-end .sc-crew{--strip:58px}.sc-end .sc-crew a{padding-bottom:20px}.sc-end>p{padding-top:22px}.sc-end .sc-name{padding-block:10px 12px}body{--foot-top:22px;--foot-end:18px}}
+
+[data-rise]{transition:opacity var(--sc-motion-fast),transform var(--sc-motion-reveal) var(--sc-ease),background var(--sc-motion-fast),color var(--sc-motion-fast)}
+.low{opacity:0;transform:translateY(24px)}
+
+/* In a lower window, and for fingers, the names stand in two columns. */
+@media(max-height:959px),(pointer:coarse){.map-nodes{grid-template:repeat(7,auto)/repeat(2,max-content);grid-auto-flow:column}}
+@media(max-height:719px){.node{min-height:32px}}
+@media(min-width:1280px) and (max-width:1340px){.diver{--at:55%}}
+@media(max-width:1279px){.map-nodes{grid-template:auto/repeat(5,var(--side,40px));grid-auto-flow:row}.node{min-height:44px;padding:0;justify-content:center}.node span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(pointer:coarse){.node{min-height:44px}.map-nodes{--side:44px}}
+/* A phone on its side shows the whole poster. */
+@media(max-height:500px){
+  .hero-in{height:max(296px,calc(100svh - 79px));padding-block:16px 12px}
+  .hero h1{--sc-display-size:min(14.9vw,34svh)}
+  .lead{font-size:18px}
+  .map-nodes{grid-template:auto/repeat(7,40px);grid-auto-flow:row;margin-top:6px}
+  .diver{--at:68%}
+  .node{padding:0;justify-content:center;background:var(--sc-canvas)}
+  .node span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .tag,.code{display:none}
+  .hoist.down{--z:22px}
+}
+/* Tall: the mask is as wide as the screen, the name has two lines, and the projects are icons. */
+@media(max-width:1080px) and (max-aspect-ratio:4/5),(max-width:700px) and (max-aspect-ratio:1/1){
+  .hero{--tail:430}
+  .hero-in{grid-template:"space" 1fr "name" auto "lead" auto "nodes" auto/minmax(0,1fr);padding-bottom:20px}
+  .hero h1{--sc-display-size:min(24.6vw,25svh);white-space:normal;margin-bottom:clamp(16px,1.7vw,28px)}
+  .hero h1 .beat{display:block}
+  .lead{max-width:15em;margin-bottom:20px}
+  .diver{--at:50%;--eye:27%;--fit:1.06;--melt:.16}
+  .track,.tag,.code{display:none}
+  .map-nodes{grid-template:auto/repeat(7,minmax(0,1fr));grid-auto-flow:row;align-self:auto;justify-self:stretch;gap:6px;margin:0}
+  .node{justify-content:center;min-height:52px;padding:0;background:var(--sc-canvas);border:1px solid var(--sc-divider)}
+  .node .glyph{width:28px;height:28px}
+  .node:is(:focus-visible,.now){border-color:var(--sc-accent)}
+}
+@media(max-width:1000px) and (max-aspect-ratio:4/5),(max-width:700px) and (max-aspect-ratio:1/1){.node span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(min-width:701px) and (max-width:1080px) and (max-aspect-ratio:4/5){.diver{--fit:.88;--eye:25%}}
+@media(max-width:430px) and (max-aspect-ratio:1/1){.hero-in{padding-right:calc(var(--band) + 10px)}.map-nodes{gap:4px}}
+@media(min-width:1001px){.trio .say{min-height:4.26em}}
+@media(min-width:1001px) and (max-width:1200px){.trio .say{min-height:5.68em}}
+@media(max-width:1000px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card,.pair .card{grid-column:span 1}
+  .trio .card:last-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+  .cards{grid-template-columns:minmax(0,1fr)}
+  .cards .card.card{grid-column:1/-1;min-height:max(430px,70svh)}
+  .top nav{gap:0}
+}
+@media(max-width:359px){
+  .top{gap:8px}
+  .brand{gap:8px;font-size:20px}
+  .top nav a{padding-inline:8px}
+  .top nav{margin-right:-8px}
+}
+/* Scenes (scene.js): the box is taller than the window by --w windows, and .pin stands still in it while the scroll plays it. The first and the last box are one window longer: there the next part comes up over what still stands, with dots at its edge. Where nothing holds, the first screen has no dots at its end. */
+.work>.sc-glow{display:none}
+@media screen and (scripting:enabled) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .first{--w:2.4;height:calc((2 + var(--w))*100svh);margin-bottom:-100svh}
+  .first.still{--w:0}
+  .first>.pin{position:sticky;top:var(--top,0px)}
+  body:has(.first){padding-top:0}
+  .first.sc-start{animation:none}
+  .first.sc-start a{scroll-margin-block:0}
+  /* On a phone the window gets longer when the bar of the browser goes away, so the picture goes on under the first screen. */
+  .first .hero{--tail:130}
+  .first .hero-in{height:max(600px,calc(100svh - 79px))}
+  .first .hoist.down{bottom:-130px;padding-bottom:calc(clamp(16px,2.4vh,26px) + 130px)}
+  .work{z-index:2}
+  .work>.sc-glow{display:block}
+  .last,footer{z-index:3}
+}
+/* The decisions hold in every window that is high enough, also on a phone. One text stands there at a time. */
+@media screen and (scripting:enabled) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .decide{--w:3.8;height:calc((1 + var(--w))*100svh);margin-bottom:0;scroll-margin-top:calc(var(--sc-space-6)*-1)}
+  .decide>.pin{position:sticky;top:var(--top,0px);min-height:100svh;max-width:none}
+  .decide .piles canvas{display:block}
+  .decide .pile svg{visibility:hidden;height:0;flex:none}
+  .acts li{grid-area:1/1;opacity:0;transition:opacity var(--sc-motion-fast)}
+  .acts li.on{opacity:1}
+  .pile.none :is(p,.n){color:var(--sc-carbon)}
+}
+/* In a wide window a row is as high as the window, so the projects are a wall of posters that stops at each row. */
+@media screen and (scripting:enabled) and (min-width:861px) and (min-aspect-ratio:1/1) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .work{padding:0;border:0;scroll-margin-top:calc(var(--sc-space-6)*-1 - .9*100svh)}
+  .row .card{scroll-margin-top:calc(var(--sc-space-6)*-1)}
+  .work.sc-stop{animation:none}
+  .row{--w:1.5;height:calc((1 + var(--w))*100svh)}
+  :is(.row,.also)>.pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;max-width:none;padding-block:6px}
+  .row .cards.cards{flex:1;grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));min-height:0;margin:0}
+  .row .card.card{min-height:0}
+  .row .trio .card.card{grid-column:span 2}
+  .row .pair .card.card{grid-column:span 3}
+  .row .one .card.card{grid-column:1/-1}
+  .row h2{--sc-section-size:min(8.6vw,13svh);margin-block:min(2.4vw,3svh) min(1.4vw,2svh)}
+  .row h2 br{display:none}
+  .row .trio h4{font-size:clamp(38px,min(3.9vw,7svh),92px)}
+  .row .pair h4{font-size:clamp(42px,min(5.4vw,9svh),130px)}
+  .row .one h4{font-size:min(12vw,21svh)}
+  .row :is(.trio,.pair) .say{font-size:clamp(17px,1.32vw,24px)}
+  /* The last screen comes to rest softly and arrives later by --sc-stop, so the names stand for that much longer. */
+  .also{--w:1.7;height:calc((2 + var(--w))*100svh + var(--sc-stop,0px));margin-bottom:calc(-100svh - var(--sc-stop,0px))}
+  :is(.row,.also) .sc-mark{animation:none}
+  .also{border:0}
+  .also>.pin{justify-content:center}
+  /* Each name comes to light when the marker begins to run beside it. */
+  .also li:not(.on,:has(:focus-visible)) a:not(:hover){color:var(--sc-divider)}
+  .also h3{padding-bottom:min(2.4vw,3.4svh)}
+  .also ul{flex-direction:column;margin-block:0;font-size:min(9.6vw,15.4svh);line-height:.94}
+}
+@media screen and (scripting:enabled) and (min-width:861px) and (max-width:1200px) and (min-aspect-ratio:1/1) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){.row .trio .say{min-height:5.68em}}
+@media(prefers-reduced-motion:reduce){.beat,.node .glyph path,.stack>.on{animation:none}}
+/* Paper: a canvas keeps the width of the screen, so the symbols and the crew come from their still pictures, and the crew stands in two rows. */
+@media print{
+  .card,.last,.decide,.also{break-inside:avoid}
+  /* The squares are ink on paper. */
+  .piles{grid-template-rows:auto auto}
+  .pile svg{height:auto!important;max-height:none}
+  .pile path{fill:var(--sc-canvas)}
+  .ask path{fill:var(--sc-accent)}
+  .group{break-after:avoid}
+  .work{padding-bottom:24px}
+  .last .sc-end{min-height:0}
+  .diver,.drip,.over,.art canvas,.sc-pour,.sc-crew canvas{display:none}
+  .art .glyph{display:block}
+  .sc-end .sc-crew{--n:7!important;--strip:54px;--row:calc(141vw/7);--band:linear-gradient(var(--sc-canvas) 0 0);background:var(--band) 0 calc(var(--row) - 2px)/100% calc(var(--strip) + 2px) no-repeat,var(--band) 0 100%/100% calc(var(--strip) + 2px) no-repeat}
+  .sc-end .sc-crew a{height:calc(var(--row) + var(--strip));padding-bottom:19px;font-size:min(15px,1.95vw)}
+  .sc-end .sc-crew::before{display:block;inset:0;height:auto;background:url("crew.png") 0 0/var(--wide) no-repeat,url("crew.png") var(--next) calc(var(--row) + var(--strip))/var(--wide) no-repeat}
+  .sc-end .sc-crew::after{display:none}
+  /* Browsers leave out backgrounds on paper, and here they are the picture. */
+  .sc-end .sc-crew,.sc-end .sc-crew::before{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(forced-colors:active){.diver,.drip,.art,.over{display:none}.lead,.group,.flame{forced-color-adjust:none;color:CanvasText}.sc-button{border:1px solid}.node:is(:hover,:focus-visible,.now) .glyph{color:LinkText}}

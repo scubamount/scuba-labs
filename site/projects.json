@@ -1,0 +1,260 @@
+{
+  "url": "https://scubalabs.pages.dev/",
+  "title": "Scuba Labs: open source tools to empower agents",
+  "description": "Open source tools to empower agents: a Linux computer in a browser tab, a desktop for your own AI model, a voice, a key filter, a citation check, and a review that replays every fix.",
+  "source": "https://github.com/scubamount/scuba-labs",
+  "github": "https://github.com/scubamount",
+  "groups": [
+    {
+      "id": "agents",
+      "name": "AI agents",
+      "projects": [
+        "scuba-os",
+        "scubadive",
+        "agent-inflight",
+        "scuba-replay",
+        "scuba-filter",
+        "scuba-research",
+        "scuba-cite",
+        "model-mesh",
+        "scuba-talk"
+      ],
+      "rows": [
+        3,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "decisions",
+      "name": "Bring your own model.",
+      "line": "Every tool here that needs a language model takes yours.",
+      "projects": [
+        "scuba-decide"
+      ],
+      "scene": true
+    },
+    {
+      "id": "cards",
+      "name": "Graphics cards",
+      "projects": [
+        "scuba-tank",
+        "dlss-version-toolkit",
+        "graphics-card"
+      ],
+      "rows": [
+        3
+      ]
+    }
+  ],
+  "projects": {
+    "scuba-os": {
+      "kind": "Virtual machine",
+      "line": "A real Linux computer for your AI agent to work in, break and put back in milliseconds.",
+      "mark": "A real Linux computer",
+      "links": [
+        [
+          "Site",
+          "https://scubaos.pages.dev/"
+        ],
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-os"
+        ],
+        [
+          "Releases",
+          "https://github.com/scubamount/scuba-os/releases"
+        ]
+      ],
+      "status": "Released"
+    },
+    "scubadive": {
+      "kind": "Desktop agent",
+      "line": "Lets your own AI model see your screen and use your mouse and keyboard.",
+      "mark": "mouse and keyboard",
+      "links": [
+        [
+          "Site",
+          "https://scubamount.github.io/scubadive/"
+        ],
+        [
+          "Source",
+          "https://github.com/scubamount/scubadive"
+        ],
+        [
+          "Releases",
+          "https://github.com/scubamount/scubadive/releases"
+        ]
+      ],
+      "status": "Released"
+    },
+    "agent-inflight": {
+      "kind": "Agent plugin",
+      "line": "Keeps unfinished work in one local file, so the next coding session or agent picks up the same task.",
+      "mark": "picks up the same task",
+      "links": [
+        [
+          "Site",
+          "https://scubamount.github.io/agent-inflight/"
+        ],
+        [
+          "Source",
+          "https://github.com/scubamount/agent-inflight"
+        ],
+        [
+          "Releases",
+          "https://github.com/scubamount/agent-inflight/releases"
+        ]
+      ],
+      "status": "Released"
+    },
+    "scuba-replay": {
+      "kind": "Review journal",
+      "line": "An agent’s fix counts only after a second agent replays its failing test.",
+      "mark": "replays its failing test",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-replay"
+        ]
+      ]
+    },
+    "scuba-filter": {
+      "kind": "Key filter",
+      "line": "Takes keys and tokens out of tool output before your agent reads it.",
+      "mark": "Takes keys and tokens out",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-filter"
+        ]
+      ]
+    },
+    "scuba-research": {
+      "kind": "Research tool",
+      "line": "Searches open databases for your agent and tells it when nothing new turns up.",
+      "mark": "Searches open databases",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-research"
+        ]
+      ]
+    },
+    "scuba-cite": {
+      "kind": "Citation check",
+      "line": "Finds the wrong numbers, names and sources in your agent’s report.",
+      "mark": "Finds the wrong numbers",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-cite"
+        ]
+      ]
+    },
+    "model-mesh": {
+      "kind": "Model router",
+      "line": "One local address for hosted models. When one fails, the next one answers.",
+      "mark": "the next one answers",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/model-mesh"
+        ]
+      ]
+    },
+    "scuba-talk": {
+      "kind": "Local voice",
+      "line": "Gives your agent one fixed voice, spoken on your own Mac.",
+      "mark": "one fixed voice",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-talk"
+        ]
+      ]
+    },
+    "scuba-decide": {
+      "kind": "Decision tool",
+      "line": "Gets a yes or a no from your own model, and asks you when the model is guessing.",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-decide"
+        ]
+      ]
+    },
+    "scuba-tank": {
+      "kind": "Model server",
+      "line": "Runs a local model for your agents, and gives the card back to your games.",
+      "mark": "Runs a local model",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/scuba-tank"
+        ]
+      ]
+    },
+    "dlss-version-toolkit": {
+      "kind": "Windows tool",
+      "line": "Keeps DLSS up to date on Windows, with your preset in every game.",
+      "mark": "Keeps DLSS up to date",
+      "links": [
+        [
+          "Source",
+          "https://github.com/scubamount/dlss-version-toolkit"
+        ],
+        [
+          "Releases",
+          "https://github.com/scubamount/dlss-version-toolkit/releases"
+        ]
+      ],
+      "status": "Released"
+    },
+    "graphics-card": {
+      "kind": "3D model",
+      "line": "Take a graphics card apart in your browser, and watch it heat up.",
+      "mark": "Take a graphics card apart",
+      "links": [
+        [
+          "Open",
+          "https://scubamount.github.io/graphics-card/"
+        ],
+        [
+          "Source",
+          "https://github.com/scubamount/graphics-card"
+        ]
+      ]
+    }
+  },
+  "also": {
+    "name": "Our pull requests in other projects",
+    "links": [
+      [
+        "oMLX",
+        4,
+        "https://github.com/jundot/omlx/pulls?q=is%3Apr+is%3Amerged+author%3Ascubamount"
+      ],
+      [
+        "Mercury",
+        4,
+        "https://github.com/itsflownium/mercury-hermes-rust-rewrite/pulls?q=is%3Apr+is%3Amerged+author%3Ascubamount"
+      ],
+      [
+        "Herm",
+        2,
+        "https://github.com/liftaris/herm/pulls?q=is%3Apr+is%3Amerged+author%3Ascubamount"
+      ],
+      [
+        "CodeBoarding",
+        1,
+        "https://github.com/CodeBoarding/CodeBoarding/pulls?q=is%3Apr+is%3Amerged+author%3Ascubamount"
+      ],
+      [
+        "GlazeWM",
+        1,
+        "https://github.com/glzr-io/glazewm/pulls?q=is%3Apr+is%3Amerged+author%3Ascubamount"
+      ]
+    ]
+  }
+}

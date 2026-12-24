@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// Everything that must be true before the site goes out. No packages.
+//   node scripts/check-site.mjs          build twice, then check the output and the design files
+//   node scripts/check-site.mjs --live   also request every outside link
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..'), wrong = [], say = (ok, text) => { if (!ok) wrong.push(text); };
+const walk = (dir, at = '') => readdirSync(join(dir, at), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(dir, join(at, e.name)) : [join(at, e.name).split(sep).join('/')])).sort();
+const text = (path) => readFileSync(join(root, path), 'utf8');
+const manifest = JSON.parse(text('design-system/manifest.json')), site = JSON.parse(text('site/projects.json')), tokens = JSON.parse(text('design-system/tokens.json')), css = text('design-system/tokens.css');
+
+// Two builds give the same bytes.
+const tmp = mkdtempSync(join(tmpdir(), 'scuba-labs-')), builds = ['a', 'b'].map((n) => join(tmp, n));
+for (const out of builds) execFileSync(process.execPath, [join(root, 'scripts/build-site.mjs'), '--out', out]);
+const [out] = builds, files = walk(out);
+say(files.join() === walk(builds[1]).join() && files.every((f) => readFileSync(join(out, f)).equals(readFileSync(join(builds[1], f)))), 'two builds differ');
+
+// Only known files, and only public projects. The manifest is the list: a name that is not in it stops the release.
+const known = [/^index\.html$/, /^404\.html$/, /^share\.png$/, /^robots\.txt$/, /^sitemap\.xml$/, /^site\.webmanifest$/, /^_headers$/, /^release\.json$/, /^licenses\/(HostGrotesk-OFL|MartianMono-OFL|THIRD-PARTY)\.txt$/, /^assets\/(site|hero|diver|solid|drip|crew|scene|decide|decide-data|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/];
+for (const f of files) say(known.some((k) => k.test(f)), `unexpected file: ${f}`);
+for (const k of known) say(files.some((f) => k.test(f)), `missing: ${k}`);
+for (const f of ['HostGrotesk', 'MartianMono']) say(files.includes(`licenses/${f}-OFL.txt`), `the licence of ${f} is missing`);
+const ids = manifest.projects.map((p) => p.id), plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+const allowed = new Set([...ids, ...manifest.projects.map((p) => p.name), 'scubamount', 'scubaos', 'scubalabs'].map(plain));
+const page = readFileSync(join(out, 'index.html'), 'utf8');
+// The whole repository is public, so its own files are read too, with their names.
+const own = walk(root).filter((f) => !/^(\.git|dist|node_modules|\.wrangler)\//.test(f) && !/^LICENSE$|-OFL\.txt$/.test(f)).map((f) => [f, join(root, f)]);
+for (const [f, path] of [...files.filter((f) => !f.startsWith('licenses/')).map((f) => [`dist/${f}`, join(out, f)]), ...own]) {
+  if (f === 'scripts/check-site.mjs') continue; // it holds the patterns themselves
+  const body = `${f}\n${/\.(png|woff2)$/.test(f) ? '' : readFileSync(path, 'utf8')}`, flat = body.replace(/<span class="sc-open">(.)<\/span>/g, '$1').replace(/<[^>]*>|[_\s]+/g, ' ');
+  for (const [word] of flat.matchAll(/\bscuba[- ]?[a-z]*\b/gi)) { const w = plain(word); say(allowed.has(w) || w === 'scuba', `${f}: unknown project name "${word}"`); }
+  say(!/\/Users\/|\/home\/[a-z]|\\Users\\/.test(body), `${f}: a path from someone's computer`);
+  say(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(body), `${f}: an email address`);
+  say(!/\b(gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[a-z]-|npm_)[\w-]{16,}|-----BEGIN [A-Z ]*KEY|(?:token|secret|api_?key)["']?\s*[=:]\s*["']?[\w-]{24,}/i.test(body), `${f}: looks like a secret`);
+  say(!body.includes('\u2014'), `${f}: an em dash`);
+}
+for (const dir of ['icons', 'lockups', 'templates']) say(readdirSync(join(root, 'design-system', dir)).filter((d) => !d.startsWith('.')).sort().join() === [...ids].sort().join(), `design-system/${dir} and the manifest list different projects`);
+for (const id of site.groups.flatMap((g) => g.projects)) say(ids.includes(id) && site.projects[id], `${id} is not in the manifest or has no entry`);
+
+// Links: inside ones exist, outside ones are in projects.json or decide.json.
+const outside = new Set([site.url, site.source, site.github, ...Object.values(site.projects).flatMap((p) => p.links.map((l) => l[1])), ...site.also.links.map((l) => l[2]), ...JSON.parse(text('site/decide.json')).from.filter((u) => /^https:/.test(u))]);
+for (const f of files.filter((f) => /\.(html|css)$/.test(f))) {
+  const body = readFileSync(join(out, f), 'utf8');
+  for (const [, a, b, c] of body.matchAll(/(?:href|src)="([^"]*)"|content="(https?:[^"]*)"|url\("?([^")]*)"?\)/g)) {
+    const link = a ?? b ?? c, url = link.startsWith(site.url) ? `/${link.slice(site.url.length)}` : link;
+    if (/^https?:/.test(url)) say(outside.has(url), `${f}: link that is not in projects.json or decide.json: ${url}`);
+    else if (url.startsWith('#')) say(body.includes(`id="${url.slice(1)}"`), `${f}: no target for ${url}`);
+    else say(url === '/' || (url.startsWith('/') && existsSync(join(out, url))), `${f}: missing file ${url}`);
+  }
+}
+
+// The page itself.
+say((page.match(/<h1[ >]/g) ?? []).length === 1, 'the page needs one h1');
+const levels = [...page.matchAll(/<h([1-6])[ >]/g)].map((m) => +m[1]);
+say(levels.every((l, i) => i === 0 || l <= levels[i - 1] + 1), `heading levels skip: ${levels}`);
+for (const part of ['<html lang="en">', '<title>', 'name="description"', 'rel="canonical"', 'property="og:image"', 'name="twitter:card"', '<main>', 'rel="icon"']) say(page.includes(part), `missing ${part}`);
+const png = readFileSync(join(out, 'share.png')); say(png.readUInt32BE(16) === 1280 && png.readUInt32BE(20) === 640, 'share.png is not 1280 by 640');
+say(statSync(join(out, 'index.html')).size < 90_000, 'index.html is over 90 kB');
+
+// The scripts draw the picture. Each one parses, and each file that it loads is there under the same name.
+for (const f of files.filter((f) => f.endsWith('.js'))) {
+  const body = readFileSync(join(out, f), 'utf8');
+  try { execFileSync(process.execPath, ['--input-type=module', '--check', '-'], { input: body, stdio: ['pipe', 'ignore', 'pipe'] }); } catch (e) { say(false, `${f}: ${/^\w*Error: .*/m.exec(String(e.stderr))?.[0] ?? 'does not parse'}`); }
+  for (const [, to] of body.matchAll(/^import .*?['"]([^'"]+)['"]/gm)) say(to.startsWith('/') && existsSync(join(out, to)), `${f}: loads ${to}, which the build does not have`);
+}
+// The policy lets nothing run or paint from inside the page, so an inline style or script does nothing on the site.
+say(readFileSync(join(out, '_headers'), 'utf8').includes("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';"), 'the policy in _headers has changed');
+for (const f of files.filter((f) => f.endsWith('.html'))) say(!/\sstyle=|<style|\son[a-z]+=|<script(?![^>]*\ssrc=)/i.test(readFileSync(join(out, f), 'utf8')), `${f}: a style or a script inside the page, which the policy blocks`);
+// Every letter of every name has its flag.
+{ const flags = JSON.parse(text('design-system/flags.json')).flags; for (const c of new Set(['Scuba Labs', ...manifest.projects.map((p) => p.name)].join('').toUpperCase().replace(/[^A-Z]/g, ''))) say(flags[c]?.length, `there is no flag for ${c}`); }
+
+// The Morse beside the diver can be read back: a bar of 1 is a dot, a bar of 3 a dash, a gap over 1 ends a letter, and so does a row.
+const LETTER = Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--..'.split(' ').map((s) => [s.slice(1), s[0]])), letters = (s) => s.toUpperCase().replace(/[^A-Z]/g, '');
+const lines = { 'scuba-labs': `Scuba Labs ${page.match(/class="lead">([^<]*)/)[1].replace('&nbsp;', ' ')}`, ...Object.fromEntries(manifest.projects.filter((p) => site.projects[p.id]).map((p) => [p.id, `${p.name} ${site.projects[p.id].line}`])) }; let blocks = 0;
+for (const [, id, d] of page.matchAll(/data-of="([^"]+)"[^>]*><svg viewBox="[^"]+"><path d="([^"]+)"/g)) {
+  const rows = []; for (const [, x, y, w] of d.matchAll(/M(\d+) (\d+)h(\d+)v2/g)) (rows[y / 3] ??= []).push([+x, +w]);
+  const said = rows.map((r) => r.map(([x, w], i) => (i && x - r[i - 1][0] - r[i - 1][1] > 1 ? ' ' : '') + (w === 1 ? '.' : '-')).join('').split(' ').map((l) => LETTER[l] ?? '?').join('')).join('');
+  say(said === letters(lines[id]), `the Morse of ${id} says ${said}`); blocks += 1;
+}
+say(blocks === Object.keys(lines).length, `${blocks} blocks of Morse`);
+
+// tokens.css says what tokens.json says, value for value.
+const name = { secondary: 'muted', onAccent: 'on-accent' }, { typography: type, spacing, shape, layout, motion } = tokens;
+const expected = {
+  ...Object.fromEntries(Object.entries(tokens.color).map(([k, v]) => [name[k] ?? k, v.$value])),
+  'font-sans': `"${type.sans}",system-ui,sans-serif`, 'font-mono': `"${type.mono}",ui-monospace,monospace`,
+  'display-size': type.display.size, 'display-weight': type.display.weight, 'display-line': type.display.lineHeight, 'display-track': type.display.letterSpacing,
+  'section-size': type.section.size, 'section-line': type.section.lineHeight, 'section-track': type.section.letterSpacing,
+  'body-size': `${type.body.size}px`, 'body-line': type.body.lineHeight, 'label-size': `${type.label.size}px`,
+  ...Object.fromEntries(spacing.map((v, i) => [`space-${i + 1}`, `${v}px`])),
+  radius: shape.radius, border: `${shape.border}px`, hit: `${shape.hitMin}px`, 'content-max': `${layout.maxWidth}px`, gutter: layout.gutter,
+  'motion-fast': `${motion.interactionMs}ms`, 'motion-panel': `${motion.panelMs}ms`, 'motion-reveal': `${motion.revealMs}ms`, ease: motion.ease,
+};
+const same = (v) => String(v).replace(/\s/g, '').replace(/(^|[^\d])0\./g, '$1.'), first = css.slice(0, css.indexOf('@media'));
+const actual = Object.fromEntries([...first.matchAll(/--sc-([a-z0-9-]+):([^;]+);/g)].map((m) => [m[1], m[2]]));
+for (const k of new Set([...Object.keys(expected), ...Object.keys(actual)])) say(same(actual[k]) === same(expected[k]), `tokens.css and tokens.json differ in ${k}: ${actual[k]} and ${expected[k]}`);
+say(css.includes(`@media(max-width:${type.display.sizeSmall.maxWidth}px){:root{--sc-display-size:${type.display.sizeSmall.size};}}`), 'tokens.css has another small display size');
+const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); }, c = (k) => tokens.color[k].$value;
+for (const [a, b] of [['text', 'canvas'], ['text', 'surface'], ['text', 'tile'], ['secondary', 'canvas'], ['secondary', 'tile'], ['accent', 'canvas'], ['accent', 'surface'], ['accent', 'tile'], ['onAccent', 'accent']]) say(ratio(c(a), c(b)) >= 4.5, `${a} on ${b} is ${ratio(c(a), c(b)).toFixed(2)}:1`);
+
+if (process.argv.includes('--live')) await Promise.all([...outside].filter((u) => u !== site.url).map(async (u) => { const r = await fetch(u, { redirect: 'follow', headers: { 'user-agent': 'link-check' } }).catch((e) => ({ status: String(e) })); say(r.status === 200, `${r.status} ${u}`); }));
+rmSync(tmp, { recursive: true, force: true });
+if (wrong.length) { console.error([...new Set(wrong)].map((w) => `  ${w}`).join('\n')); process.exit(1); }
+console.log(`${files.length} files checked, ${outside.size} outside links listed, everything holds`);
