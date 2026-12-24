@@ -1,0 +1,13 @@
+{
+  "name": "scuba-labs",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Scuba Labs portfolio and its design system",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build-site.mjs",
+    "check": "node scripts/check-site.mjs"
+  }
+}

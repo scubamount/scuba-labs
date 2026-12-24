@@ -1,0 +1,17 @@
+/* Scuba Labs / Flame Carbon 1.1.0. Shared element styles. Needs tokens.css. */
+html,body{background:var(--sc-canvas);color:var(--sc-text)}
+body{font-family:var(--sc-font-sans);font-size:var(--sc-body-size);line-height:var(--sc-body-line)}
+:focus-visible{outline:3px solid var(--sc-focus);outline-offset:3px}
+.sc-display{font-size:var(--sc-display-size);font-weight:var(--sc-display-weight);line-height:var(--sc-display-line);letter-spacing:var(--sc-display-track);text-transform:uppercase}
+.sc-section{font-size:var(--sc-section-size);font-weight:750;line-height:var(--sc-section-line);letter-spacing:var(--sc-section-track);text-transform:uppercase}
+/* On the first letter of a pair that still touches, such as L A, E A, R A and K before a full stop. */
+.sc-open{letter-spacing:-.02em}
+.sc-mono{font-family:var(--sc-font-mono);font-weight:500;font-size:var(--sc-label-size);line-height:1.5;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.sc-card{background:var(--sc-tile);border:var(--sc-border) solid var(--sc-divider);border-radius:var(--sc-radius);padding:var(--sc-space-5)}
+.sc-button{display:inline-flex;align-items:center;justify-content:center;min-height:var(--sc-hit);padding:0 var(--sc-space-5);font:600 16px var(--sc-font-sans);background:var(--sc-accent);color:var(--sc-on-accent);border:1px solid var(--sc-accent);border-radius:0;text-decoration:none;cursor:pointer;transition:background var(--sc-motion-fast),color var(--sc-motion-fast),border-color var(--sc-motion-fast)}
+.sc-button:hover{background:var(--sc-text);color:var(--sc-canvas);border-color:var(--sc-text)}
+.sc-button.secondary{background:transparent;color:var(--sc-text);border-color:var(--sc-divider)}
+.sc-button.secondary:hover{border-color:var(--sc-accent);color:var(--sc-accent)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* High contrast paints a plate behind each line. Tight display lines would cover each other. */
+@media(forced-colors:active){h1,h2,h3,h4,.sc-display,.sc-section{forced-color-adjust:none;color:CanvasText}}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Header and card pictures</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#080B0D;color:#fff;font-family:var(--sc-font-sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+.art{position:relative;width:1280px;height:var(--h);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.name{position:absolute;left:48px;top:var(--ny);max-width:var(--nw);font-size:var(--ns);font-weight:650;letter-spacing:-.03em;line-height:1.02}
+.say{position:absolute;left:48px;bottom:var(--by);font-size:var(--s);font-weight:750;letter-spacing:-.04em;line-height:.9;text-transform:uppercase;white-space:pre}
+.card .say{width:610px;white-space:normal}.card .say span{text-wrap:balance}
+.say span{display:block}.say span+span{color:#FF7839}
+.o{font-weight:inherit;letter-spacing:-.018em}
+.band{position:absolute;inset:0 0 0 auto;display:flex;background:#FF7839}
+.band p{width:var(--b);display:flex;flex-direction:column;align-items:center;gap:var(--g);padding:var(--p) 0}.band p+p{margin-left:calc(var(--b)*-.2)}
+.band svg{width:var(--z);height:var(--z);display:block;shape-rendering:crispEdges}
+/* White, ink, carbon and the band itself */
+.w,.g{fill:#fff}.f,.i .k{fill:#080B0D}.s{fill:#3A4147}.k{fill:none}
+</style>
+<body>
+<script type="module">
+import { diver } from '../design-system/diver.js';
+const q = new URLSearchParams(location.search), get = (f) => fetch(`../design-system/${f}`).then((r) => r.json());
+const [manifest, code] = await Promise.all([get('manifest.json'), get('flags.json')]);
+const p = manifest.projects.find((x) => x.id === q.get('id')), card = q.get('kind') === 'card', own = p.id === 'scuba-labs', H = card ? 640 : 320;
+// A long name hangs as two hoists, so that its flags stay as large as the others.
+const word = (p.flags ?? p.name).toUpperCase(), all = word.replace(/[^A-Z]/g, ''), hoists = all.length > 10 ? word.split(/[^A-Z]+/) : [all];
+const art = document.createElement('div'); art.className = card ? 'art card' : 'art'; document.body.append(art);
+const band = card ? 104 : 64, room = H - 2 * (card ? 26 : 13), most = Math.max(...hoists.map((h) => h.length)), z = Math.floor(Math.min(band * .62, room / most - (card ? 8 : 4))), long = Math.max(...p.headline.map((l) => l.length));
+const size = card ? (own ? 202 : Math.min(118, 1090 / Math.max(...p.headline.join(' ').split(' ').map((w) => w.length)))) : Math.min(own ? 166 : 98, 1240 / long);
+for (const [k, v] of Object.entries({ h: `${H}px`, b: `${band}px`, z: `${z}px`, g: `${(room - most * z) / (most - 1)}px`, p: card ? '26px' : '13px', s: `${size}px`, by: card ? '46px' : own ? '18px' : '26px', ny: card ? '52px' : '30px', ns: card ? '44px' : '32px', nw: card ? '570px' : '760px' })) art.style.setProperty(`--${k}`, v);
+const canvas = document.createElement('canvas'); art.append(canvas);
+const text = (cls, body) => { const el = document.createElement(cls === 'band' ? 'div' : 'p'); el.className = cls; el.innerHTML = body; art.append(el); return el; };
+const open = (l) => [...l].map((c, i) => (['LA', 'EA', 'RA', 'EX', 'KT', 'K.'].includes(c + (l[i + 1] ?? '')) ? `<b class="o">${c}</b>` : c)).join('');
+if (!own) text('name', p.name.toLowerCase()); else if (card) text('name', p.label);
+text('say', p.headline.map((l) => `<span>${open(l)}</span>`).join(''));
+const flags = text('band', hoists.map((h) => `<p>${[...h].map((c) => `<svg class="${c.toLowerCase()}" viewBox="0 0 8 8">${code.flags[c].map(([t, path]) => `<path class="${t}" d="${path}"/>`).join('')}</svg>`).join('')}</p>`).join(''));
+await Promise.all(['750 80px "Host Grotesk"', '650 40px "Host Grotesk"'].map((f) => document.fonts.load(f))); await document.fonts.ready;
+// The words stand first. Where they lie, the print is carbon, and beside them it is not.
+const words = [...art.querySelectorAll('.say span')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); }), cell = 2, middle = (1280 - flags.offsetWidth) / 1280;
+const d = diver(canvas); if (!own) d.sign(p.print ?? p.geometry);
+d.draw({ width: 1280 / cell, height: H / cell, yaw: .17, pitch: card ? 0 : .02, zoom: card ? 1.42 : own ? 2.75 : 2.05, at: card ? [middle * (own ? .825 : .81), .60] : own ? [middle * .74, .16] : [middle * .775, .325], blocks: card ? 1 : 0, melt: card ? .3 : .05, bleed: card ? .5 : .42, run: 37, hush: card ? [0, (H - Math.min(...words.map((r) => r.top)) + 10) / cell, (Math.max(...words.map((r) => r.right)) + 14) / cell] : [0, 0] });
+const seen = document.createElement('canvas'); seen.width = canvas.width; seen.height = canvas.height; const look = seen.getContext('2d'); look.drawImage(canvas, 0, 0); if (look.getImageData(0, 0, seen.width, seen.height).data.filter((v, i) => i % 4 === 3 && v).length < seen.width * seen.height * .08) throw new Error(`${p.id}: the diver is missing`);
+document.title = 'ready';
+</script>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flame Carbon</title>
+<meta name="description" content="The design that Scuba Labs and its projects share, with every part live.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#080B0D">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icons/scuba-labs/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/host-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="crew.css">
+<link rel="stylesheet" href="scene.css">
+<link rel="stylesheet" href="page.css">
+<script src="page.js" type="module"></script>
+</head>
+<body id="top">
+<!-- The sentences with data-say come from guidelines.md, and the values from the JSON files. page.js looks each of them up when the page opens. -->
+<a class="skip" href="#colour">Skip to colour</a>
+<div class="ship">
+<nav class="mast" aria-label="Parts of the design"></nav>
+<div class="deck">
+<header>
+  <a class="brand" href="#top"><img src="icons/scuba-labs/badge-dark.svg" width="46" height="46" alt="">scuba labs</a>
+  <nav aria-label="Files"><a href="guidelines.md">Guidelines</a><a href="tokens.json">Tokens</a></nav>
+</header>
+<main>
+  <section class="poster" aria-labelledby="name">
+    <p class="line" data-say>The design that Scuba Labs and its projects share.</p>
+    <h1 class="sc-display" id="name" aria-label="Flame Carbon"><span class="beat"><span>F<span class="sc-open">l</span>a</span><span>me</span></span> <span class="beat flame"><span>Car</span><span>bon.</span></span></h1>
+    <p class="wait" role="status">This page needs scripts and a web server. Run <code>python3 -m http.server</code> in the root of the repository and open /design-system/ there.</p>
+    <canvas class="pour" aria-hidden="true"></canvas>
+  </section>
+
+  <section class="colour" id="colour" aria-labelledby="colour-name">
+    <div class="say">
+      <h2 class="sc-display" id="colour-name">Colour.</h2>
+      <p class="line" data-say>The canvas is one continuous ground.</p>
+    </div>
+    <ul class="fields" aria-label="Roles. Press one to copy its value.">
+      <li class="accent"><button type="button" data-role="onAccent"><b>On Flame</b></button><button type="button" data-role="accent"><b>Flame</b></button></li>
+      <li class="carbon"><button type="button" data-role="carbon"><b>Carbon</b></button></li>
+      <li class="secondary"><button type="button" data-role="secondary"><b>Secondary</b></button></li>
+      <li class="text"><button type="button" data-role="text"><b>Text</b></button></li>
+      <li class="tile"><button type="button" data-role="divider"><b>Divider</b></button><button type="button" data-role="tile"><b>Tile</b></button></li>
+      <li class="surface"><button type="button" data-role="surface"><b>Surface</b></button></li>
+    </ul>
+    <button type="button" class="long" data-role="rule"><b>Rule</b></button>
+    <button type="button" class="ground" data-role="canvas"><b>Canvas</b></button>
+    <ul class="pairs" aria-label="Contrast of the pairs that may carry text"></ul>
+  </section>
+
+  <section class="type" id="type" aria-labelledby="type-name">
+    <h2 class="sc-display" id="type-name"><span class="beat">Host</span> <span class="beat flame">Grotes<span class="sc-open">k</span>.</span></h2>
+    <div class="side">
+      <p class="line" data-say>Display headlines are uppercase, left aligned, and often have two beats: white, then Flame.</p>
+      <ul class="values" aria-label="The four roles. Press one to copy it."></ul>
+    </div>
+    <ul class="weights" aria-label="Weights"></ul>
+    <p class="touch" role="img" aria-label="L A, E A, R A, and K with a full stop"></p>
+    <p class="note" data-say>Two letters must not touch.</p>
+    <p class="labels sc-mono"></p>
+    <p class="note" data-say>Martian Mono 500 for short technical labels, commands, sizes and times.</p>
+  </section>
+
+  <section class="print" id="print" aria-labelledby="print-name">
+    <div class="sheet">
+      <canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas>
+      <div class="over">
+        <h2 class="sc-display" id="print-name">The print.</h2>
+        <p class="line" data-say>Pictures do most of the work, and words step back.</p>
+      </div>
+      <p class="size" aria-hidden="true">2 px</p><p class="size" aria-hidden="true">3 px</p>
+      <input class="split" type="range" min="0" max="100" step=".1" value="50" aria-label="Where cells of 2 px become cells of 3 px"><i class="grip" aria-hidden="true"></i>
+      <label class="switch"><input type="checkbox" role="switch" checked><span>hush</span></label>
+    </div>
+    <div class="dots">
+      <div class="order" aria-hidden="true"></div>
+      <output class="percent" aria-hidden="true"></output>
+      <div class="ramp"><canvas aria-hidden="true"></canvas><input type="range" min="0" max="64" value="24" aria-label="How many of the 64 dots are on"></div>
+      <ul class="tones" aria-label="The five tones. Press one to copy its value."></ul>
+    </div>
+  </section>
+
+  <section class="diver" id="diver" aria-labelledby="diver-name">
+    <div class="figure" aria-hidden="true"><canvas></canvas></div>
+    <h2 class="sc-section" id="diver-name">The <br>diver.</h2>
+    <p class="line" data-say>The prompt is one eye and the project's glyph is the other</p>
+    <fieldset class="names" data-pick="diver"><legend>Project</legend></fieldset>
+  </section>
+
+  <section class="flags" id="flags" aria-labelledby="flags-name">
+    <h2 class="sr" id="flags-name">Flags.</h2>
+    <div class="hoist" aria-hidden="true"></div>
+    <div class="tape" aria-hidden="true"></div>
+    <label class="word"><span class="sr">A word in flags</span><small aria-hidden="true">Type a word</small><input type="text" value="Flags" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
+    <div class="after">
+      <p class="line" data-say>This alphabet is our pattern, so a pattern always spells something.</p>
+      <button class="sc-button secondary" type="button" data-name="the tape">Copy the tape as SVG</button>
+    </div>
+    <div class="spell" role="img"></div>
+    <div class="keys" role="group" aria-label="The alphabet. Press a flag to add its letter."></div>
+    <h3 class="sc-section" id="morse">Morse.</h3>
+    <p class="line" data-say>1 for a dot, 3 for a dash, 1 between bars, 3 between letters, 7 between words.</p>
+    <div class="morse" role="img"></div>
+  </section>
+
+  <section class="drip" id="drip" aria-labelledby="drip-name">
+    <div class="hold">
+      <div class="stage">
+        <canvas aria-hidden="true"></canvas>
+        <div class="head"><h2 class="sc-section" id="drip-name">The <br>drip.</h2><fieldset class="from"><legend>It runs from</legend></fieldset></div>
+        <p class="source" aria-hidden="true"></p>
+        <label class="word"><span class="sr">A word under the lines</span><small aria-hidden="true">Type a word</small><input type="text" value="Things run." maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"></label>
+        <canvas aria-hidden="true"></canvas>
+        <fieldset class="pull"><legend>The lines</legend></fieldset>
+      </div>
+      <div class="code"><pre class="sc-mono" tabindex="0" role="group" aria-label="The code for this picture"><code></code></pre><div><label class="switch"><input type="checkbox" role="switch" checked><span data-say>The scroll pulls.</span></label><button class="sc-button" type="button">Copy the code</button></div></div>
+    </div>
+  </section>
+
+  <section class="marks" id="marks" aria-labelledby="marks-name">
+    <h2 class="sc-display" id="marks-name">Marks.</h2>
+    <p class="line" data-say>Use the badge from 40 px wide, the glyph from 24 px, and the tile or favicon below that.</p>
+    <fieldset class="pick" data-pick="marks"><legend>Project</legend></fieldset>
+    <ul class="sizes"></ul>
+    <div class="locks"></div>
+    <p class="line" data-say>Control icons use a 24-unit grid</p>
+    <ul class="icons"></ul>
+  </section>
+
+  <section class="blocks" id="blocks" aria-labelledby="blocks-name">
+    <div class="hold">
+      <h2 class="sc-section" id="blocks-name">Blocks.</h2>
+      <p class="line" data-say>Each project has one glyph on a 32-unit grid: 2.5 stroke, square caps, sharp joins.</p>
+      <p class="line" data-say>A project's glyph as a solid object</p>
+      <div class="eight" role="group" aria-label="The glyphs. Press one to copy its path."></div>
+    </div>
+  </section>
+
+  <section class="motion" id="motion" aria-labelledby="motion-name">
+    <h2 class="sc-display" id="motion-name">Motion.</h2>
+    <p class="line" data-say>Motion explains structure or state.</p>
+    <ul class="lanes" aria-label="Press one to see it"></ul>
+    <div class="curve"></div>
+    <div class="scenes">
+      <div class="pin">
+        <h3 class="sc-section" id="scenes">Scenes.</h3>
+        <output class="far" aria-hidden="true"></output>
+        <ul class="lit">
+          <li><p data-say data-mark="the words that matter">One orange marker lies on the words that matter</p><button type="button"><code>&lt;mark class="sc-mark"&gt;</code></button></li>
+          <li><p data-say data-mark="A significant part">A significant part of a page holds</p><button type="button"><code>hold(box, paint)</code></button></li>
+          <li><p data-say data-mark="The upper edge">The upper edge of a part that comes up over the page glows</p><button type="button"><code>glow(part)</code></button></li>
+        </ul>
+        <div class="way" aria-hidden="true"></div>
+        <p class="note">The scroll plays it.</p>
+        <p class="note" data-say>It rests on its result.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="layout" id="layout" aria-labelledby="layout-name">
+    <h2 class="sc-display" id="layout-name"><span class="sc-open">L</span>ayout.</h2>
+    <div class="hoist" aria-hidden="true"></div>
+    <div class="measures"><button type="button" class="gutter"></button><button type="button" class="content"></button></div>
+    <div class="parts">
+      <div class="sc-card"><p data-say>Cards have square corners, a 1 px line and 12 px of canvas between them.</p><div><button class="sc-button" type="button">Copy a card</button><button class="sc-button secondary" type="button">Copy two buttons</button></div></div>
+      <div class="sc-card"><p data-say>Everything that you can press is 44 px high or more.</p><div class="hit" aria-hidden="true"></div></div>
+      <div class="sc-card"><p data-say>The focus ring is 3 px of Flame on the canvas, and ink on Flame.</p><div class="rings" aria-hidden="true"><i></i><i></i></div></div>
+    </div>
+    <ol class="steps" aria-label="Steps"></ol>
+    <h3 class="sc-section" id="pictures">Pictures.</h3>
+    <p class="line" data-say>README headers are 1280 by 320, saved at twice that size.</p>
+    <p class="line" data-say>Social cards are 1280 by 640.</p>
+    <div class="reel" role="group" aria-label="Headers and cards" tabindex="0"></div>
+  </section>
+
+  <section class="rules" id="rules" aria-labelledby="rules-name">
+    <h2 class="sc-display" id="rules-name">Right. <span>Wrong.</span></h2>
+    <ol class="cases"></ol>
+  </section>
+</main>
+</div>
+</div>
+<section class="sc-end" id="end" aria-labelledby="end-name">
+  <div class="how"><p data-say>Each site ends in the same way</p><button class="sc-button" type="button">Copy the markup</button></div>
+  <h2 class="sc-name" id="end-name" style="--size:12.8vw">F<span class="sc-open">l</span>ame Carbon</h2>
+  <nav class="sc-crew" aria-label="The source of each project">
+    <canvas aria-hidden="true"></canvas>
+    <a href="https://github.com/scubamount/scuba-os" data-d="M4 6h24v17H4zM11 27h10M16 23v4M9 10.6l3.6 3.6L9 17.8M16.4 17.8h6.4">Scuba OS</a>
+    <a href="https://github.com/scubamount/scubadive" data-d="M8 4v23l6-6 5 8 4-3-5-7 9-3z">Scubadive</a>
+    <a href="https://github.com/scubamount/agent-inflight" data-d="M11 5H4v22h7M21 5h7v22h-7M9 16h13M18 11l5 5-5 5">Agent Inflight</a>
+    <a href="https://github.com/scubamount/scuba-replay" data-d="M5 5h22v22H5zM10 16l5 5 9-10">Scuba Replay</a>
+    <a href="https://github.com/scubamount/scuba-filter" data-d="M4 5h24L19 16v7l-6 5V16z">Scuba Filter</a>
+    <a href="https://github.com/scubamount/model-mesh" data-d="M4 4h7v7H4zM21 4h7v7h-7zM12.5 21h7v7h-7zM11 7.5h10M9 11l5 10M23 11l-5 10">Model Mesh</a>
+  </nav>
+</section>
+<p class="told sr" role="status"></p>
+</body>
+</html>

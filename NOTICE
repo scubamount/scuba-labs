@@ -1,0 +1,20 @@
+Scuba Labs
+Copyright 2026 scubamount
+
+The names and marks of Scuba Labs and its projects identify those projects.
+Section 6 of the Apache License 2.0 grants no right to use them as your own.
+
+Host Grotesk and Martian Mono are under the SIL Open Font License 1.1.
+Their licence texts are in design-system/fonts/.
+
+NVIDIA, GeForce RTX and DLSS are trademarks of NVIDIA Corporation. Windows is a trademark
+of Microsoft. Mac is a trademark of Apple Inc. Linux is a trademark of Linus Torvalds.
+Scuba Labs is not affiliated with any of them, or with the projects that merged its changes.
+
+The sentences in site/decide.json come from the Stanford Natural Language Inference (SNLI) corpus
+by Samuel R. Bowman, Gabor Angeli, Christopher Potts and Christopher D. Manning, and that file is
+under the Creative Commons Attribution-ShareAlike 4.0 International License. Changes: 200 of the
+pairs were taken, their right answers became yes or no, and the answers of two models were added.
+
+design-system/diver.js and design-system/solid.js hold code of Inigo Quilez (MIT License) and of
+Mapbox (BSD 2-Clause License). The texts are in design-system/THIRD-PARTY.txt.

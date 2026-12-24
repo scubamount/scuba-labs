@@ -1,0 +1,631 @@
+/* The live page of the design. Needs tokens.css, base.css and crew.css. It is not part of the site that is published. */
+*{box-sizing:border-box}
+:root{--band:clamp(64px,7.2vw,128px);--edge:24px;--top:clamp(40px,5vw,80px);--wide:calc(100vw - var(--band))}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:dark;scrollbar-color:var(--sc-divider) var(--sc-canvas)}
+body{margin:0;-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+::selection{background:var(--sc-accent);color:var(--sc-on-accent)}
+h1,h2,h3,p,ul,ol,pre,fieldset{margin:0}
+ul,ol{padding:0;list-style:none}
+fieldset{min-width:0;padding:0;border:0}
+a{color:inherit;text-decoration:none}
+i{font-style:normal}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{padding:0;border:0;border-radius:0;background:none;text-align:left;cursor:pointer}
+input{border-radius:0}
+svg,canvas,img{display:block}
+canvas{image-rendering:pixelated;pointer-events:none}
+code{font-family:var(--sc-font-mono);font-weight:500;font-size:13px;line-height:1.4;letter-spacing:.03em}
+label{cursor:pointer}
+.sr,legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--sc-gutter);top:-80px;z-index:9;background:var(--sc-accent);color:var(--sc-on-accent);padding:12px 16px;font-weight:600}
+.skip:focus{top:12px}
+.flame{color:var(--sc-accent)}
+.beat{display:block}
+.line{font-size:clamp(20px,2.05vw,34px);line-height:1.1;letter-spacing:-.017em;font-weight:650;text-wrap:balance}
+.note{font-size:var(--sc-body-size);line-height:var(--sc-body-line);color:var(--sc-muted);text-wrap:balance}
+
+/* A deck, and the mast on its right edge */
+.ship{display:grid;grid-template-columns:minmax(0,1fr) var(--band)}
+.deck{grid-area:1/1}
+main>section{--right:var(--edge);position:relative;border-top:1px solid var(--sc-rule);padding:var(--top) var(--right) var(--top) var(--sc-gutter)}
+/* Content is 1440 px wide at most. Pictures take the full width. */
+main>:is(.type,.marks,.motion,.layout,.rules){--right:max(var(--edge),calc(var(--wide) - var(--sc-gutter) - var(--sc-content-max)))}
+.sc-section{margin-left:-.03em}
+/* A straight letter starts where the text under it starts. */
+:is(.marks,.motion,.rules) h2,:is(.blocks,.layout,.flags) .sc-section{margin-left:-.05em}
+
+/* A switch */
+.switch{display:flex;align-items:center;gap:12px;min-height:var(--sc-hit);font-weight:600}
+.switch input{appearance:none;width:46px;height:26px;margin:0;border:1px solid var(--sc-divider);background:linear-gradient(var(--sc-text) 0 0) 3px 50%/18px 18px no-repeat var(--sc-canvas);cursor:pointer;transition:background-position var(--sc-motion-fast)}
+.switch input:checked{border-color:var(--sc-accent);background:linear-gradient(var(--sc-canvas) 0 0) 23px 50%/18px 18px no-repeat var(--sc-accent)}
+
+/* What can be copied shows the sign for it. What was pressed says so where its value stands. */
+:is(.colour,.tones,.locks,.eight) [data-copy]{position:relative}
+:is(.colour,.tones,.locks,.eight) [data-copy]::before{content:"";position:absolute;right:12px;top:12px;width:20px;height:20px;background:currentColor;-webkit-mask:url("ui-icons/copy.svg") 0 0/100% no-repeat;mask:url("ui-icons/copy.svg") 0 0/100% no-repeat;opacity:0;transition:opacity var(--sc-motion-fast)}
+:is(.colour,.tones,.locks,.eight) [data-copy]:is(:focus-visible,.copied)::before{opacity:1}
+.locks .copied::after{content:"Copied";position:absolute;right:40px;top:12px;font:500 13px/20px var(--sc-font-mono)}
+
+/* Signal flags */
+.symbols{position:absolute;width:0;height:0}
+.w{fill:#fff}.f{fill:var(--ff,var(--sc-accent))}.s{fill:var(--fs,var(--sc-carbon))}.g{fill:var(--fg,var(--sc-divider))}.k{fill:var(--fk,var(--sc-canvas))}
+/* On the Flame band red prints ink, yellow prints white, and black is the band. The disc of I stays ink. */
+.mast a,.hoist{--ff:var(--sc-canvas);--fg:#fff;--fk:transparent}
+.mast .i,.hoist .i{--fk:var(--sc-canvas)}
+.spell,.keys{--fk:var(--sc-surface)}
+
+/* The mast: the name in signal flags, and each flag leads to a part. The names open on the left. */
+.mast{--col:164px;grid-area:1/2;position:sticky;top:0;z-index:5;display:grid;grid-template:repeat(7,minmax(0,1fr))/1fr 1fr;padding-inline:calc(var(--band)*.04);height:100vh;height:100svh;background:var(--sc-accent);color:var(--sc-on-accent)}
+.mast a{display:grid;place-items:center;min-height:0}
+.mast svg{width:calc(var(--band)*.375);height:auto}
+.mast img{width:calc(var(--band)*.62);height:auto}
+.mast a:is([aria-current],:focus-visible):not(:last-child){background:var(--sc-canvas);--ff:var(--sc-accent);--fg:var(--sc-divider);--fk:var(--sc-surface)}
+.mast b{font-weight:inherit}
+/* The names stand in the same grid as the flags. */
+.mast::before,.mast a>span{clip-path:inset(0 0 0 100%);transition:clip-path var(--sc-motion-panel) var(--sc-ease),background var(--sc-motion-fast),color var(--sc-motion-fast)}
+.mast::before{content:"";position:absolute;right:100%;top:0;bottom:0;width:calc(var(--col)*2);background:var(--sc-accent)}
+.mast a>span{position:absolute;right:calc(100% + (1 - var(--x))*var(--col));top:calc(var(--y)*100%/7);display:flex;align-items:center;width:var(--col);height:calc(100%/7);padding-left:16px;font-size:clamp(20px,3.4vh,30px);font-weight:750;letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap}
+.mast a:last-child>span{right:100%;width:calc(var(--col)*2)}
+.mast:has(:focus-visible)::before,.mast:has(:focus-visible) a>span{clip-path:inset(0)}
+.mast a:focus-visible>span{background:var(--sc-canvas);color:var(--sc-accent)}
+.mast a:focus-visible{outline-color:var(--sc-canvas);outline-offset:-5px}
+
+/* Header. It lies over the first screen, because the box of a large letter is higher than the letter. */
+header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:78px;padding:0 var(--edge) 0 var(--sc-gutter)}
+.brand{display:flex;align-items:center;gap:8px;min-height:var(--sc-hit);margin-left:-4px;white-space:nowrap;font-weight:700;font-size:22px;letter-spacing:-.03em}
+header nav{display:flex;gap:8px;margin-right:-12px}
+header nav a{display:flex;align-items:center;min-height:var(--sc-hit);padding-inline:12px;font-size:15px;transition:color var(--sc-motion-fast)}
+
+/* The poster */
+main>.poster{z-index:1;overflow-x:clip;--tail:720;height:calc(100svh - 78px);min-height:560px;padding-block:clamp(24px,3.4vw,48px) 0}
+.pour{position:absolute;left:0;top:0}
+.poster h1{--sc-display-size:min(38svh,calc((var(--wide) - var(--sc-gutter) - var(--edge))/3.96));margin-left:-.035em;white-space:nowrap}
+.poster.gather h1,.poster.gather .flame{color:transparent}
+.poster .line{position:absolute;right:var(--edge);top:clamp(24px,3.4vw,48px);width:8em}
+.wait{position:absolute;bottom:24px;max-width:40em;animation:late 0s 2s both}
+@keyframes late{from{visibility:hidden}}
+
+/* Colour: the fields run down from the top edge. The more of a page a role covers, the more it covers here, and the canvas covers the most. */
+main>.colour{display:grid;grid-template:minmax(clamp(460px,50vw,640px),1fr) auto/minmax(0,1fr);min-height:100svh;padding:0}
+.colour>.say{grid-area:1/1;align-self:end;padding:0 0 32px var(--sc-gutter)}
+.colour h2{margin-left:-.035em}
+.colour .line{display:grid;align-items:end;min-height:2.2em;max-width:17em;margin-top:12px}
+/* The lines of the poster fall behind the fields, because a line never runs over small text. */
+.fields{position:relative;z-index:2;grid-area:1/1;justify-self:end;display:grid;grid-template-columns:minmax(0,90fr) minmax(0,96fr) minmax(0,114fr) minmax(0,140fr) minmax(0,190fr) minmax(0,248fr);align-items:start;gap:12px;width:min(71%,1260px);margin-right:var(--edge);clip-path:inset(0 -8px -8px);pointer-events:none}
+.fields button{pointer-events:auto}
+.fields li{display:grid;translate:0 calc((var(--p,1) - 1)*100%)}
+.colour button{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:12px;min-height:var(--sc-hit)}
+.colour button b{font-size:clamp(17px,1.42vw,22px);font-weight:650;letter-spacing:-.03em;line-height:1.05}
+.fields .accent{height:21%;min-height:138px;background:var(--sc-accent);color:var(--sc-on-accent)}
+.fields .carbon{height:29%;background:var(--sc-carbon)}
+.fields .secondary{height:36%;background:var(--sc-muted);color:var(--sc-canvas)}
+.fields .text{height:45%;background:var(--sc-text);color:var(--sc-canvas)}
+.fields .tile{height:57%;grid-template-rows:auto 1fr;background:var(--sc-tile);border:1px solid var(--sc-divider);border-top:0}
+.fields .surface{height:74%;background:var(--sc-surface)}
+.fields :is(.accent,.secondary,.text) :focus-visible{outline-color:var(--sc-canvas);outline-offset:-6px}
+.long{grid-area:1/1;justify-self:end;align-self:end;margin-right:calc(var(--edge) + min(71%,1260px)*.3)}
+.ground{grid-area:1/1;justify-self:end;align-self:end;width:calc(min(71%,1260px)*.275);height:19%;margin-right:var(--edge)}
+/* The line above the pairs is the role that is named beside it. */
+.pairs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:1px solid var(--sc-rule)}
+.pairs li{padding:16px 4px 16px 12px;min-width:0}
+.pairs b{display:block;font-size:clamp(30px,3.1vw,54px);font-weight:750;letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pairs span{display:block;margin-top:8px;font-size:14px;line-height:1.2}
+
+/* Type */
+main>.type{display:grid;grid-template-columns:minmax(0,1fr) max(340px,min(30%,410px));gap:0 24px}
+.type h2{margin-left:-.035em}
+.values{margin-top:24px}
+.values button{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;width:100%;min-height:var(--sc-hit);padding-block:4px;border-top:1px solid var(--sc-rule);font-size:16px;transition:color var(--sc-motion-fast)}
+.weights{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(32px,4.4vw,64px);border-top:1px solid var(--sc-rule);padding-top:24px}
+.weights b{display:block;font-size:clamp(20px,10.3vw,190px);font-weight:inherit;letter-spacing:-.055em;line-height:.8;font-variant-numeric:tabular-nums}
+.weights span{display:block;margin-top:16px;padding-right:12px;font-size:19px;line-height:1.2}
+.touch{grid-column:1/-1;display:flex;justify-content:space-between;margin-top:clamp(32px,3.4vw,48px);border-top:1px solid var(--sc-rule);padding-top:24px;font-size:min(var(--sc-display-size),13.4vw);font-weight:750;line-height:.81;letter-spacing:-.045em;white-space:nowrap}
+.touch>span:first-child{margin-left:-.05em}
+.touch i{position:relative;display:inline-block;height:.7em}
+.touch i::before{content:"";position:absolute;inset:0 0 0 -.025em;width:.025em;background:var(--sc-accent)}
+.touch+.note{grid-column:1/-1;margin-top:24px}
+.labels{display:flex;flex-wrap:wrap;gap:4px 32px;margin-top:32px;border-top:1px solid var(--sc-rule);padding-top:24px}
+.labels+.note{margin-top:32px;border-top:1px solid var(--sc-rule);padding-top:24px;align-self:stretch}
+
+/* The print */
+main>.print{padding:0}
+.sheet{position:relative;height:100svh;min-height:600px;overflow:hidden}
+.sheet canvas{position:absolute;left:0;top:0}
+.sheet canvas{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+.sheet canvas+canvas{clip-path:inset(0 0 0 var(--at))}
+.sheet::after,.grip{position:absolute;left:var(--at);pointer-events:none}
+.sheet::after{content:"";inset-block:0 var(--low);width:2px;translate:-50%;background:var(--sc-text)}
+.grip{z-index:1;top:50%;width:52px;height:52px;translate:-50% -50%;background:var(--sc-text)}
+.grip::before{content:"";position:absolute;inset:14px 9px;background:var(--sc-canvas);clip-path:polygon(0 50%,12px 0,12px 100%,0 50%,100% 50%,calc(100% - 12px) 0,calc(100% - 12px) 100%,100% 50%)}
+.over{position:absolute;left:0;right:0;bottom:0;padding:24px var(--edge) 32px var(--sc-gutter);pointer-events:none}
+.over h2{--sc-display-size:clamp(70px,17.4vw,300px);margin-left:-.03em;white-space:nowrap}
+.over .line{max-width:calc(100% - 112px);margin-top:24px}
+.split{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.split:focus-visible+.grip{outline:3px solid var(--sc-focus);outline-offset:3px}
+.size{position:absolute;top:var(--top);font-size:clamp(34px,5.4vw,90px);font-weight:750;letter-spacing:-.05em;line-height:.8;pointer-events:none}
+.over+.size{left:var(--sc-gutter)}.size+.size{right:var(--edge)}
+.sheet .switch{position:absolute;right:var(--edge);bottom:26px}
+.dots{--dot:clamp(38px,4.05vw,68px);display:grid;grid-template:auto auto minmax(0,1fr)/auto minmax(0,1fr);gap:0 24px;padding:24px var(--edge) 24px var(--sc-gutter)}
+.order{grid-row:1/4;display:grid;grid-template-columns:repeat(8,var(--dot));grid-auto-rows:var(--dot)}
+.order i{display:grid;place-items:center;font:500 13px var(--sc-font-mono);color:var(--sc-divider)}
+.order .on{background:var(--sc-text);color:var(--sc-canvas)}
+.percent{font-size:clamp(64px,10vw,170px);font-weight:750;letter-spacing:-.05em;line-height:.8;font-variant-numeric:tabular-nums}
+.ramp{position:relative;height:calc(var(--dot)*2.7);margin:24px 0;overflow:hidden}
+.ramp::after{content:"";position:absolute;inset-block:0;left:var(--at);width:6px;translate:-50%;background:var(--sc-accent);pointer-events:none}
+.ramp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.ramp:has(:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
+.tones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tones button{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;width:100%;height:100%;min-height:92px;padding:12px}
+.tones b{font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.pale{color:var(--sc-canvas)}
+.tones .pale:focus-visible{outline-color:var(--sc-canvas);outline-offset:-6px}
+
+/* The diver */
+main>.diver{height:100svh;min-height:980px;overflow:hidden;padding:0}
+.figure{position:absolute;inset:0;overflow:hidden}
+.diver h2{position:absolute;left:var(--sc-gutter);top:var(--top)}
+.diver .line{position:absolute;left:var(--sc-gutter);top:calc(var(--top) + var(--sc-section-size)*var(--sc-section-line)*2 + 16px);max-width:11.4em}
+.names{position:absolute;left:var(--sc-gutter);bottom:26px;display:grid;justify-items:start}
+.names label{display:flex;align-items:center;min-height:var(--sc-hit);font-size:clamp(24px,2.75vw,46px);font-weight:750;letter-spacing:-.04em;line-height:.9;text-transform:uppercase;transition:color var(--sc-motion-fast)}
+.names span,.from span{pointer-events:none}
+.names input,.from input,.pick input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.names label:has(:checked){color:var(--sc-accent)}
+label:has([type=radio]:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
+
+/* A word that people type */
+.word{position:relative;display:block}
+.word input{display:block;width:100%;height:1em;padding:0;border:0;background:none;font-size:var(--sc-display-size);font-weight:750;letter-spacing:-.045em;line-height:1;text-transform:uppercase;caret-color:var(--sc-accent);outline:0;cursor:text}
+.flags .word{height:1em;font-size:var(--sc-display-size)}
+/* A field cannot give one pair more room, so all letters get it. */
+.flags .word input{position:absolute;bottom:0;letter-spacing:-.02em;font-size:min(1em,var(--fit,1em))}
+.word::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--sc-divider)}
+.word:has(:focus-visible)::after{height:3px;background:var(--sc-accent)}
+.word small{position:absolute;left:0;top:-30px;font-size:15px;letter-spacing:0;line-height:1;color:var(--sc-muted);pointer-events:none}
+
+/* Flags: the word hangs on the left edge, lies in the corner, and stands in a line. */
+main>.flags{padding-left:calc(var(--sc-gutter) + 24px)}
+:is(.flags,.layout) .hoist{position:absolute;left:0;top:0;bottom:0;display:flex;width:var(--sc-gutter);background:var(--sc-accent)}
+:is(.flags,.layout) .hoist div{flex:1;position:sticky;top:0;display:grid;grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));place-items:center;height:min(100%,100vh);height:min(100%,100svh)}
+:is(.flags,.layout) .hoist svg{width:auto;height:min(80%,calc(var(--sc-gutter)*.62));aspect-ratio:1}
+.flags .hoist div:not(:only-child) svg{height:calc(var(--sc-gutter)*.38)}
+.tape{position:absolute;right:0;top:0;display:flex;align-items:center}
+.tape::before{content:"Tape";margin-right:12px;font-size:15px;color:var(--sc-muted)}
+.tape svg{width:28px;height:28px}
+.after{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:16px}
+.after .sc-button{flex:none}
+.after .sc-button:disabled{color:var(--sc-divider);cursor:default}
+.flags h3{margin-top:clamp(64px,6vw,112px)}
+.flags h3+.line{margin-top:16px}
+.spell{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-content:start;gap:clamp(8px,1vw,16px);min-height:calc((var(--wide) - var(--sc-gutter) - 48px)/5 + 40px);margin-top:24px}
+.spell svg:not(.dash),.keys svg:not(.dash){width:100%;height:auto}
+.dash{fill:var(--sc-text);width:calc(var(--n)*100%/15);height:14px}
+.spell b,.keys b{display:block;margin:12px 0 8px;font:500 13px/1 var(--sc-font-mono);color:var(--sc-muted)}
+.keys{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:24px 12px;margin-top:64px;border-top:1px solid var(--sc-rule);padding-top:24px}
+.new{animation:hoist var(--sc-motion-panel) var(--sc-ease)}
+@keyframes hoist{from{clip-path:inset(0 0 100%);translate:0 28px}}
+.keys .done b{color:var(--sc-accent)}
+.keys .done .dash{fill:var(--sc-accent)}
+.morse{display:grid;gap:clamp(12px,1.6vw,24px);margin-top:32px}
+.morse p{display:flex}
+.morse span{flex:var(--n) 1 0}.morse i{flex:3 1 0}
+.morse .dash{width:100%;height:clamp(26px,5.4vw,88px)}
+.morse b{display:block;margin-top:8px;font:500 13px/1 var(--sc-font-mono);color:var(--sc-muted)}
+.morse .dash{clip-path:inset(0 100% 0 0)}
+.morse.sent .dash{clip-path:inset(0);transition:clip-path var(--sc-motion-fast) linear calc(var(--i)*26ms)}
+
+/* The drip */
+main>.drip{padding:0;height:230svh}
+.hold{position:sticky;top:0;height:100svh;overflow:hidden}
+.drip .hold{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:640px}
+.stage{position:relative;overflow:hidden;cursor:ns-resize}
+.stage canvas{position:absolute;left:0;top:0}
+.stage .head{position:absolute;z-index:1;left:var(--sc-gutter);top:clamp(22px,2.6vw,44px)}
+.from{display:grid;grid-template-columns:auto auto;justify-content:start;gap:0 24px;margin-top:4px}
+.from label{display:flex;align-items:center;min-height:var(--sc-hit);font-size:clamp(20px,1.9vw,30px);font-weight:750;letter-spacing:-.04em;text-transform:uppercase;transition:color var(--sc-motion-fast)}
+.from label:has(:checked){color:var(--sc-accent)}
+/* The word is real text. What drips lies behind it, and the lines lie in front. page.js finds the place and the size. */
+.source,.stage .word{position:absolute;left:var(--x,var(--sc-gutter));top:var(--y,44%);font-size:var(--fit,12vw)}
+.source{font-weight:750;letter-spacing:-.045em;line-height:1;text-transform:uppercase;white-space:pre}
+.stage .word{right:var(--edge);height:1em}
+.stage .word input{font-size:1em;color:transparent}
+.stage .word::after{display:none}.stage .word small{left:auto;right:0;top:-14px}
+.stage .word:has(:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
+.stage .word:has(:focus-visible) small{visibility:hidden}
+.stage.stacked:not([data-from=Letters]) small{display:none}
+.pull{--tall:clamp(150px,23svh,300px);position:absolute;right:var(--edge);top:0;display:flex}
+.pull label{position:relative;width:clamp(56px,5.2vw,82px);height:var(--tall);touch-action:none}
+.pull input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;writing-mode:vertical-lr;opacity:0;clip-path:inset(0);cursor:ns-resize;touch-action:none}
+.pull input::-webkit-slider-thumb{-webkit-appearance:none;width:80px;height:20px}
+.pull input::-moz-range-thumb{width:80px;height:20px;border:0}
+/* A control is a bar that hangs from the top edge, with a square end where the value is. Only the picture has ragged ends. */
+.pull span{--len:calc(20px + var(--v)*(var(--tall) - 20px));position:absolute;left:0;top:0;padding-top:calc(var(--len) + 8px);line-height:1;pointer-events:none}
+.pull span::before{content:"";position:absolute;left:0;top:0;width:16px;height:var(--len);background:var(--sc-accent)}
+.pull b{display:block;font-size:16px;font-weight:650;letter-spacing:-.02em}
+.pull output{display:block;margin-top:4px;font:500 13px/1 var(--sc-font-mono);color:var(--sc-muted)}
+.pull label:has(:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
+/* The block covers the last row of cells, where a line that has let go leaves a dash. */
+.code{position:relative;margin-top:-3px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;background:var(--sc-surface);padding:16px var(--edge) 16px var(--sc-gutter)}
+.code>div{display:grid;justify-items:end;gap:4px}
+.code pre{align-content:center;min-height:9em;font-size:13px;line-height:1.5;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.code code{font-size:inherit;line-height:inherit;letter-spacing:inherit}
+.code b{font-weight:500;color:var(--sc-accent)}
+
+/* Marks */
+.marks .line{max-width:21em;margin-top:16px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
+.pick label{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-height:56px;padding:8px 12px;border:1px solid var(--sc-divider);font-size:15px;font-weight:600;transition:background var(--sc-motion-fast),color var(--sc-motion-fast),border-color var(--sc-motion-fast)}
+.pick svg{width:28px;height:28px;color:var(--sc-accent);fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:square}
+.pick label:has(:checked){background:var(--sc-accent);border-color:var(--sc-accent);color:var(--sc-on-accent)}
+.pick label:has(:checked) svg{color:inherit}
+.sizes{display:flex;align-items:flex-end;justify-content:space-between;margin-top:32px}
+.sizes button{display:grid;align-content:end;min-width:var(--sc-hit);min-height:var(--sc-hit)}
+.sizes li:nth-last-child(-n+2) button{justify-items:end}
+/* The clear room around a mask lies over its neighbours, so only the button takes the pointer. */
+.sizes img{width:calc(var(--w)*1px);height:auto;pointer-events:none}
+/* The badge file has room around the mask. The mask is as wide as the number, and never under 40 px. */
+.sizes .badge-dark img{--m:max(40px,var(--w)*min(1px,100vw/1440));width:calc(var(--m)*64/58);margin:-23% 0 -21.5% calc(var(--m)*-3/58)}
+.sizes code{display:block;margin-top:12px;color:var(--sc-muted);transition:color var(--sc-motion-fast)}
+.locks{display:grid;grid-template-columns:1fr 1fr;margin:48px calc(var(--right)*-1) 0 calc(var(--sc-gutter)*-1);border-block:1px solid var(--sc-rule)}
+.locks div{background:var(--sc-canvas);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(32px,4vw,64px) 24px clamp(32px,4vw,64px) var(--sc-gutter)}
+.locks .light{background:var(--sc-accent)}
+.locks button{flex:0 1 560px;display:grid;align-content:center;min-width:0;min-height:var(--sc-hit)}
+.locks img{width:100%;height:auto}
+.locks button+button{flex:none;width:clamp(64px,8.6vw,128px)}
+.locks .light{color:var(--sc-on-accent)}
+.locks .light :focus-visible{outline-color:var(--sc-canvas)}
+.marks .locks+.line{min-height:1.1em;margin-top:32px}
+.icons{display:grid;grid-template-columns:repeat(21,minmax(0,1fr));margin:12px 0 0 -4px}
+.icons button{display:grid;place-items:center;width:100%;min-height:56px;transition:color var(--sc-motion-fast)}
+.icons svg{width:min(78%,48px);height:auto;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square}
+.icons .copied{color:var(--sc-accent)}
+
+/* Blocks: eight squares of 32 units, on one sheet */
+main>.blocks{padding:0;height:230svh}
+.blocks .hold{min-height:640px}
+.blocks h2{position:absolute;left:var(--sc-gutter);top:clamp(22px,2.6vw,44px);z-index:1}
+.blocks .line{position:absolute;right:var(--edge);top:clamp(22px,2.6vw,44px);width:min(32%,420px);clip-path:inset(-4px);transition:clip-path var(--sc-motion-panel) var(--sc-ease)}
+.blocks:not(.up) .line+.line,.blocks.up .line:not(.line+.line){clip-path:inset(100% 0 0)}
+.eight{--one:min(var(--wide)/6,(100svh - clamp(22px,2.6vw,44px) - 11vw)/2);position:absolute;left:0;bottom:0;display:grid;grid-template-columns:repeat(6,var(--one));grid-auto-rows:var(--one);width:100%;justify-content:center}
+.eight::before{--u:calc(var(--one)/32);content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,var(--sc-tile) 0 1px,transparent 0 var(--u)) 50% 0,repeating-linear-gradient(0deg,var(--sc-tile) 0 1px,transparent 0 var(--u)) 50% 100%;clip-path:inset(calc(var(--up,0)*160%) 0 0)}
+.eight button{position:relative}
+.eight span{position:absolute;left:var(--edge);bottom:10px;font-size:16px;font-weight:650;letter-spacing:-.02em;line-height:1;clip-path:inset(100% 0 0);transition:clip-path var(--sc-motion-fast)}
+.eight :is(:focus-visible,.copied) span{clip-path:inset(0)}
+.eight button:focus-visible{outline-offset:-6px}
+.eight svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--sc-text);stroke-width:2.5;stroke-linecap:square}
+.up .eight svg{visibility:hidden}
+.eight canvas{position:absolute}
+
+/* Motion */
+.motion .line{margin-top:16px}
+.lanes{margin-top:32px}
+.lanes button{--f:clamp(84px,min(15.4svh,13vw),180px);position:relative;display:grid;align-items:center;width:100%;height:clamp(120px,19svh,210px);border-top:1px solid var(--sc-rule)}
+.lanes b{position:relative;width:max-content;font-size:var(--f);font-weight:750;letter-spacing:-.055em;line-height:.8;font-variant-numeric:tabular-nums}
+.lanes span,.lanes small{position:absolute;left:calc(var(--f)*1.86 + 5%);font-size:19px;line-height:1.2}
+.lanes span{bottom:50%;font-weight:650;letter-spacing:-.02em}.lanes small{top:50%;max-width:13em;margin-top:4px;color:var(--sc-muted)}
+.lanes i{--z:clamp(56px,11svh,110px);position:absolute;left:calc(var(--f)*1.86 + 5% + 280px);right:var(--z);top:50%;height:var(--z);margin-top:calc(var(--z)/-2)}
+.lanes i::before{content:"";position:absolute;left:0;top:0;width:var(--z);height:var(--z);background:var(--sc-text);transition:left var(--t) var(--sc-ease)}
+.lanes .there i::before{left:100%}
+.tint b,.tint i::before{transition:color var(--t),background var(--t),left var(--t) var(--sc-ease)}
+.tint.there b{color:var(--sc-accent)}.tint.there i::before{background:var(--sc-accent)}
+.wipe b::after{content:attr(data-n);position:absolute;inset:0 -.07em 0 0;color:var(--sc-accent);background:var(--sc-canvas);clip-path:inset(0 0 100%);transition:clip-path var(--t) var(--sc-ease)}
+.wipe.there b::after{clip-path:inset(0)}
+.rise b{animation:rise var(--t) var(--sc-ease)}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+.curve{position:relative;display:flex;align-items:flex-start;gap:clamp(1px,.45vw,8px);height:clamp(150px,24svh,250px);border-top:1px solid var(--sc-rule)}
+.curve i{flex:1;height:calc(var(--y)*100%);background:var(--sc-text)}
+.curve i.on{background:var(--sc-accent)}
+.curve button{position:absolute;left:0;bottom:0;min-height:var(--sc-hit)}
+
+/* Scenes: this part holds while the marker runs, and the next one comes up over it. High bars are movement, low ones are rest. */
+main>.motion{padding-bottom:0}
+.scenes{margin:var(--top) calc(var(--right)*-1) 0 calc(var(--sc-gutter)*-1);border-top:1px solid var(--sc-rule)}
+.scenes .pin{display:grid;grid-template:auto 1fr auto auto/minmax(0,calc(var(--plays,.64)*100%)) minmax(0,1fr);gap:clamp(12px,2.4svh,24px) 0;padding:clamp(22px,2.6vw,44px) var(--right) calc(min(190px,20svh) + 12px) var(--sc-gutter)}
+.scenes h3,.far{--sc-section-size:clamp(44px,min(9vw,15svh),150px)}
+.scenes h3{margin-left:-.05em}
+.far{justify-self:end;font-size:var(--sc-section-size);font-weight:750;letter-spacing:-.05em;line-height:var(--sc-section-line);color:var(--sc-accent);font-variant-numeric:tabular-nums}
+.lit{grid-column:1/-1;display:grid;grid-auto-rows:1fr;border-bottom:1px solid var(--sc-rule)}
+.lit li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 24px;border-top:1px solid var(--sc-rule);padding-block:8px}
+.lit p{font-size:clamp(22px,min(3.5vw,5.6svh),58px);font-weight:650;letter-spacing:-.035em;line-height:1.3;color:var(--sc-muted);text-wrap:balance}
+.lit button{min-height:var(--sc-hit);color:var(--sc-divider);transition:color var(--sc-motion-fast)}
+.way{grid-column:1/-1;display:flex;align-items:flex-end;gap:clamp(1px,.45vw,8px)}
+.way i{flex:1;height:clamp(40px,9svh,84px);background:var(--sc-text)}
+.way .rest{height:10px}
+.way .on{background:var(--sc-accent)}
+.scenes .note{line-height:1.2}
+@media(min-height:620px) and (prefers-reduced-motion:no-preference){
+  .scenes{height:400svh;margin-bottom:-100svh}
+  .scenes .pin{position:sticky;top:0;height:100svh;padding-bottom:32px}
+  main>.layout{z-index:1;background:var(--sc-canvas)}
+}
+
+/* Layout: the section measures itself, and the gutter spells its name. */
+main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:32px 24px}
+.layout>*{grid-column:1/-1}
+.layout>.sc-glow{grid-column:auto}
+.layout>h2{grid-column:1}
+/* The gutter reaches from the edge of the window to the content, and the hoist hangs in it. */
+.layout>.hoist{grid-row:1/4;top:calc(var(--top)*-1);left:calc(var(--sc-gutter)*-1);bottom:-32px;width:calc(var(--sc-gutter) - clamp(4px,.84vw,12px))}
+.layout>h2{margin-left:-.05em}
+.measures{grid-area:1/2;display:flex;flex-wrap:wrap;gap:24px clamp(24px,3.4vw,48px)}
+.measures button{display:grid;justify-items:start;gap:4px;white-space:nowrap;transition:color var(--sc-motion-fast)}
+.measures b{margin-bottom:.16em;font-size:clamp(40px,5vw,80px);font-weight:750;letter-spacing:-.05em;line-height:.8;font-variant-numeric:tabular-nums}
+.measures span{font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.parts{--z:clamp(2.3px,.236vw,3.4px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.parts>*{display:grid;align-content:space-between;gap:24px}
+.parts p{max-width:22em;font-size:19px;font-weight:650;line-height:1.2;letter-spacing:-.02em;text-wrap:balance}
+.parts>*>div{display:flex;flex-wrap:wrap;gap:12px}
+/* A target and two focus rings, two to three times as large as they are */
+.hit b{display:grid;place-items:center;width:calc(var(--hit)*var(--z));height:calc(var(--hit)*var(--z));background:var(--sc-accent);color:var(--sc-on-accent);font-size:calc(var(--z)*26);font-weight:750;letter-spacing:-.05em;line-height:1}
+.rings i{display:grid;place-items:center;width:calc(var(--hit)*var(--z));height:calc(var(--hit)*var(--z));background:var(--sc-canvas);color:var(--sc-accent)}
+.rings i+i{background:var(--sc-accent);color:var(--sc-on-accent)}
+.rings i::before{content:"";width:44%;height:44%;background:var(--sc-text);outline:calc(var(--line)*var(--z)) solid currentColor;outline-offset:calc(var(--off)*var(--z))}
+.rings i+i::before{background:var(--sc-canvas)}
+.steps{display:flex;align-items:flex-end;gap:clamp(4px,.9vw,12px)}
+.steps li{flex:var(--s) 1 0;min-width:0}
+.steps i{display:block;aspect-ratio:1;background:var(--sc-text)}
+.steps b{display:block;white-space:nowrap;margin-top:12px;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1}
+.reel{position:relative;display:grid;gap:12px;margin:0 calc(var(--right)*-1) calc(var(--top)*-1) calc(var(--sc-gutter)*-1);padding-bottom:12px;background:var(--sc-canvas)}
+.layout h3{margin-top:clamp(32px,4.4vw,64px)}
+.layout .line{margin-top:-16px}.layout .line+.line{margin-top:-24px;color:var(--sc-muted)}
+.reel>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
+.reel img{flex:none;width:auto;height:clamp(180px,41svh,440px)}
+.reel .header img{height:clamp(120px,25svh,270px)}
+.reel:focus-visible{outline-offset:-3px;z-index:1}
+
+/* Right and wrong */
+.rules h2 span{position:relative;display:inline-block}
+.rules h2 .cross{inset:-.02em -.06em;width:calc(100% + .12em);height:calc(100% + .04em);stroke-width:clamp(8px,1.1vw,18px)}
+.cases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+.cases li{display:grid;grid-template-rows:4.6em auto auto;gap:12px}
+.cases p{align-self:end;padding-right:8px;font-weight:650;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.case{container-type:size;position:relative;height:clamp(230px,29.4svh,340px);overflow:hidden;border:1px solid var(--sc-divider)}
+.case canvas{position:absolute;left:0;top:0}
+.case .big{position:absolute;left:14px;top:16px;font-size:clamp(36px,4.6vw,84px);font-weight:750;letter-spacing:-.04em;line-height:.84;text-transform:uppercase}
+.case>small{position:absolute;left:14px;right:14px;bottom:68px;font-size:15px;line-height:1.3}
+.case>.sc-button{position:absolute;left:14px;bottom:14px}
+[data-case=outline] .big{top:auto;bottom:14px}
+[data-case=outline] .wrong .big{-webkit-text-stroke:9px var(--sc-canvas);paint-order:stroke fill}
+.plate{position:absolute;inset:17%;display:grid;place-items:center;background:var(--sc-accent);color:var(--sc-canvas)}
+.plate svg{width:66%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:square}
+.wrong .plate{background:linear-gradient(145deg,#fff,#6b7277 55%,#22282D);border-radius:34px;box-shadow:0 14px 46px 6px #cad0d380}
+/* Two things in one frame: right, only the word drips. The disc lies clear of its line. */
+.disc{position:absolute;left:14px;top:42%;width:44%;aspect-ratio:1;border-radius:50%;background:var(--sc-text)}
+[data-case=random] .right{display:grid;grid-template-rows:repeat(5,minmax(0,1fr));gap:8px;padding:12px}
+[data-case=random] .right span{display:flex;align-items:center;gap:12px;min-height:0}
+[data-case=random] .right svg{height:100%;width:auto;aspect-ratio:1}
+[data-case=random] .right b{font-size:13.5cqh;font-weight:750;letter-spacing:-.045em;line-height:1}
+[data-case=random] .wrong{display:grid;grid-template-columns:repeat(3,auto);place-content:center;gap:8px}
+[data-case=random] .wrong svg:not(.cross){--f:min((100cqw - 40px)/3,(100cqh - 48px)/4);width:var(--f);height:var(--f)}
+.cross{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--sc-accent);stroke-width:12;clip-path:inset(0 0 100%);transition:clip-path var(--sc-motion-panel) var(--sc-ease)}
+.out .cross{clip-path:inset(0)}
+
+/* The last screen */
+.how{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:24px var(--sc-gutter) 0;font-size:clamp(19px,1.9vw,30px);font-weight:650;letter-spacing:-.02em;line-height:1.1}
+.how .sc-button{background:var(--sc-canvas);color:var(--sc-text);border-color:var(--sc-canvas);letter-spacing:0;flex:none}
+.sc-end .sc-name{padding-top:clamp(12px,1.5vw,24px)}
+
+/* A finger leaves :hover behind, so only a real pointer lights a part. */
+@media(hover:hover){
+  .mast a:hover:not(:last-child){background:var(--sc-canvas);--ff:var(--sc-accent);--fg:var(--sc-divider);--fk:var(--sc-surface)}
+  .mast:hover::before,.mast:hover a>span,.eight button:hover span{clip-path:inset(0)}
+  :is(.colour,.tones,.locks,.eight) [data-copy]:hover::before{opacity:1}
+  .mast a:hover>span{background:var(--sc-canvas);color:var(--sc-accent)}
+  :is(header nav a,.values button,.lit button):hover,:is(.keys b,.sizes code):is(button:hover *){color:var(--sc-accent)}
+  .keys button:hover .dash{fill:var(--sc-accent)}
+  .pull label:hover span::before{background:var(--sc-text)}
+  .how .sc-button:hover{background:var(--sc-text);color:var(--sc-canvas);border-color:var(--sc-text)}
+}
+
+/* The code of each source has the same room, so the stage keeps its size when somebody chooses another one. */
+@media(max-width:1400px){.code pre{min-height:10.6em}}
+@media(max-width:1300px){.code pre{min-height:12em}}
+/* A finger cannot point first, so there the sign stays. */
+@media(hover:none){:is(.colour,.tones) [data-copy]::before{opacity:1}}
+
+/* Up to 1240 px */
+@media(max-width:1240px){
+  .fields{width:84%;gap:8px}
+  .fields button{padding:8px 8px}
+  .fields code{letter-spacing:0}
+  .pairs{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+/* Up to 1180 px: what stands beside a headline goes under it. */
+@media(max-width:1180px){
+  main>:is(.type,.layout){grid-template-columns:minmax(0,1fr)}
+  .side{margin-top:24px}
+  .values{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:0 24px}
+  .measures{grid-area:auto}
+  .layout>.hoist{grid-row:1/5}
+}
+/* Up to 1000 px */
+@media(max-width:1000px){
+  .fields{grid-template-columns:73px 77px 95px minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.7fr);gap:8px;width:calc(100% - var(--sc-gutter) - var(--edge))}
+  .pairs li{grid-column:span 2}
+  .touch+.note,.labels+.note{border:0;margin-top:12px;padding-top:0}
+  .tones button{padding:8px 8px}
+  .tones{grid-template-columns:repeat(6,1fr)}.tones li{grid-column:span 2}.tones li:nth-child(n+4){grid-column:span 3}
+  .tones b{font-size:15px}.tones code{letter-spacing:0}
+  .pull label{width:52px}
+  .code pre{min-height:14em}
+  .lanes small{max-width:10em}
+  .lanes i{--z:64px;left:calc(var(--f)*1.86 + 5% + 206px)}
+  .parts{grid-template-columns:1fr 1fr}.parts>:first-child{grid-column:1/-1}
+  .steps{flex-wrap:wrap;gap:24px}
+  .steps li{flex:none;width:calc(var(--s)*1px)}
+  .cases{grid-template-columns:1fr 1fr;gap:24px 12px}
+  .cases li{grid-template:2.6em auto/1fr 1fr}
+  .cases p{grid-column:1/-1}
+  .case{height:max(30vw,230px)}
+}
+/* An upright window: the name stands in four rows, and the blocks in two columns. */
+@media(max-aspect-ratio:4/5){
+  .poster h1{--sc-display-size:min(20.5svh,calc((100vw - var(--band) - var(--sc-gutter) - 14px)/2.12));margin-top:12px}
+  .poster .beat>span{display:block}
+  .poster .line{position:static;width:auto;max-width:15em}
+}
+@media(max-aspect-ratio:1/1){
+  .pull{--tall:clamp(150px,19svh,200px)}
+  .blocks .line{right:auto;left:var(--sc-gutter);width:min(100% - var(--sc-gutter) - var(--edge),640px);top:calc(clamp(22px,2.6vw,44px) + var(--sc-section-size)*var(--sc-section-line) + 12px)}
+  .eight{--one:min(var(--wide)/3,(100svh - 12vw - 110px)/4);grid-template-columns:repeat(3,var(--one))}
+}
+/* In a low window the four choices stand in one row, above the large word. */
+@media(max-height:767px) and (min-aspect-ratio:1/1){.from{display:flex;flex-wrap:nowrap;gap:0 20px;width:max-content}}
+/* A short window: nothing is pinned, because it would not fit. */
+@media(max-height:639px){
+  main>.drip,main>.blocks{height:auto}
+  .drip .hold,.blocks .hold{position:relative;height:auto;overflow:hidden}
+  .stage{height:560px}
+  .blocks .hold{padding-top:calc(clamp(24px,2.6vw,48px) + 13vw)}
+  .eight{--one:calc(var(--wide)/6);position:relative}
+}
+/* A phone: the mast stands beside the first screen only, and the pictures take the width. */
+@media(max-width:700px){
+  :root{--edge:16px;--band:64px;--wide:100vw;--top:44px}
+  .line{font-size:21px}
+  .ship{display:block}
+  .mast{position:absolute;right:0;top:0;width:var(--band)}
+  /* The names stay for screen readers. */
+  .mast::before{display:none}
+  .mast a>span{width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+  header{min-height:61px;padding-right:calc(var(--band) + 8px)}
+  header nav{gap:0;margin-right:-4px}
+  header nav a{padding-inline:8px}
+
+  main>.poster{--tail:560;height:calc(100svh - 61px);padding-right:calc(var(--band) + 8px)}
+  .wait{right:calc(var(--band) + 12px)}
+
+  main>.colour{display:block;min-height:0;padding-top:var(--top)}
+  .colour>.say{padding:0 var(--edge) 0 var(--sc-gutter)}
+  .fields{grid-template-columns:1fr;gap:8px;justify-self:stretch;width:auto;margin:24px 0 0;clip-path:none}
+  .fields li.accent,.fields li.carbon,.fields li.secondary,.fields li.text,.fields li.tile,.fields li.surface{display:flex;height:auto;translate:calc((var(--p,1) - 1)*102%) 0}
+  .fields button{flex:1;padding:8px 8px 12px var(--sc-gutter)}
+  .fields button+button{padding-left:12px}
+  .colour [data-copy]::before{right:8px;top:8px;width:16px;height:16px}
+  .fields .accent{width:64%;min-height:62px}.fields .carbon{width:60%;min-height:62px}.fields .secondary{width:68%;min-height:74px}.fields .text{width:76%;min-height:88px}.fields .tile{width:86%;min-height:104px;border-top:1px solid var(--sc-divider);border-left:0}.fields .surface{width:100%;min-height:128px}
+  .colour>button{display:inline-flex;width:50%;height:auto;margin:0;padding:24px 8px 12px var(--sc-gutter)}
+  .colour>.long{display:flex;width:100%;border-bottom:1px solid var(--sc-rule)}
+  .colour>.ground{display:flex;width:100%;min-height:168px}
+
+  .side{margin-top:24px}
+  .values{display:block}
+  .values code{letter-spacing:0}
+  .weights{grid-template-columns:1fr;gap:16px;margin-top:0}
+  .weights li{display:flex;align-items:flex-end;justify-content:space-between}
+  .weights b{font-size:22vw}
+  .weights span{max-width:8em;margin:0;font-size:17px;line-height:1.05;text-align:right}
+  .touch{flex-wrap:wrap;gap:16px 0;margin-top:32px;font-size:31vw}
+  .touch>span{width:50%}.touch>span:nth-child(3){margin-left:-.05em;width:calc(50% + .05em)}
+
+  .over h2{--sc-display-size:19.6vw}
+  .over .line{max-width:none;padding-bottom:48px}
+  .sheet .switch{right:auto;left:var(--sc-gutter);bottom:22px}
+  .dots{display:block;padding-block:32px 32px}
+  .order{grid-template-columns:repeat(8,1fr);grid-auto-rows:auto}
+  .order i{aspect-ratio:1}
+  .percent{display:block;margin-top:32px;font-size:31vw}
+  .ramp{height:128px;margin:24px 0 12px}
+  .tones button{min-height:96px}
+
+  main>.diver{display:grid;height:auto;min-height:0;padding:0 var(--edge) 24px var(--sc-gutter)}
+  .figure,.flat .figure{position:relative;inset:auto;width:100vw;height:112vw;margin-left:calc(var(--sc-gutter)*-1)}
+  .diver h2,.diver .line,.names{position:static}
+  .diver h2{position:relative;left:0;top:0;margin-top:-20vw}.diver h2 br{display:none}
+  .flat .diver h2{margin-top:16px}
+  .diver .line{margin-top:12px}
+  .names{margin-top:12px}
+  .names label{font-size:28px}
+
+  main>.flags{padding-left:48px}
+  .flags .hoist{--sc-gutter:40px}
+  .tape svg{width:22px;height:22px}
+  .after{display:grid;justify-items:start;gap:16px}
+  .word small{top:-24px}
+  main>.flags{padding-top:80px}
+  .spell{min-height:0;margin-top:24px}
+  .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 8px;margin-top:32px}
+  .keys .dash,.spell .dash{height:10px}
+  .morse{margin-top:32px}
+
+  main>.drip,main>.blocks{height:auto}
+  .drip .hold{position:static;display:block;height:auto}
+  .stage{height:86svh;min-height:660px}
+  .stage .head{top:22px}
+  .from{position:absolute;left:0;top:196px;grid-template-columns:repeat(4,auto);gap:0 16px}
+  .pull{--tall:168px;right:12px}
+  .pull label{width:44px}
+  .pull b{font-size:14px}
+  .pull span::before{width:12px}
+  .code{display:block;padding-block:24px}
+  .code pre{min-height:16.5em}
+  .code>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+
+  .pick{display:grid;grid-template-columns:1fr 1fr}
+  .sizes li:is(:nth-child(3),:nth-child(4)){display:none}
+  .locks{grid-template-columns:1fr;margin-top:32px}
+  .locks div{padding-block:32px}
+
+  main>.blocks{height:200svh}
+  .blocks .line{right:var(--edge);width:auto}
+  .eight{--one:min(33.3vw,(100svh - 17vw - 100px)/4)}
+
+  .lanes{margin-top:24px}
+  .lanes button{grid-template:auto auto/auto 1fr;gap:12px 16px;height:auto;padding:16px 0 12px}
+  .lanes b{font-size:25vw}
+  .lanes span,.lanes small{position:static;grid-column:2;font-size:17px}
+  .lanes span{align-self:end}.lanes small{align-self:start;grid-row:2;margin:-8px 0 0}
+  .lanes b{grid-row:1/3}
+  .lanes i{--z:44px;position:relative;grid-column:1/-1;left:auto;right:auto;top:auto;width:calc(100% - var(--z));margin:0}
+  .curve{height:210px;margin-bottom:48px}
+  .curve button{top:100%;bottom:auto}
+
+  .lit li{grid-template-columns:minmax(0,1fr);align-content:center}
+  .lit button{justify-self:start}
+
+  .icons{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .parts{grid-template-columns:minmax(0,1fr)}
+  .parts{--z:3px}
+  .reel img{height:250px}.reel .header img{height:150px}
+
+  .rules h2 span{display:block;width:max-content}
+  .cases{grid-template-columns:1fr}
+  .cases li{grid-template-rows:auto auto}
+  .case{height:max(62vw,236px)}
+  .case .big{font-size:12.4vw}
+  .how{flex-wrap:wrap}
+}
+
+/* The smallest phones */
+@media(max-width:430px){header nav a+a{display:none}}
+@media(max-width:360px){
+  .brand{font-size:0}
+  .pull{right:8px}.pull label{width:38px}
+  .sizes li:nth-child(2){display:none}
+  .pick label{min-height:64px}
+}
+/* With less motion nothing is pinned, and everything shows its end. No transition at all, because letters() reads a size in the moment it is set. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important}
+  main>.drip,main>.blocks{height:auto}
+  .drip .hold,.blocks .hold{position:relative}
+}
+/* Without WebGL the crew is there as a still print, away from the words. */
+.flat .sheet::before,.flat .figure{background:url("crew-dark.png") 50% 0/auto 100% no-repeat;image-rendering:pixelated}
+.flat .sheet::before{content:"";position:absolute;inset:0 0 38%}.flat .figure{left:46%}
+.flat .sheet canvas,.flat .figure canvas,.flat .size,.flat .sheet::after,.flat .grip,.flat .split,.flat .ramp{display:none}
+.flat main>:is(.drip,.blocks),main>.still{height:auto}
+/* Without scripts only the first parts and the last screen have something to show. */
+@media(scripting:none){main>section:nth-child(n+4),.weights,.touch,.touch~*,.pairs,.how button{display:none}}
+/* High contrast: the pictures go away, and what people read and press stays. */
+@media(forced-colors:active){
+  .pour,.sheet canvas,.size,.sheet::after,.grip,.ramp,.figure,.stage canvas,.eight canvas,.case canvas{display:none}
+  .poster.gather h1,.poster.gather .flame{color:CanvasText}
+  /* What is chosen stays marked. */
+  :is(.names,.from) label:has(:checked){color:Highlight}
+  .pick label:has(:checked){forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText}
+  .up .eight svg{visibility:visible}
+  .eight svg,.pick label:not(:has(:checked)) svg,.icons svg{stroke:CanvasText}
+  .dash{fill:CanvasText}
+  .fields li,.pairs li,.tones button,.mast,.mast a>span,.hoist,.tape,.spell svg,.keys svg,.locks div,.hit b,.rings i{forced-color-adjust:none}
+  .steps i,.curve i,.lanes i::before,.touch i::before,.pull span::before,.disc{forced-color-adjust:none;background:CanvasText}
+  .order .on{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  .switch input{appearance:auto}
+}
