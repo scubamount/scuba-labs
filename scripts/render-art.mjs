@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prints the pictures that need the diver: README headers, social cards, and the still diver of the site.
+// Prints the pictures that need the diver: README headers, social cards, and the still divers of the site.
 //   node scripts/render-art.mjs [project id]
 // It needs Playwright with Chromium: npm install --no-save playwright && npx playwright install chromium
 // PLAYWRIGHT=<folder of a project that has it> uses another copy.
@@ -25,11 +25,14 @@ for (const { id } of JSON.parse(readFileSync(join(root, 'design-system/manifest.
   }
   console.log(id);
 }
-// The still diver: one pixel for each cell. The site shows it where WebGL or scripts are missing.
+// The still divers: one pixel for each cell. The site shows them where WebGL or scripts are missing.
 if (!only || only === 'scuba-labs') {
   await page.goto(`${at}/scripts/art.html?id=scuba-labs`); await page.waitForFunction(() => document.title === 'ready');
   const data = await page.evaluate(async () => { const { diver } = await import('/design-system/diver.js'), c = document.createElement('canvas'); diver(c).draw({ width: 300, height: 274, melt: .32, bleed: .5, run: 37, hush: [0, 138] }); return c.toDataURL('image/png').split(',')[1]; });
   writeFileSync(join(root, 'site/diver.png'), Buffer.from(data, 'base64')); console.log('site/diver.png');
+  // The one of the mission looks at the words beside it. Its hood starts at row 4 and its mask, 200 cells wide, ends at row 158: site.css lays these rows into .face. Below that it is carbon, because the last words lie there.
+  const beside = await page.evaluate(async () => { const { diver } = await import('/design-system/diver.js'), c = document.createElement('canvas'), H = 230, tail = 90, zoom = 200 * 2.317 / H; diver(c).draw({ width: 330, height: H + tail, tail, zoom, at: [.5, 1 - (158 - 200 * .303) / H - .1028 * zoom], yaw: .45, pitch: 0, blocks: 0, melt: .4, bleed: .6, reach: .55, run: 260, hush: [0, H + tail - 152] }); return c.toDataURL('image/png').split(',')[1]; });
+  writeFileSync(join(root, 'site/mission.png'), Buffer.from(beside, 'base64')); console.log('site/mission.png');
   // The crew as a still print, for a page without scripts or WebGL: the six that end each site, on Flame and on the canvas, and everybody for the page of Scuba Labs.
   const { crew, projects } = JSON.parse(readFileSync(join(root, 'design-system/manifest.json'), 'utf8')), marks = (ids) => ids.map((id) => projects.find((p) => p.id === id)).map((p) => p?.print ?? p?.geometry);
   const all = JSON.parse(readFileSync(join(root, 'site/projects.json'), 'utf8')).groups.flatMap((g) => g.projects), rows = [5, 7], places = Math.max(...rows.map((n) => Math.ceil(all.length / n) * n));  // in the rows of the page, a place without a project shows the family

@@ -5,16 +5,16 @@
   "source": "https://github.com/scubamount/scuba-labs",
   "github": "https://github.com/scubamount",
   "mission": {
-    "title": ["Agents need", "what you need."],
+    "title": ["We study", "how AI"],
     "lines": [
-      ["A computer.", "scuba-os"],
-      ["Eyes and hands.", "scubadive"],
-      ["A memory.", "agent-inflight"],
-      ["A library.", "scuba-research"],
-      ["A voice.", "scuba-talk"],
-      ["A second opinion.", "scuba-replay"]
+      ["learns."],
+      ["decides.", "scuba-decide"],
+      ["remembers.", "agent-inflight"],
+      ["sees a screen.", "scubadive"],
+      ["uses a computer.", "scuba-os"],
+      ["proves its work.", "scuba-replay"]
     ],
-    "end": ["We build it.", "Open source, on your own computer, with the model you already have."]
+    "end": ["Then we build.", "What we find goes into open source tools for the model you already have."]
   },
   "groups": [
     {

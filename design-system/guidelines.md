@@ -83,7 +83,7 @@ Pictures do most of the work, and words step back. A picture is a print in white
 - Words can cover the chest. They do not cover an eye.
 - One picture in a frame: one diver, one crew or one block.
 - A pattern says something: a name in flags, a sentence in Morse, a symbol as a block.
-- The diver looks at the pointer or at the part that matters. When the project changes, the rows slip once, for 280 ms.
+- The diver looks at the pointer or at the part that matters. When the project changes, the rows slip once, for 280 ms. In a scene the scroll plays the change: the eye falls apart into its cells and comes together as the next symbol.
 - With less motion everything stands still and keeps its shape. Without WebGL or scripts there is a still print: `crew.png`, `crew-dark.png`, and one for a first screen.
 
 ## The drip

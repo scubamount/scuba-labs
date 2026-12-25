@@ -60,16 +60,16 @@
   </header>
 </div>
 <main>
-  <!-- What we believe holds, too: the scroll lights one need after another, and the diver shows the tool for it. At the end stands the answer, and the projects come up over it. -->
+  <!-- The mission holds, too. The headline and each line of the list are one sentence: the scroll lights one line after another, and the diver shows the project that came from it. At the end the last words run down out of the mask, and the projects come up over it. -->
   <section class="hold mission" aria-labelledby="mission-title">
     <div class="pin">
       <div class="figure" aria-hidden="true"><canvas></canvas></div>
-      <h2 class="sc-section" id="mission-title">{{mission:title}}</h2>
       <div class="face"></div>
-      <ul class="needs">
+      <h2 class="sc-section" id="mission-title">{{mission:title}}</h2>
+      <ul class="fields" role="list" aria-labelledby="mission-title">
 {{mission:lines}}
       </ul>
-      <div class="answer">
+      <div class="then">
         <p class="sc-section">{{mission:end}}</p>
         <p>{{mission:how}}</p>
       </div>
