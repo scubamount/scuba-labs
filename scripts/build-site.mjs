@@ -27,7 +27,15 @@ for (const f of ['host-grotesk.woff2', 'martian-mono.woff2']) asset(f, read(`des
 for (const f of ['favicon.svg', 'favicon-32.png', 'tile-512.png']) asset(f, read(`design-system/icons/scuba-labs/${f}`));
 asset('diver.png', read('site/diver.png'));
 asset('crew.png', read('site/crew.png'));
-const css = ['design-system/tokens.css', 'design-system/base.css', 'design-system/crew.css', 'design-system/scene.css', 'site/site.css'].map(text).join('').replace('.sc-crew.dark::before,.sc-crew.dark::after{background-image:url("crew-dark.png")}\n', '').replace(/url\("(?:fonts\/)?([^"]+)"\)/g, (_, f) => `url("${assets[f]}")`);
+asset('mission.png', read('site/mission.png'));
+// The mission: a headline of two lines, a list that finishes its sentence, and the end. A line has the project that came from it, or none, and it can have a symbol of its own: ["plan ahead.", null, "M4 4h24v24H4z"].
+const fields = site.mission.lines.map(([words, id, own]) => { if (id && !listed.includes(id)) throw new Error(`"${words}" belongs to ${id}, which is not on the page`); const p = mark[id] ?? {}; return [words, p.name, own ?? p.print ?? p.geometry ?? '', id]; });
+// How wide its words are, in em, so that the style sheet gives them the size that fits their column. WIDE has the letters of Host Grotesk in hundredths of an em, the same for 600, 650 and 750. The names count at the size that they have on a phone.
+const WIDE = { ' ': 31, W: 101, ...Object.fromEntries('21ijl 22.,:; 23I 27’ 28! 33f 36t 38r 40J 47z 49- 50s? 52FL 53k 54uEZ 55cv 56ae 57hnx 58o 59yPT 60bdpqB 61S 62g 63KU 64RXY 650123456789 67A 68H 69DN 71CV& 73G 76O 79Q 81w 86M 90m'.split(' ').flatMap((s) => [...s.slice(2)].map((c) => [c, +s.slice(0, 2)]))) };
+const wide = (s, track = 4.5) => [...s].reduce((n, c) => n + (WIDE[c] ?? 70) - track, 0) / 100, large = (s) => wide(s.toUpperCase()), last = site.mission.end[0].split(' ');
+const [line, name] = fields.map(([words, name]) => [wide(words) + .3, name ? wide(name, 1) + .4 : 0]).sort((a, b) => b[0] + .44 * b[1] - a[0] - .44 * a[1])[0];
+const sizes = { one: large(site.mission.title[0]), two: large(site.mission.title[1]), line, name, end: large(last.join(' ')), half: Math.min(...last.map((_, i) => Math.max(large(last.slice(0, i + 1).join(' ')), large(last.slice(i + 1).join(' '))))) };
+const css = ['design-system/tokens.css', 'design-system/base.css', 'design-system/crew.css', 'design-system/scene.css', 'site/site.css'].map(text).join('').replace('.sc-crew.dark::before,.sc-crew.dark::after{background-image:url("crew-dark.png")}\n', '').replace(/url\("(?:fonts\/)?([^"]+)"\)/g, (_, f) => `url("${assets[f]}")`) + `.mission{${Object.entries(sizes).map(([k, v]) => `--${k}:${v.toFixed(2)}`).join(';')}}\n`;
 const divers = readFileSync(join(root, 'site/crew.png')).readUInt32BE(16) / 80; if (divers < listed.length || !css.includes(`--all:${divers};`)) throw new Error(`site/crew.png has ${divers} divers for ${listed.length} projects, and site.css counts them in --all`);
 asset('site.css', css);
 asset('site.js', text('site/site.js'));
@@ -40,10 +48,11 @@ asset('scene.js', text('design-system/scene.js').replace("from './diver.js'", `f
 const ask = JSON.parse(text('site/decide.json'));
 asset('decide-data.js', `// The sentences: ${ask.from[0]} by Bowman, Angeli, Potts and Manning, ${ask.from[1]}, ${ask.from[2]}. The right answers became yes or no, and the answers of the models were added.\nexport default ${JSON.stringify(ask)};\n`);
 asset('decide.js', text('site/decide.js').replace('./scene.js', assets['scene.js']).replace('./decide-data.js', assets['decide-data.js']));
+asset('mission.js', text('site/mission.js').replace('./diver.js', assets['diver.js']).replace('./scene.js', assets['scene.js']));
 asset('hero.js', text('site/hero.js').replace('./diver.js', assets['diver.js']).replace('./solid.js', assets['solid.js']).replace('./scene.js', assets['scene.js']));
 
-// A mark that is drawn in is a dashed line, and a dash has no join where it starts. So these two shapes start in the middle of a side.
-const START = { 'M8 4v23l6-6 5 8 4-3-5-7 9-3z': 'M17.5 10 8 4v23l6-6 5 8 4-3-5-7 9-3z', 'M16 4 29 11 16 18 3 11z': 'M9.5 7.5 16 4 29 11 16 18 3 11z' };
+// A mark that is drawn in is a dashed line, and a dash has no join where it starts. So these shapes start in the middle of a side.
+const START = { 'M8 4v23l6-6 5 8 4-3-5-7 9-3z': 'M17.5 10 8 4v23l6-6 5 8 4-3-5-7 9-3z', 'M4 5h24L19 16v7l-6 5V16z': 'M16 5h12L19 16v7l-6 5V16L4 5z', 'M9 4h9l5 5v9l-5 5H9l-5-5V9z': 'M13.5 4H18l5 5v9l-5 5H9l-5-5V9l5-5z' };
 const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${START[s] ?? s}"/>`).join('');
 const glyph = (id) => `<svg class="glyph" viewBox="0 0 32 32" aria-hidden="true">${strokes(mark[id].geometry)}</svg>`;
 const MASK = 'M7 15h50l4 4v21l-8 10H40l-8-8-8 8H11L3 40V19z', PROMPT = 'M12 24l7 7-7 7', LINE = 'M32 38h13';
@@ -67,6 +76,8 @@ const morse = (words, wide = 56, rows = 26) => {
 const badge = `<path fill="#FF7839" d="${MASK}"/><path fill="none" stroke="#080B0D" stroke-width="3.5" stroke-linecap="square" d="${PROMPT}${LINE}"/>`;
 const stack = (ids, label) => ids.map((id) => `<span data-of="${id}"${id === 'scuba-labs' ? ' class="on"' : ' aria-hidden="true"'}>${label(id)}</span>`).join('');
 
+// In capitals some pairs still touch, so the first letter of such a pair gets more room.
+const apart = (s) => esc(s).replace(/[LER](?=A)|E(?=X)|K(?=[T.])/gi, '<span class="sc-open">$&</span>');
 // Names stay on one line.
 const whole = (s) => s.replace(/\bScuba (OS|Replay|Filter|Research|Cite|Talk|Decide|Tank)\b/g, 'Scuba&nbsp;$1');
 
@@ -122,6 +133,10 @@ const values = {
   'map:code': stack(['scuba-labs', ...listed], (id) => morse(id === 'scuba-labs' ? 'Scuba Labs. Open source tools to empower agents.' : `${mark[id].name}. ${site.projects[id].line}`)),
   crew: listed.map((id) => { const [label, url] = site.projects[id].links.find(([l]) => l === 'Source'); return `      <a href="${esc(url)}" data-d="${mark[id].print ?? mark[id].geometry}" aria-label="${esc(mark[id].short ?? mark[id].name)}, ${label.toLowerCase()}"><span>${esc(mark[id].short ?? mark[id].name)}</span></a>`; }).join('\n'),
   'map:notes': stack(['scuba-labs', ...listed], (id) => (id === 'scuba-labs' ? 'Open source' : esc(site.projects[id].kind))),
+  'mission:title': site.mission.title.map(apart).join(' <br>'),
+  'mission:lines': fields.map(([words, name, d, id]) => `        <li data-d="${d}">${name ? `<a href="#${id}"><span>${esc(words)}</span> <mark class="sc-mark">${esc(name)}</mark></a>` : `<span>${esc(words)}</span>`}</li>`).join('\n'),
+  'mission:end': apart(site.mission.end[0]),
+  'mission:how': esc(site.mission.end[1]),
   first: `${title(site.groups[0])}${cards(site.groups[0].projects.slice(0, 1), 'one')}`,
   rows: rows.join('\n'),
   also: `    <div class="hold also"><div class="pin shell">\n      <h3 class="lead">${esc(site.also.name)}</h3>\n      <ul>${site.also.links.map(([name, n, url]) => `<li><a href="${esc(url)}"><span>${esc(name).replace(/[LERA](?=[AZ])/gi, '<span class="sc-open">$&</span>')}</span> <mark class="sc-mark">${n} merged</mark></a></li>`).join('')}</ul>\n    </div></div>`,

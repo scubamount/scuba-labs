@@ -26,13 +26,14 @@
 <link rel="stylesheet" href="{{asset:site.css}}">
 <script src="{{asset:site.js}}" defer></script>
 <script src="{{asset:hero.js}}" type="module"></script>
+<script src="{{asset:mission.js}}" type="module"></script>
 <script src="{{asset:decide.js}}" type="module"></script>
 <script src="{{asset:crew.js}}" type="module"></script>
 </head>
 <body id="top">
 {{flags}}
 <a class="skip" href="#work">Skip to the projects</a>
-<!-- The first screen holds while the diver runs down over the name. Then the projects come up over it. -->
+<!-- The first screen holds while the diver runs down over the name. Then the mission comes up over it. -->
 <div class="hold first sc-start">
   <header class="pin">
     <div class="shell top">
@@ -59,6 +60,22 @@
   </header>
 </div>
 <main>
+  <!-- The mission holds, too. The headline and each line of the list are one sentence: the scroll lights one line after another, and the diver shows the project that came from it. At the end the last words run down out of the mask, and the projects come up over it. -->
+  <section class="hold mission" aria-labelledby="mission-title">
+    <div class="pin">
+      <div class="figure" aria-hidden="true"><canvas></canvas></div>
+      <div class="face"></div>
+      <h2 class="sc-section" id="mission-title">{{mission:title}}</h2>
+      <ul class="fields" role="list" aria-labelledby="mission-title">
+{{mission:lines}}
+      </ul>
+      <div class="then">
+        <p class="sc-section">{{mission:end}}</p>
+        <p>{{mission:how}}</p>
+      </div>
+    </div>
+  </section>
+
   <!-- In a wide window each row of projects holds while the marker runs over what each project does. -->
   <section class="work sc-inked sc-stop" id="work" aria-labelledby="work-title">
     <div class="hold row"><div class="pin shell">

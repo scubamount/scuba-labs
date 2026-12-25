@@ -32,13 +32,14 @@ The values are in [`tokens.json`](tokens.json) and [`tokens.css`](tokens.css). S
 - **Martian Mono** 500 for short technical labels, commands, sizes and times. Not for running text.
 - Display headlines are uppercase, left aligned, and often have two beats: white, then Flame.
 - Display tracking is -.045em. Two letters must not touch. Where a pair still touches (L A, E A, R A), put `.sc-open` on the first letter.
-- Body text is 16 or 17 px on 1.4 to 1.55, at most 70 characters a line. Nothing important is smaller than 14 px. Technical labels are 13 px, and names under a crew of twelve may go down to 12 px.
+- Body text is 16 or 17 px on 1.4 to 1.55, at most 70 characters a line. Nothing important is smaller than 14 px. Technical labels are 13 px, and names under a crew of twelve or more may go down to 12 px.
 - Use tabular figures where people compare numbers.
+- A large word that has to fit a column gets a limit in `cqw`, with `container-type: inline-size` on the column. The still version of a scene, the one for less motion, stays in the 1440 px column while `vw` keeps growing. Look at it in windows of 1920, 2560 and 3840 px too.
 
 ## Layout
 
 - Base 4 px. Steps: 4, 8, 12, 16, 24, 32, 48, 64, 80, 112.
-- Content is 1440 px wide at most, with a side gutter of `clamp(22px, 5.5vw, 86px)`. The header, the first screen and the last screen use the full width.
+- Content is 1440 px wide at most, with a side gutter of `clamp(22px, 5.5vw, 86px)`. The header, the first screen, the last screen and a scene that holds use the full width.
 - Cards have square corners, a 1 px line and 12 px of canvas between them.
 - Everything that you can press is 44 px high or more. A list of names for the mouse may go down to 32 px, and for fingers it is 44 px again. The focus ring is 3 px of Flame on the canvas, and ink on Flame.
 
@@ -66,7 +67,7 @@ Ships and dive boats spell words with flags, one for each letter: checks, crosse
 - White stays white, red is Flame, blue is carbon `#3A4147`, yellow is grey `#8E9194`, black is the canvas. On the Flame band red prints ink, yellow prints white and black is the band. The disc of I stays ink.
 - A name of more than ten letters hangs as two hoists side by side.
 - Spell a name: the family or the project. Do not make a pattern of random letters.
-- The letters are in [`flags.json`](flags.json). [`flags/`](flags) has each one as an SVG file, and [`tapes/`](tapes) has each project's name.
+- The letters are in [`flags.json`](flags.json). [`flags/`](flags) has each one as an SVG file, and [`tapes/`](tapes) has each project's name, or what `flags` in the manifest says: DLSS for DLSS Version Toolkit.
 
 ## The print
 
@@ -83,7 +84,7 @@ Pictures do most of the work, and words step back. A picture is a print in white
 - Words can cover the chest. They do not cover an eye.
 - One picture in a frame: one diver, one crew or one block.
 - A pattern says something: a name in flags, a sentence in Morse, a symbol as a block.
-- The diver looks at the pointer or at the part that matters. When the project changes, the rows slip once, for 280 ms.
+- The diver looks at the pointer or at the part that matters. When the project changes, the rows slip once, for 280 ms. In a scene the scroll plays the change: the eye falls apart into its cells and comes together as the next symbol.
 - With less motion everything stands still and keeps its shape. Without WebGL or scripts there is a still print: `crew.png`, `crew-dark.png`, and one for a first screen.
 
 ## The drip

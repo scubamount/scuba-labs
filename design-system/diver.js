@@ -108,10 +108,10 @@ export function diver(canvas) {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
   };
   const pad = document.createElement('canvas'), x = pad.getContext('2d');
-  /** The mask shows the prompt, and the geometry of a project or, with no geometry, the line of the family. A crew takes a list. */
+  /** The mask shows the prompt, and the geometry of a project or, with no geometry, the line of the family. A function draws the eye itself, white on the 64 by 64 grid of the mask. A crew takes a list. */
   const sign = (d) => {
     signs = d; const list = [d].flat(); pad.width = 256 * list.length; pad.height = 256; x.fillStyle = '#000'; x.fillRect(0, 0, pad.width, 256); x.strokeStyle = '#fff'; x.lineCap = 'square'; x.lineJoin = 'miter'; x.miterLimit = 10;
-    list.forEach((g, i) => { x.setTransform(4, 0, 0, 4, 256 * i, 0); x.lineWidth = 3.5; x.stroke(new Path2D('M12 24l7 7-7 7')); if (g) { x.translate(29, 19); x.scale(.76, .76); x.lineWidth = 3.1; x.stroke(new Path2D(g)); } else x.stroke(new Path2D('M32 38h13')); });
+    list.forEach((g, i) => { x.setTransform(4, 0, 0, 4, 256 * i, 0); x.lineWidth = 3.5; x.stroke(new Path2D('M12 24l7 7-7 7')); if (typeof g === 'function') g(x); else if (g) { x.translate(29, 19); x.scale(.76, .76); x.lineWidth = 3.1; x.stroke(new Path2D(g)); } else x.stroke(new Path2D('M32 38h13')); });
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pad);
   };
   /**

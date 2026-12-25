@@ -348,15 +348,16 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
   for (const [on, off] of [['pointerover', 'pointerout'], ['focusin', 'focusout']]) { icons.addEventListener(on, (e) => { const b = e.target.closest('button'); if (b) line.textContent = b.getAttribute('aria-label').replace('-', ' '); }); icons.addEventListener(off, () => { line.textContent = rule; }); }
 }
 
-/* ---- Blocks: the eight glyphs on their grid become solid while the page scrolls, and then they turn to the pointer ---- */
+/* ---- Blocks: the glyphs on their grid become solid while the page scrolls, and then they turn to the pointer ---- */
 
 {
-  const box = $('.blocks'), hold = $('.hold', box), eight = $('.eight', box), at = { x: 0, y: 0, on: 0 };
-  const all = projects.map((p) => { eight.append(make(`<button type="button" data-copy="${p.geometry}" data-name="the path of ${p.name}"><svg viewBox="0 0 32 32" aria-hidden="true">${strokes(p.geometry)}</svg><canvas aria-hidden="true"></canvas><span>${p.name}</span></button>`)); const el = eight.lastElementChild; return { el, canvas: $('canvas', el), d: printed(p), now: { yaw: 0, pitch: 0, up: 0 } }; });
+  const box = $('.blocks'), hold = $('.hold', box), squares = $('.squares', box), at = { x: 0, y: 0, on: 0 };
+  const all = projects.map((p) => { squares.append(make(`<button type="button" data-copy="${p.geometry}" data-name="the path of ${p.name}"><svg viewBox="0 0 32 32" aria-hidden="true">${strokes(p.geometry)}</svg><canvas aria-hidden="true"></canvas><span>${p.name}</span></button>`)); const el = squares.lastElementChild; return { el, canvas: $('canvas', el), d: printed(p), now: { yaw: 0, pitch: 0, up: 0 } }; });
+  squares.style.setProperty('--all', all.length);
   // A block that turns needs more room than its square on the grid.
   const measure = () => { for (const b of all) { const one = b.el.clientWidth; b.size = cells(b.canvas, one * 1.4, one * 1.4); b.canvas.style.left = b.canvas.style.top = `${Math.round((one - b.size.width * b.size.cell) / 2)}px`; } };
-  const s = scene(eight, 'solid', { measure, scroll: true, step: (ms, d) => {
-    const p = still.matches ? 1 : passed(box, hold), up = share((p - .16) / .4); let far = 0; box.classList.toggle('up', up > 0); eight.style.setProperty('--up', up);
+  const s = scene(squares, 'solid', { measure, scroll: true, step: (ms, d) => {
+    const p = still.matches ? 1 : passed(box, hold), up = share((p - .16) / .4); let far = 0; box.classList.toggle('up', up > 0); squares.style.setProperty('--up', up);
     for (const b of all) {
       const r = b.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, goal = at.on ? { yaw: limit((x - at.x) / innerWidth * 1.7, 1), pitch: limit((at.y - y) / innerHeight * 1.2, .7) } : { yaw: -.62 + (p - .5) * .8, pitch: -.34 };
       far += near(b.now, { yaw: goal.yaw * up, pitch: goal.pitch * up, up }, ms, 140);

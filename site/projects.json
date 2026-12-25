@@ -1,9 +1,21 @@
 {
   "url": "https://scubalabs.pages.dev/",
   "title": "Scuba Labs: open source tools to empower agents",
-  "description": "Open source tools to empower agents: a Linux computer in a browser tab, a desktop for your own AI model, a voice, a key filter, a citation check, and a review that replays every fix.",
+  "description": "Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source tools for the model you already have.",
   "source": "https://github.com/scubamount/scuba-labs",
   "github": "https://github.com/scubamount",
+  "mission": {
+    "title": ["We study", "how AI"],
+    "lines": [
+      ["learns."],
+      ["decides.", "scuba-decide"],
+      ["remembers.", "agent-inflight"],
+      ["sees a screen.", "scubadive"],
+      ["uses a computer.", "scuba-os"],
+      ["proves its work.", "scuba-replay"]
+    ],
+    "end": ["Then we build.", "What we find goes into open source tools for the model you already have."]
+  },
   "groups": [
     {
       "id": "agents",

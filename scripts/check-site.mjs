@@ -20,7 +20,7 @@ const [out] = builds, files = walk(out);
 say(files.join() === walk(builds[1]).join() && files.every((f) => readFileSync(join(out, f)).equals(readFileSync(join(builds[1], f)))), 'two builds differ');
 
 // Only known files, and only public projects. The manifest is the list: a name that is not in it stops the release.
-const known = [/^index\.html$/, /^404\.html$/, /^share\.png$/, /^robots\.txt$/, /^sitemap\.xml$/, /^site\.webmanifest$/, /^_headers$/, /^release\.json$/, /^licenses\/(HostGrotesk-OFL|MartianMono-OFL|THIRD-PARTY)\.txt$/, /^assets\/(site|hero|diver|solid|drip|crew|scene|decide|decide-data|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/];
+const known = [/^index\.html$/, /^404\.html$/, /^share\.png$/, /^robots\.txt$/, /^sitemap\.xml$/, /^site\.webmanifest$/, /^_headers$/, /^release\.json$/, /^licenses\/(HostGrotesk-OFL|MartianMono-OFL|THIRD-PARTY)\.txt$/, /^assets\/(site|hero|mission|diver|solid|drip|crew|scene|decide|decide-data|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/];
 for (const f of files) say(known.some((k) => k.test(f)), `unexpected file: ${f}`);
 for (const k of known) say(files.some((f) => k.test(f)), `missing: ${k}`);
 for (const f of ['HostGrotesk', 'MartianMono']) say(files.includes(`licenses/${f}-OFL.txt`), `the licence of ${f} is missing`);
@@ -70,6 +70,13 @@ for (const f of files.filter((f) => f.endsWith('.js'))) {
 // The policy lets nothing run or paint from inside the page, so an inline style or script does nothing on the site.
 say(readFileSync(join(out, '_headers'), 'utf8').includes("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';"), 'the policy in _headers has changed');
 for (const f of files.filter((f) => f.endsWith('.html'))) say(!/\sstyle=|<style|\son[a-z]+=|<script(?![^>]*\ssrc=)/i.test(readFileSync(join(out, f), 'utf8')), `${f}: a style or a script inside the page, which the policy blocks`);
+// A mark that is drawn in is a dashed line, and a dash has no join where it starts. A closed shape starts at a square corner, which the caps fill, or in the middle of a side. Every other corner would stay open.
+for (const [, d] of page.matchAll(/<path pathLength="1" d="([^"]+)z"/g)) {
+  const at = []; let x = 0, y = 0;
+  for (const [, c, list] of d.matchAll(/([mlhv])([^mlhv]*)/gi)) { const n = list.match(/-?(\d*\.)?\d+/g).map(Number), from = c === c.toLowerCase(), kind = c.toLowerCase(); while (n.length) { if (kind !== 'v') x = (from ? x : 0) + n.shift(); if (kind !== 'h') y = (from ? y : 0) + n.shift(); at.push([x, y]); } }
+  const [first, next] = at, last = at.findLast((p) => `${p}` !== `${first}`), [a, b, p, q] = [first[0] - last[0], first[1] - last[1], next[0] - first[0], next[1] - first[1]];
+  say(a * p + b * q === 0 || a * q === b * p, `a mark that is drawn in has an open corner at ${first}: ${d}z`);
+}
 // Every letter of every name has its flag.
 { const flags = JSON.parse(text('design-system/flags.json')).flags; for (const c of new Set(['Scuba Labs', ...manifest.projects.map((p) => p.name)].join('').toUpperCase().replace(/[^A-Z]/g, ''))) say(flags[c]?.length, `there is no flag for ${c}`); }
 
