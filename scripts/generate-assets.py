@@ -5,7 +5,7 @@
   uv run --with fonttools==4.60.1 --with brotli==1.1.0 scripts/generate-assets.py --check  fail if a file differs
 
 Names in lockups are outlines, so no viewer needs the fonts. scripts/render-png.mjs makes the icon PNG files,
-and scripts/render-art.mjs prints the headers and cards.
+and scripts/render-art.mjs prints the headers, the cards and the still prints.
 """
 import json
 import sys
@@ -118,8 +118,9 @@ def files():
             art = f'<g transform="translate(3 2) scale(.92)">{badge(p, body, symbol)}</g>'
             art += outline(name.upper(), 76, 43, 29, 750, ink, -0.035, 350)
             yield f"lockups/{slug}/lockup-{theme}.svg", svg(440, 64, art, f"{name} {theme} lockup")
-        word = [c for c in p.get("flags", name).upper() if c in FLAGS]
-        yield f"tapes/{slug}.svg", svg(len(word) * 8, 8, "".join(flag(c, i * 8) for i, c in enumerate(word)), f"{name} in signal flags")
+        spelled = p.get("flags", name)
+        word = [c for c in spelled.upper() if c in FLAGS]
+        yield f"tapes/{slug}.svg", svg(len(word) * 8, 8, "".join(flag(c, i * 8) for i, c in enumerate(word)), f"{spelled} in signal flags")
     for c in FLAGS:
         yield f"flags/{c.lower()}.svg", svg(8, 8, flag(c, 0), f"Signal flag {c}")
     for name, path in MANIFEST["controls"]["icons"].items():

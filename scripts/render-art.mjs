@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Prints the pictures that need the diver: README headers, social cards, and the still divers of the site.
+// Prints the pictures that need the diver: README headers, social cards, and the still prints of the divers and the crew.
 //   node scripts/render-art.mjs [project id]
 // It needs Playwright with Chromium: npm install --no-save playwright && npx playwright install chromium
 // PLAYWRIGHT=<folder of a project that has it> uses another copy.

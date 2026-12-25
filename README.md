@@ -107,9 +107,9 @@ A project keeps its own copy of the files that it uses. Nothing loads from here 
    ```
 
 2. Run `node scripts/vendor.mjs ../scubadive`. It copies the files and records the version, the commit and the SHA-256 of each one. A font always travels with its licence.
-3. Later, `node scripts/vendor.mjs ../scubadive --check` says if a copy has changed or is out of date.
+3. Later, `node scripts/vendor.mjs ../scubadive --check` says if a copy has changed or is out of date. If the record is not in the root of the project, add its place to both commands: `--record docs/flame-carbon.json`.
 
-To change a mark or a headline, edit [`design-system/manifest.json`](design-system/manifest.json), then draw the files again. You need [uv](https://docs.astral.sh/uv/) for the SVG files, `rsvg-convert` from librsvg for the icon PNG files, and Playwright with Chromium for the headers and cards.
+To change a mark or a headline, edit [`design-system/manifest.json`](design-system/manifest.json), then draw the files again. You need [uv](https://docs.astral.sh/uv/) for the SVG files, `rsvg-convert` from librsvg for the icon PNG files, and Playwright with Chromium for the headers, the cards and the still prints of the diver and the crew.
 
 ```bash
 uv run --with fonttools==4.60.1 --with brotli==1.1.0 scripts/generate-assets.py
@@ -119,4 +119,4 @@ node scripts/render-art.mjs
 
 ## Licence
 
-[Apache-2.0](LICENSE). Host Grotesk and Martian Mono are under the [SIL Open Font License](design-system/fonts). [NOTICE](NOTICE) covers the names, the marks and the trademarks of others.
+[Apache-2.0](LICENSE). Host Grotesk and Martian Mono are under the [SIL Open Font License](design-system/fonts), and [`site/decide.json`](site/decide.json) is under CC BY-SA 4.0. Some code in [`diver.js`](design-system/diver.js) is under the MIT License, and some in [`solid.js`](design-system/solid.js) under the BSD 2-Clause License. [NOTICE](NOTICE) has the details, and covers the names, the marks and the trademarks of others.
