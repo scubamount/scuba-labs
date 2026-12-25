@@ -51,8 +51,8 @@ asset('decide.js', text('site/decide.js').replace('./scene.js', assets['scene.js
 asset('mission.js', text('site/mission.js').replace('./diver.js', assets['diver.js']).replace('./scene.js', assets['scene.js']));
 asset('hero.js', text('site/hero.js').replace('./diver.js', assets['diver.js']).replace('./solid.js', assets['solid.js']).replace('./scene.js', assets['scene.js']));
 
-// A mark that is drawn in is a dashed line, and a dash has no join where it starts. So these two shapes start in the middle of a side.
-const START = { 'M8 4v23l6-6 5 8 4-3-5-7 9-3z': 'M17.5 10 8 4v23l6-6 5 8 4-3-5-7 9-3z', 'M16 4 29 11 16 18 3 11z': 'M9.5 7.5 16 4 29 11 16 18 3 11z' };
+// A mark that is drawn in is a dashed line, and a dash has no join where it starts. So these shapes start in the middle of a side.
+const START = { 'M8 4v23l6-6 5 8 4-3-5-7 9-3z': 'M17.5 10 8 4v23l6-6 5 8 4-3-5-7 9-3z', 'M4 5h24L19 16v7l-6 5V16z': 'M16 5h12L19 16v7l-6 5V16L4 5z', 'M9 4h9l5 5v9l-5 5H9l-5-5V9z': 'M13.5 4H18l5 5v9l-5 5H9l-5-5V9l5-5z' };
 const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${START[s] ?? s}"/>`).join('');
 const glyph = (id) => `<svg class="glyph" viewBox="0 0 32 32" aria-hidden="true">${strokes(mark[id].geometry)}</svg>`;
 const MASK = 'M7 15h50l4 4v21l-8 10H40l-8-8-8 8H11L3 40V19z', PROMPT = 'M12 24l7 7-7 7', LINE = 'M32 38h13';

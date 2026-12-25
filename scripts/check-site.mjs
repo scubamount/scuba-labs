@@ -70,6 +70,13 @@ for (const f of files.filter((f) => f.endsWith('.js'))) {
 // The policy lets nothing run or paint from inside the page, so an inline style or script does nothing on the site.
 say(readFileSync(join(out, '_headers'), 'utf8').includes("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self';"), 'the policy in _headers has changed');
 for (const f of files.filter((f) => f.endsWith('.html'))) say(!/\sstyle=|<style|\son[a-z]+=|<script(?![^>]*\ssrc=)/i.test(readFileSync(join(out, f), 'utf8')), `${f}: a style or a script inside the page, which the policy blocks`);
+// A mark that is drawn in is a dashed line, and a dash has no join where it starts. A closed shape starts at a square corner, which the caps fill, or in the middle of a side. Every other corner would stay open.
+for (const [, d] of page.matchAll(/<path pathLength="1" d="([^"]+)z"/g)) {
+  const at = []; let x = 0, y = 0;
+  for (const [, c, list] of d.matchAll(/([mlhv])([^mlhv]*)/gi)) { const n = list.match(/-?(\d*\.)?\d+/g).map(Number), from = c === c.toLowerCase(), kind = c.toLowerCase(); while (n.length) { if (kind !== 'v') x = (from ? x : 0) + n.shift(); if (kind !== 'h') y = (from ? y : 0) + n.shift(); at.push([x, y]); } }
+  const [first, next] = at, last = at.at(-1), [a, b, p, q] = [first[0] - last[0], first[1] - last[1], next[0] - first[0], next[1] - first[1]];
+  say(a * p + b * q === 0 || a * q === b * p, `a mark that is drawn in has an open corner at ${first}: ${d}z`);
+}
 // Every letter of every name has its flag.
 { const flags = JSON.parse(text('design-system/flags.json')).flags; for (const c of new Set(['Scuba Labs', ...manifest.projects.map((p) => p.name)].join('').toUpperCase().replace(/[^A-Z]/g, ''))) say(flags[c]?.length, `there is no flag for ${c}`); }
 
