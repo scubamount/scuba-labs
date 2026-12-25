@@ -4,6 +4,8 @@
 
 Open source tools to empower agents.
 
+Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source tools for the model you already have.
+
 [**scubalabs.pages.dev**](https://scubalabs.pages.dev/)
 
 <p>
