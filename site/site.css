@@ -84,6 +84,22 @@ svg{display:block;max-width:100%;overflow:visible}
 .map-nodes li:nth-child(1) path{animation-delay:200ms}.map-nodes li:nth-child(2) path{animation-delay:260ms}.map-nodes li:nth-child(3) path{animation-delay:320ms}
 .map-nodes li:nth-child(4) path{animation-delay:380ms}.map-nodes li:nth-child(5) path{animation-delay:440ms}.map-nodes li:nth-child(n+6) path{animation-delay:500ms}
 
+/* What we believe: six needs, and the answer. --u is the measure of all of it, so nothing can grow into something else: a share of the column, and where the scene holds also a hundredth of the window. --fit is the size that fits (scene.js). .face is the room of the mask. */
+.mission{--fit:1;--u:calc(.7cqw*var(--fit));position:relative;overflow-x:clip;background:var(--sc-canvas);border-top:1px solid var(--sc-rule)}
+.mission>.pin{container-type:inline-size;position:relative;display:grid;grid-template:"title title" auto "needs face" auto "answer answer" auto/max-content minmax(0,1fr);max-width:var(--sc-content-max);margin:auto;padding:clamp(56px,5.6vw,88px) var(--sc-gutter)}
+.mission h2{grid-area:title;--sc-section-size:calc(11.8*var(--u));margin:0 0 calc(2.6*var(--u)) -.035em;line-height:.86}
+.mission :is(h2,ul,.answer){position:relative}
+.needs{grid-area:needs;font-size:calc(6.4*var(--u));font-weight:650;line-height:1;letter-spacing:-.045em}
+.needs a{display:inline-flex;align-items:center;gap:.3em;min-height:max(var(--sc-hit),1.12em);white-space:nowrap;transition:color var(--sc-motion-fast)}
+/* The scene moves its markers itself, and at its end none is left. */
+.needs .sc-mark{--sc-ink:0%;margin:0;font-size:max(14px,.36em);font-weight:600;letter-spacing:-.01em;animation:none}
+.answer{grid-area:answer;margin-top:calc(2.4*var(--u))}
+.answer .sc-section{--sc-section-size:calc(21*var(--u));margin-left:-.045em;line-height:.82;white-space:nowrap;color:var(--sc-accent)}
+.answer p+p{margin-top:calc(1.6*var(--u));font-size:max(16px,2.9*var(--u));font-weight:650;line-height:1.2;letter-spacing:-.025em;text-wrap:balance}
+.face{grid-area:face;margin:calc(-1.5*var(--u)) calc(-10*var(--u)) calc(-2*var(--u)) calc(12*var(--u))}
+.figure{position:absolute;inset:0 calc(50% - 50vw) 0 34%;pointer-events:none}
+.figure canvas{display:block;image-rendering:pixelated}
+
 /* Projects: each one is a poster with its symbol as a solid block */
 .work{position:relative;scroll-margin-top:calc(var(--sc-space-6)*-1);background:var(--sc-canvas);border-top:1px solid var(--sc-rule);padding:clamp(56px,5.6vw,88px) 0 calc(min(190px,20svh) + 12px)}
 /* The names end where the glow of the last screen begins, and that is half as high on a phone. */
@@ -260,7 +276,7 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .top nav{margin-right:-8px}
 }
 /* Scenes (scene.js): the box is taller than the window by --w windows, and .pin stands still in it while the scroll plays it. The first and the last box are one window longer: there the next part comes up over what still stands, with dots at its edge. Where nothing holds, the first screen has no dots at its end. */
-.work>.sc-glow{display:none}
+:is(.mission,.work)>.sc-glow{display:none}
 @media screen and (scripting:enabled) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
   .first{--w:2.4;height:calc((2 + var(--w))*100svh);margin-bottom:-100svh}
   .first.still{--w:0}
@@ -272,8 +288,12 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .first .hero{--tail:130}
   .first .hero-in{height:max(600px,calc(100svh - 79px))}
   .first .hoist.down{bottom:-130px;padding-bottom:calc(clamp(16px,2.4vh,26px) + 130px)}
+  .mission{--w:3.4;--u:calc(min(.7cqw,1svh)*var(--fit));z-index:1;height:calc((2 + var(--w))*100svh);margin-bottom:-100svh;border:0}
+  .mission>.pin{position:sticky;top:var(--top,0px);align-content:space-between;min-height:100svh;max-width:none;padding-block:calc(4*min(.7cqw,1svh))}
+  .needs li:not(.on) a:not(:hover){color:var(--sc-divider)}
+  .needs li:not(.on) .sc-mark{--sc-quiet:var(--sc-divider)}
   .work{z-index:2}
-  .work>.sc-glow{display:block}
+  :is(.mission,.work)>.sc-glow{display:block}
   .last,footer{z-index:3}
 }
 /* The decisions hold in every window that is high enough, also on a phone. One text stands there at a time. */

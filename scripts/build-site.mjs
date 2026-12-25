@@ -40,6 +40,7 @@ asset('scene.js', text('design-system/scene.js').replace("from './diver.js'", `f
 const ask = JSON.parse(text('site/decide.json'));
 asset('decide-data.js', `// The sentences: ${ask.from[0]} by Bowman, Angeli, Potts and Manning, ${ask.from[1]}, ${ask.from[2]}. The right answers became yes or no, and the answers of the models were added.\nexport default ${JSON.stringify(ask)};\n`);
 asset('decide.js', text('site/decide.js').replace('./scene.js', assets['scene.js']).replace('./decide-data.js', assets['decide-data.js']));
+asset('mission.js', text('site/mission.js').replace('./diver.js', assets['diver.js']).replace('./scene.js', assets['scene.js']));
 asset('hero.js', text('site/hero.js').replace('./diver.js', assets['diver.js']).replace('./solid.js', assets['solid.js']).replace('./scene.js', assets['scene.js']));
 
 // A mark that is drawn in is a dashed line, and a dash has no join where it starts. So these two shapes start in the middle of a side.
@@ -122,6 +123,11 @@ const values = {
   'map:code': stack(['scuba-labs', ...listed], (id) => morse(id === 'scuba-labs' ? 'Scuba Labs. Open source tools to empower agents.' : `${mark[id].name}. ${site.projects[id].line}`)),
   crew: listed.map((id) => { const [label, url] = site.projects[id].links.find(([l]) => l === 'Source'); return `      <a href="${esc(url)}" data-d="${mark[id].print ?? mark[id].geometry}" aria-label="${esc(mark[id].short ?? mark[id].name)}, ${label.toLowerCase()}"><span>${esc(mark[id].short ?? mark[id].name)}</span></a>`; }).join('\n'),
   'map:notes': stack(['scuba-labs', ...listed], (id) => (id === 'scuba-labs' ? 'Open source' : esc(site.projects[id].kind))),
+  // Two lines of a headline, three to six lines with the project each belongs to, and the end
+  'mission:title': site.mission.title.map(esc).join(' <br>'),
+  'mission:end': esc(site.mission.end[0]),
+  'mission:how': esc(site.mission.end[1]),
+  'mission:lines': site.mission.lines.map(([words, id]) => `        <li><a href="#${id}" data-d="${mark[id].print ?? mark[id].geometry}"><span>${esc(words)}</span> <mark class="sc-mark">${esc(mark[id].name)}</mark></a></li>`).join('\n'),
   first: `${title(site.groups[0])}${cards(site.groups[0].projects.slice(0, 1), 'one')}`,
   rows: rows.join('\n'),
   also: `    <div class="hold also"><div class="pin shell">\n      <h3 class="lead">${esc(site.also.name)}</h3>\n      <ul>${site.also.links.map(([name, n, url]) => `<li><a href="${esc(url)}"><span>${esc(name).replace(/[LERA](?=[AZ])/gi, '<span class="sc-open">$&</span>')}</span> <mark class="sc-mark">${n} merged</mark></a></li>`).join('')}</ul>\n    </div></div>`,

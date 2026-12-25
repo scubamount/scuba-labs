@@ -20,7 +20,7 @@ const [out] = builds, files = walk(out);
 say(files.join() === walk(builds[1]).join() && files.every((f) => readFileSync(join(out, f)).equals(readFileSync(join(builds[1], f)))), 'two builds differ');
 
 // Only known files, and only public projects. The manifest is the list: a name that is not in it stops the release.
-const known = [/^index\.html$/, /^404\.html$/, /^share\.png$/, /^robots\.txt$/, /^sitemap\.xml$/, /^site\.webmanifest$/, /^_headers$/, /^release\.json$/, /^licenses\/(HostGrotesk-OFL|MartianMono-OFL|THIRD-PARTY)\.txt$/, /^assets\/(site|hero|diver|solid|drip|crew|scene|decide|decide-data|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/];
+const known = [/^index\.html$/, /^404\.html$/, /^share\.png$/, /^robots\.txt$/, /^sitemap\.xml$/, /^site\.webmanifest$/, /^_headers$/, /^release\.json$/, /^licenses\/(HostGrotesk-OFL|MartianMono-OFL|THIRD-PARTY)\.txt$/, /^assets\/(site|hero|mission|diver|solid|drip|crew|scene|decide|decide-data|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/];
 for (const f of files) say(known.some((k) => k.test(f)), `unexpected file: ${f}`);
 for (const k of known) say(files.some((f) => k.test(f)), `missing: ${k}`);
 for (const f of ['HostGrotesk', 'MartianMono']) say(files.includes(`licenses/${f}-OFL.txt`), `the licence of ${f} is missing`);

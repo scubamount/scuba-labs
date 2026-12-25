@@ -60,8 +60,8 @@ const rows = new Map([...document.querySelectorAll('.row, .also')].map((row) => 
 const marks = [...document.querySelectorAll('.sc-mark')]; let rest = 0;
 const finish = () => { for (const mark of marks) { const ink = css(mark, '--sc-ink'), runs = ink > 0 && mark.getBoundingClientRect().top < innerHeight; if (runs && !mark.classList.contains('done')) mark.style.setProperty('--from', `${ink}%`); mark.classList.toggle('done', runs); } };
 addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(finish, 320); }, { passive: true });
-// Two parts come up over a scene that still stands, with dots at their edge. The keyboard can still reach what they cover, and then the page goes back to where that scene stands free. In a low window the first screen holds without its upper end, and for the links up there the page goes to its start.
-for (const [box, next] of [['.first', '.work'], ['.also', '.last']].map((pair) => pair.map((q) => document.querySelector(q)))) {
+// Three parts come up over a scene that still stands, with dots at their edge. The keyboard can still reach what they cover, and then the page goes back to where that scene stands free. In a low window the first screen holds without its upper end, and for the links up there the page goes to its start.
+for (const [box, next] of [['.first', '.mission'], ['.mission', '.work'], ['.also', '.last']].map((pair) => pair.map((q) => document.querySelector(q)))) {
   const pin = box.firstElementChild, y = (el) => el.getBoundingClientRect().top; glow(next);
   box.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) requestAnimationFrame(() => { const top = scrollY + (y(e.target) - y(pin) + (parseFloat(getComputedStyle(pin).top) || 0) < 0 ? y(box) : next.offsetTop - innerHeight - scrollY); if (holds(box) && scrollY > top) scrollTo({ top }); }); });
 }
@@ -94,4 +94,4 @@ if (block) {
 } else document.querySelector('.work').classList.add('flat');
 
 // Another size of the window, for example of a turned phone, gives the page another length. The reader stays at the same place of the same part.
-stay(document.querySelectorAll('.first, .work, .row, .decide, .also, .last'));
+stay(document.querySelectorAll('.first, .mission, .work, .row, .decide, .also, .last'));
