@@ -1,7 +1,7 @@
 {
   "url": "https://scubalabs.pages.dev/",
   "title": "Scuba Labs: open source tools to empower agents",
-  "description": "Open source tools to empower agents: a Linux computer in a browser tab, a desktop for your own AI model, a voice, a key filter, a citation check, and a review that replays every fix.",
+  "description": "We are Scuba Labs. We think an AI agent needs what you need: a computer, eyes and hands, a memory, a library, a voice and a second opinion. So we build them, open source, for the model you already have.",
   "source": "https://github.com/scubamount/scuba-labs",
   "github": "https://github.com/scubamount",
   "groups": [
