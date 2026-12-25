@@ -34,6 +34,7 @@ The values are in [`tokens.json`](tokens.json) and [`tokens.css`](tokens.css). S
 - Display tracking is -.045em. Two letters must not touch. Where a pair still touches (L A, E A, R A), put `.sc-open` on the first letter.
 - Body text is 16 or 17 px on 1.4 to 1.55, at most 70 characters a line. Nothing important is smaller than 14 px. Technical labels are 13 px, and names under a crew of twelve may go down to 12 px.
 - Use tabular figures where people compare numbers.
+- A large word that has to fit a column gets a limit in `cqw`, with `container-type: inline-size` on the column. The still version of a scene, the one for less motion, stays in the 1440 px column while `vw` keeps growing. Look at it in windows of 1920, 2560 and 3840 px too.
 
 ## Layout
 
