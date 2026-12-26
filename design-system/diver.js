@@ -22,7 +22,7 @@ float edge(float id, float band, float ux, float j, out bool runs){
 // Some squares of the print are coarse: 6 or 3 cells for each sample. None of them lies on the face.
 float coarse(vec2 blk, vec2 foot){ if(blocks<.5) return 1.; vec2 m=((blk+.5)*24.-foot)/H*2./zoom; if((abs(m.x)<.52&&m.y>-.12&&m.y<.50)||(abs(m.x)<.36&&m.y>-.42&&m.y<0.)) return 1.; float h=hash(blk+3.); return h>.88?6.:h>.74?3.:1.; }
 `;
-const FIGURE = HEAD + `uniform float row, low; uniform int most; out uvec4 O;
+const FIGURE = HEAD + `uniform float low; uniform int most; out uvec4 O;
 // Half of the shape of the mask. The other half is its mirror.
 const vec2 V[7] = vec2[](vec2(32,15),vec2(57,15),vec2(61,19),vec2(61,40),vec2(53,50),vec2(40,50),vec2(32,42));
 float ell(vec3 p, vec3 r){ float a=length(p/r), b=length(p/(r*r)); return a*(a-1.)/b; }
@@ -34,24 +34,32 @@ float poly(vec2 p){ p.x=32.+abs(p.x-32.); float d=1e6, s=1.; for(int i=1;i<7;i++
 vec2 face(vec3 p){ return vec2(p.x/U+32., 32.5-(p.y-.10)/U); }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 mat3 head(vec2 T){ mat2 a=rot(T.y), b=rot(T.x); mat3 m; for(int i=0;i<3;i++){ vec3 p=vec3(i==0,i==1,i==2); p.yz=a*p.yz; p.xz=b*p.xz; m[i]=p; } return m; }
-float hose(vec3 p){ float d=1e3; vec3 a=vec3(.24,-.52,.96), b=vec3(1.12,-.62,.98), c=vec3(1.18,-1.75,.1), q=a; for(int i=1;i<=9;i++){ float t=float(i)/9.; vec3 n=mix(mix(a,b,t),mix(b,c,t),t); d=min(d,cap(p,q,n,.072)); q=n; } return d*.95; }
+// The hose is nine short tubes along a curve through (.24,-.52,.96) and (1.18,-1.75,.1), pulled towards (1.12,-.62,.98). They are written out, because that takes a quarter of the time of a loop. n is c divided by its own square.
+float seg(vec3 q, vec3 c, vec3 n){ q-=c*clamp(dot(q,n),0.,1.); return dot(q,q); }
+float hose(vec3 p){ float d=1e6; d=min(d,seg(p-vec3(.24,-.52,.96),vec3(.1854,-.0349,-.0067),vec3(5.2014,-.98,-.187))); d=min(d,seg(p-vec3(.4254,-.5549,.9533),vec3(.1652,-.0604,-.0289),vec3(5.2002,-1.9005,-.9094))); d=min(d,seg(p-vec3(.5906,-.6153,.9244),vec3(.1449,-.0858,-.0511),vec3(4.6782,-2.7695,-1.6497))); d=min(d,seg(p-vec3(.7356,-.7011,.8733),vec3(.1247,-.1112,-.0733),vec3(3.7446,-3.3405,-2.2023))); d=min(d,seg(p-vec3(.8602,-.8123,.8),vec3(.1044,-.1367,-.0956),vec3(2.6976,-3.5299,-2.468))); d=min(d,seg(p-vec3(.9647,-.949,.7044),vec3(.0842,-.1621,-.1178),vec3(1.7825,-3.4316,-2.4933))); d=min(d,seg(p-vec3(1.0489,-1.1111,.5867),vec3(.064,-.1875,-.14),vec3(1.0865,-3.1862,-2.3786))); d=min(d,seg(p-vec3(1.1128,-1.2986,.4467),vec3(.0437,-.213,-.1622),vec3(.594,-2.8943,-2.2047))); d=min(d,seg(p-vec3(1.1565,-1.5116,.2844),vec3(.0235,-.2384,-.1844),vec3(.2566,-2.6082,-2.0179))); return (sqrt(d)-.072)*.95; }
+float dist(vec3 p, vec3 b){ return length(max(abs(p)-b,0.)); }
 // w is the place, and p the same place as the head sees it. x: distance, y: material. 1 hood, 2 skin, 3 mask, 4 skirt, 5 regulator, 6 hose, 7 suit, 8 strap, 9 purge
+// The figure has five groups of parts, and each has a simple body around it. A group counts only where its body is nearer than what is found already, and the first bound is a little more than the nearest body. So most places ask one group or two.
 vec2 map(vec3 w, vec3 p){
-  vec2 r;
-  float hood=max(ell(p,vec3(.83,1.06,.93)),-ell(p-vec3(0,-.20,1.0),vec3(.60,.64,.90))); r=vec2(hood,1.);
-  float skin=smin(ell(p,vec3(.76,.98,.86)),ell(p-vec3(0,-.50,.20),vec3(.50,.50,.62)),.2); if(skin<r.x) r=vec2(skin,2.);
-  // The polygon and the hoses cost most, so they count only where their boxes are nearer than what is found already.
   // Beside the mask the bend stays as it is at the edge. If it went on, a ray would step through the glass of a turned head.
-  float qx=clamp(p.x,-.78,.78), bend=.98-.50*qx*qx; vec2 bx=max(abs(p.xy-vec2(0,.10))-vec2(.7772,.469),0.), sl=vec2(abs(p.z-bend)-.10,abs(p.z-(.70-.42*qx*qx))-.24); float near=length(vec2(length(bx),max(min(sl.x,sl.y),0.)))-.10;
-  if(near*.8<r.x){ float d2=poly(face(p))*U; vec2 e=vec2(d2,sl.x); float m=(min(max(e.x,e.y),0.)+length(max(e,0.))-.015)*.8; if(m<r.x) r=vec2(m,3.);
-    e=vec2(d2+.075,sl.y); m=(min(max(e.x,e.y),0.)+length(max(e,0.))-.02)*.8; if(m<r.x) r=vec2(m,4.); }
-  float st=max(ell(p,vec3(.875,1.10,.97)),max(abs(p.y-.12)-.085,p.z-.55)); if(st<r.x) r=vec2(st,8.);
-  vec3 g=p-vec3(0,-.55,1.02); float reg=cylz(g,.285,.13,.05); reg=min(reg,box(g-vec3(0,-.27,-.05),vec3(.36,.085,.13),.05)); reg=min(reg,cap(g,vec3(0,0,-.1),vec3(0,.02,-.35),.13)); if(reg<r.x) r=vec2(reg,5.);
-  float pur=cylz(g-vec3(0,0,.13),.17,.05,.02); if(pur<r.x) r=vec2(pur,9.);
-  vec3 hb=max(abs(vec3(abs(p.x),p.yz)-vec3(.71,-1.135,.54))-vec3(.56,.72,.54),0.); if(length(hb)*.95<r.x){ float h=hose(vec3(abs(p.x),p.yz)); if(h<r.x) r=vec2(h,6.); }
-  float su=smin(cap(w,vec3(0,-.75,-.12),vec3(0,-1.7,-.2),.47),ell(w-vec3(0,-2.35,-.25),vec3(1.95,.95,.80)),.5); if(su<r.x) r=vec2(su,7.);
-  float col=max(abs(length((w.xz+vec2(0,.15))*vec2(1.,1.05))-.52)-.05,abs(w.y+1.22-.12*w.z)-.10); if(col<r.x) r=vec2(col,8.);
-  vec3 b=w; b.x=abs(b.x)-.66; float bs=max(su-.055,max(abs(b.x+.12*(w.y+2.))-.15,-w.z-.6)); if(bs<r.x) r=vec2(bs,8.);
+  vec3 m=vec3(abs(p.x),p.yz); float qx=min(m.x,.78), bend=.98-.50*qx*qx; vec2 sl=vec2(abs(p.z-bend)-.10,abs(p.z-(.70-.42*qx*qx))-.24);
+  float head=(length(p/vec3(.89,1.12,.99))-1.)*.89, mask=(length(vec2(length(max(abs(p.xy-vec2(0,.10))-vec2(.7772,.469),0.)),max(min(sl.x,sl.y),0.)))-.10)*.8, air=dist(p-vec3(0,-.70,.86),vec3(.37,.44,.36)), pipe=dist(m-vec3(.71,-1.135,.54),vec3(.56,.72,.54))*.95, body=min(dist(w-vec3(0,-1.1,-.2),vec3(.67,.95,.67)),length((w-vec3(0,-2.35,-.25))/vec3(2.12,1.14,1.))-1.);
+  vec2 r=vec2(max(min(min(head,mask),min(min(air,pipe),body)),0.)+.3,0.);
+  if(head<r.x){
+    float hood=max(ell(p,vec3(.83,1.06,.93)),-ell(p-vec3(0,-.20,1.0),vec3(.60,.64,.90))), skin=smin(ell(p,vec3(.76,.98,.86)),ell(p-vec3(0,-.50,.20),vec3(.50,.50,.62)),.2), st=max(ell(p,vec3(.875,1.10,.97)),max(abs(p.y-.12)-.085,p.z-.55));
+    if(hood<r.x) r=vec2(hood,1.); if(skin<r.x) r=vec2(skin,2.); if(st<r.x) r=vec2(st,8.);
+  }
+  if(mask<r.x){ float d2=poly(face(p))*U; vec2 e=vec2(d2,sl.x); float g=(min(max(e.x,e.y),0.)+length(max(e,0.))-.015)*.8; if(g<r.x) r=vec2(g,3.);
+    e=vec2(d2+.075,sl.y); g=(min(max(e.x,e.y),0.)+length(max(e,0.))-.02)*.8; if(g<r.x) r=vec2(g,4.); }
+  if(air<r.x){
+    vec3 g=p-vec3(0,-.55,1.02); float reg=min(min(cylz(g,.285,.13,.05),box(g-vec3(0,-.27,-.05),vec3(.36,.085,.13),.05)),cap(g,vec3(0,0,-.1),vec3(0,.02,-.35),.13)), pur=cylz(g-vec3(0,0,.13),.17,.05,.02);
+    if(reg<r.x) r=vec2(reg,5.); if(pur<r.x) r=vec2(pur,9.);
+  }
+  if(pipe<r.x){ float h=hose(m); if(h<r.x) r=vec2(h,6.); }
+  if(body<r.x){
+    float su=smin(cap(w,vec3(0,-.75,-.12),vec3(0,-1.7,-.2),.47),ell(w-vec3(0,-2.35,-.25),vec3(1.95,.95,.80)),.5), col=max(abs(length((w.xz+vec2(0,.15))*vec2(1.,1.05))-.52)-.05,abs(w.y+1.22-.12*w.z)-.10), bs=max(su-.055,max(abs(abs(w.x)-.66+.12*(w.y+2.))-.15,-w.z-.6));
+    if(su<r.x) r=vec2(su,7.); if(col<r.x) r=vec2(col,8.); if(bs<r.x) r=vec2(bs,8.);
+  }
   return r;
 }
 // Where a ray can meet the figure at all: from the first to the last of five simple bodies around its parts. Beside them a cell costs nothing.
@@ -65,11 +73,11 @@ vec2 span(vec3 d, mat3 M){
   return both(r,both(ball(o,e,vec3(.92,1.16,1.02)),both(slab(o-vec3(0,-.15,.82),e,vec3(.81,.82,.42)),slab(o-vec3(0,-1.135,.54),e,vec3(1.27,.73,.55)))));
 }
 void main(){
-  vec2 c=floor(gl_FragCoord.xy); float cols=max(crew,1.), lanes=max(rows,1.); W=R.x/cols; P=R.y/lanes; H=P-tail; float col=floor(c.x/W), up=row>.5?c.y:floor(c.y/P); n=cols*lanes; O=uvec4(0);
-  if(row<.5){ c.y-=up*P; if(lanes>1.&&c.y<tail) return; }
+  vec2 c=floor(gl_FragCoord.xy); float cols=max(crew,1.), lanes=max(rows,1.); W=R.x/cols; P=R.y/lanes; H=P-tail; float col=floor(c.x/W), row=c.y-R.y, up=row<0.?floor(c.y/P):mod(row,lanes); n=cols*lanes; O=uvec4(0);
+  if(row<0.){ c.y-=up*P; if(lanes>1.&&c.y<tail) return; }
   float who=col+(lanes-1.-up)*cols, wide=0., side=0.; vec2 foot=vec2((col+at.x)*W,tail+at.y*H), uv; T=turn; if(crew>0.) T=aim(who,vec2(foot.x,foot.y+H*.16+up*P));
-  // Below a ragged edge each column repeats one sample, so the figure falls apart into lines. row takes that sample once for each column.
-  if(row>.5){ float id=floor(c.x/2.), band=floor(id/5.); bool runs; uv.x=(id*2.+1.-foot.x)/H*2./zoom; uv.y=edge(id,band,uv.x,mix(hash(vec2(id,1.)),hash(vec2(band,2.)),.8),runs); }
+  // Below a ragged edge each column repeats one sample, so the figure falls apart into lines. Above the figure there is one more row for these samples, and one that says where the lines of each column end, in eighths of a cell, and if it is a run.
+  if(row>=0.){ float id=floor(c.x/2.), band=floor(id/5.); bool runs; uv.x=(id*2.+1.-foot.x)/H*2./zoom; uv.y=edge(id,band,uv.x,mix(hash(vec2(id,1.)),hash(vec2(band,2.)),.8),runs); if(row>=lanes){ O=uvec4(uint(clamp(ceil((uv.y*.5*H*zoom+foot.y-.5)*8.),0.,65535.)),uint(runs),0,0); return; } }
   else {
     // The sample of a coarse square of 6 by 6 cells lies between two cells.
     c=floor(c); uv=(c+(coarse(floor(c/24.),foot)>5.?0.:.5)-foot)/H*2./zoom;
@@ -109,11 +117,12 @@ void main(){
   else l=(.22+.62*dif)*ao+rim*.5;
   if(kind==1u) l=smoothstep(.06,.86,clamp(l,0.,1.)); O=uvec4(uint(l*65535.+.5),kind,0,0);
 }`;
-const PRINT = HEAD + `uniform vec3 hush; uniform float slip, seed, open, run, reach, fall, stop, cover, only, paper; uniform sampler2D S; uniform usampler2D F, Q; out vec4 O;
+const PRINT = HEAD + `uniform vec3 hush; uniform float slip, seed, open, run, reach, fall, stop, cover, only, paper; uniform sampler2D S; uniform usampler2D F; out vec4 O;
 const vec3 INK=vec3(.0314,.0431,.0510), CARBON=vec3(.2275,.2549,.2784), FLAME=vec3(1.,.4706,.2235);
 float bayer(vec2 p){ ivec2 q=ivec2(p)&7; int x=q.x^q.y, y=q.y, v=((x&1)<<5)|((y&1)<<4)|(((x>>1)&1)<<3)|(((y>>1)&1)<<2)|(((x>>2)&1)<<1)|((y>>2)&1); return (float(v)+.5)/64.; }
 // Words lie here, so the print is carbon. The change has a ragged edge, column by column.
-bool quiet(vec2 c){ float k=floor(c.x/2.); return hush.y>0.&&c.x<hush.z&&c.y>=hush.x-(hush.x>0.?floor(9.*pow(hash(vec2(k,9.)),2.)):0.)&&c.y<hush.y+floor(14.*pow(hash(vec2(k,6.)),2.)); }
+float ragged(float most, float k, float n){ float h=hash(vec2(k,n)); return floor(most*h*h); }
+bool quiet(vec2 c){ float k=floor(c.x/2.); return hush.y>0.&&c.x<hush.z&&c.y>=hush.x-(hush.x>0.?ragged(9.,k,9.):0.)&&c.y<hush.y+ragged(14.,k,6.); }
 // One sample of the figure as a dot: a is the threshold between white and ink.
 vec4 dye(uvec2 v, float a, float who){
   uint kind=v.y&3u; if(kind==0u) return vec4(0); float l=float(v.x)/65535.; if(kind==1u) return vec4(l>a?vec3(1):INK,1.);
@@ -121,14 +130,14 @@ vec4 dye(uvec2 v, float a, float who){
 }
 void main(){
   vec2 c=floor(gl_FragCoord.xy); float cols=max(crew,1.), lanes=max(rows,1.); W=R.x/cols; P=R.y/lanes; H=P-tail; float col=floor(c.x/W), up=floor(c.y/P); n=cols*lanes; c.y-=up*P; O=vec4(0); if(lanes>1.&&c.y<tail) return;
-  float who=col+(lanes-1.-up)*cols; vec2 foot=vec2((col+at.x)*W,tail+at.y*H); T=turn; if(crew>0.) T=aim(who,vec2(foot.x,foot.y+H*.16+up*P));
+  float who=col+(lanes-1.-up)*cols; vec2 foot=vec2((col+at.x)*W,tail+at.y*H);
   if(slip>0.){ float r=floor(c.y/13.); c.x=clamp(c.x+floor(step(.55,hash(vec2(r,seed)))*(hash(vec2(seed,r))-.5)*slip*70.),0.,R.x-1.); }
   if(melt>=0.){
-    float id=floor(c.x/2.), band=floor(id/5.), r1=hash(vec2(id,1.)), r2=hash(vec2(band,2.)); bool runs; float L=edge(id,band,(id*2.+1.-foot.x)/H*2./zoom,mix(r1,r2,.8),runs);
-    if((c.y+.5-foot.y)/H*2./zoom<L){
-      if(only==1.) return; uvec2 v=texelFetch(Q,ivec2(int(c.x),int(up)),0).xy; if((v.y&3u)==0u) return;
+    ivec2 place=ivec2(int(c.x),int(R.y+up)); uvec2 end=texelFetch(F,place+ivec2(0,int(lanes)),0).xy; float L=float(end.x)/8.; bool runs=end.y>0u;
+    if(c.y<L){
+      if(only==1.) return; uvec2 v=texelFetch(F,place,0).xy; if((v.y&3u)==0u) return; float id=floor(c.x/2.), band=floor(id/5.), r1=hash(vec2(id,1.)), r2=hash(vec2(band,2.));
       float far=clamp(reach*1.7-.7*r2,0.,1.)*(.30+.70*mix(r1,r2,.5)), gone=clamp(fall*1.6-.6*r2,0.,1.), gap=fract((c.y+run*(.4+r2))/(30.+90.*r1));
-      if((!runs&&only<1.5&&mix(hash(vec2(id,7.)),hash(vec2(floor(id/3.),8.)),.5)<.5*smoothstep(.3,.9,melt))||c.y<tail*(1.-far)||(gone>0.&&c.y>mix(foot.y+(L*.5*H*zoom),0.,gone))||(gap<.06&&only<1.5&&!runs)||(only>1.5&&((!runs&&hash(vec2(band,9.))>cover)||c.y<stop+stop*.22*r1*r1))) return;
+      if((!runs&&only<1.5&&mix(hash(vec2(id,7.)),hash(vec2(floor(id/3.),8.)),.5)<.5*smoothstep(.3,.9,melt))||c.y<tail*(1.-far)||(gone>0.&&c.y>mix(L+.5,0.,gone))||(gap<.06&&only<1.5&&!runs)||(only>1.5&&((!runs&&hash(vec2(band,9.))>cover)||c.y<stop+stop*.22*r1*r1))) return;
       vec4 x=dye(v,.10+.80*mix(hash(vec2(band,4.)),hash(vec2(id,4.)),.42),who); if(x.r<.1&&(only>1.5||c.y<tail)) return;
       O=x.r>.1&&quiet(c)?vec4(CARBON,1.):x; return;
     }
@@ -160,18 +169,18 @@ const NUMBERS = { zoom: 1.3, slip: 0, seed: 1, open: 1, blocks: 1, melt: 0, run:
 export function diver(canvas, ready) {
   const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return null;
-  let march, print, sheet, line, signs, last, shape = '', body = '', low = 0, strands = '', turn = 0;
-  const names = (p) => Object.fromEntries(['R', 'at', 'turn', 'hush', 'look', 'row', 'low', 'most', 'S', 'F', 'Q', ...Object.keys(NUMBERS)].map((n) => [n, gl.getUniformLocation(p, n)]));
-  /** A picture of whole numbers that the first program writes and the second one reads. */
-  const table = (unit) => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE); return { unit, f, size: '' }; };
-  const room = (t, width, height) => { const size = `${width} ${height}`; if (t.size !== size) { gl.activeTexture(gl.TEXTURE0 + t.unit); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16UI, width, height, 0, gl.RG_INTEGER, gl.UNSIGNED_SHORT, null); if (!t.size) { gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, gl.getParameter(gl.TEXTURE_BINDING_2D), 0); } t.size = size; gl.activeTexture(gl.TEXTURE0); } gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, width, height); };
+  let march, print, sheet, signs, last, shape = '', body = '', low = 0, strands = '', turn = 0;
+  const names = (p) => Object.fromEntries(['R', 'at', 'turn', 'hush', 'look', 'low', 'most', 'S', 'F', ...Object.keys(NUMBERS)].map((n) => [n, gl.getUniformLocation(p, n)]));
+  /** What the first program notes for the second one: whole numbers, a row of cells for each row of the picture, and above them the rows for the lines. */
+  const table = () => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); sheet = { f, size: '' }; room(1, 1); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); };
+  const room = (width, height) => { const size = `${width} ${height}`; if (sheet.size !== size) { sheet.size = size; body = strands = ''; gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG16UI, width, height, 0, gl.RG_INTEGER, gl.UNSIGNED_SHORT, null); gl.activeTexture(gl.TEXTURE0); } gl.bindFramebuffer(gl.FRAMEBUFFER, sheet.f); };
   const make = async () => {
     const mine = ++turn, first = before; let free; before = new Promise((r) => { free = r; }); one.ready = false; await first;
     if (mine !== turn || gl.isContextLost()) return free();
     build(gl, [FIGURE, PRINT], (made) => {
       free(); if (mine !== turn || made === undefined) return; if (!made) return ready?.(false);
-      [march, print] = made.map((p) => ({ p, u: names(p) })); gl.bindVertexArray(gl.createVertexArray()); gl.useProgram(print.p); gl.uniform1i(print.u.S, 0); gl.uniform1i(print.u.F, 1); gl.uniform1i(print.u.Q, 2); gl.useProgram(march.p); gl.uniform1i(march.u.most, 160);
-      sheet = table(1); line = table(2); room(sheet, 1, 1); room(line, 1, 1); gl.bindFramebuffer(gl.FRAMEBUFFER, null); shape = body = strands = ''; gl.activeTexture(gl.TEXTURE0);
+      [march, print] = made.map((p) => ({ p, u: names(p) })); gl.bindVertexArray(gl.createVertexArray()); gl.useProgram(print.p); gl.uniform1i(print.u.S, 0); gl.uniform1i(print.u.F, 1); gl.useProgram(march.p); gl.uniform1i(march.u.most, 160);
+      table();
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
       one.ready = true; sign(signs); paint(last ?? { width: 1, height: 1, at: [9, 9] }); ready?.();  // without a picture one empty dot is drawn, because some computers finish a program only when it draws for the first time
     });
@@ -196,12 +205,11 @@ export function diver(canvas, ready) {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
     const all = { ...NUMBERS, ...o }, set = ({ p, u }) => { gl.useProgram(p); gl.uniform2f(u.R, width, height); gl.uniform2f(u.turn, yaw, pitch); gl.uniform2f(u.at, ...at); gl.uniform3f(u.look, ...look); gl.uniform3f(u.hush, hush[0], hush[1], hush[2] ?? 1e6); for (const k in NUMBERS) if (u[k]) gl.uniform1f(u[k], all[k]); };
     // The figure and the start of its lines stay as they are until something changes that they depend on. Where the lines begin at this melt, the figure is not needed, and when they draw back it is made again with some room.
-    const { melt } = all; shape = `${[width, height, at, yaw, pitch, look, all.zoom, all.tail, all.crew, all.rows, all.blocks > .5]}`; const whole = all.only < 1.5 && (body !== shape || melt < low), start = `${shape} ${melt} ${all.bleed}`, lines = melt >= 0 && all.only !== 1 && strands !== start;
+    const { melt } = all; shape = `${[width, height, at, yaw, pitch, look, all.zoom, all.tail, all.crew, all.rows, all.blocks > .5]}`; const whole = all.only < 1.5 && (body !== shape || melt < low), start = `${shape} ${melt} ${all.bleed}`, lines = melt >= 0 && strands !== start;
     if (whole || lines) {
       set(march);
-      if (whole) { low = melt < 0 ? -1 : Math.max(0, melt - .06); body = shape; room(sheet, width, height); gl.uniform1f(march.u.row, 0); gl.uniform1f(march.u.low, low); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      if (lines) { strands = start; room(line, width, all.rows); gl.uniform1f(march.u.row, 1); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      room(width, height + 2 * all.rows); if (whole) { low = melt < 0 ? -1 : Math.max(0, melt - .06); body = shape; } if (lines) strands = start;
+      gl.uniform1f(march.u.low, low); const from = whole ? 0 : height; gl.viewport(0, from, width, (lines ? height + 2 * all.rows : height) - from); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     set(print); gl.viewport(0, 0, width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
