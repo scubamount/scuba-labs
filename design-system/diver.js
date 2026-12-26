@@ -10,6 +10,12 @@ precision highp float; precision highp int; precision highp usampler2D;
 uniform vec2 R, at, turn; uniform vec3 look; uniform float zoom, blocks, melt, tail, bleed, crew, rows; float W, P, H, n; vec2 T;
 const float U = .0268;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
+// Some squares of the print are coarse: 6 or 3 cells for each sample. None of them lies on the face.
+float coarse(vec2 blk, vec2 foot){ if(blocks<.5) return 1.; vec2 m=((blk+.5)*24.-foot)/H*2./zoom; if((abs(m.x)<.52&&m.y>-.12&&m.y<.50)||(abs(m.x)<.36&&m.y>-.42&&m.y<0.)) return 1.; float h=hash(blk+3.); return h>.88?6.:h>.74?3.:1.; }
+`;
+const FIGURE = HEAD + `uniform float low; uniform int most; out uvec4 O;
+// Half of the shape of the mask. The other half is its mirror.
+const vec2 V[7] = vec2[](vec2(32,15),vec2(57,15),vec2(61,19),vec2(61,40),vec2(53,50),vec2(40,50),vec2(32,42));
 // Where a diver of the crew looks
 vec2 aim(float n, vec2 eye){ float r=hash(vec2(n,5.)); vec2 d=(eye-look.xy)/vec2(W*2.6,H*1.5); return mix(vec2((r-.5)*.5,(fract(r*7.)-.5)*.12),vec2(clamp(d.x,-.46,.46),clamp(d.y,-.34,.34)),look.z); }
 // How far up a column is lines, for its chance j
@@ -19,12 +25,6 @@ float edge(float id, float band, float ux, float j, out bool runs){
   float L=lift(ux,j,melt), nose=(ux*1.83+sin(T.x)*1.03)/cos(T.x), a=abs(nose)/U; runs=a<25.&&hash(vec2(band,7.))<bleed*(mod(band,2.)<1.?1.25:.2)&&abs(id-band*5.-2.)<.5+floor(hash(vec2(band,13.))*3.);
   return runs?max(L,(.28+(.10+(33.7-min(min(50.,42.+a),76.25-a*1.25))*U)*cos(T.y)-sin(T.y)*1.03)/1.83):L;
 }
-// Some squares of the print are coarse: 6 or 3 cells for each sample. None of them lies on the face.
-float coarse(vec2 blk, vec2 foot){ if(blocks<.5) return 1.; vec2 m=((blk+.5)*24.-foot)/H*2./zoom; if((abs(m.x)<.52&&m.y>-.12&&m.y<.50)||(abs(m.x)<.36&&m.y>-.42&&m.y<0.)) return 1.; float h=hash(blk+3.); return h>.88?6.:h>.74?3.:1.; }
-`;
-const FIGURE = HEAD + `uniform float low; uniform int most; out uvec4 O;
-// Half of the shape of the mask. The other half is its mirror.
-const vec2 V[7] = vec2[](vec2(32,15),vec2(57,15),vec2(61,19),vec2(61,40),vec2(53,50),vec2(40,50),vec2(32,42));
 float ell(vec3 p, vec3 r){ float a=length(p/r), b=length(p/(r*r)); return a*(a-1.)/b; }
 float smin(float a,float b,float k){ float h=max(k-abs(a-b),0.)/k; return min(a,b)-h*h*k*.25; }
 float cap(vec3 p, vec3 a, vec3 b, float r){ vec3 q=p-a,c=b-a; return length(q-c*clamp(dot(q,c)/dot(c,c),0.,1.))-r; }
@@ -34,7 +34,7 @@ float poly(vec2 p){ p.x=32.+abs(p.x-32.); float d=1e6, s=1.; for(int i=1;i<7;i++
 vec2 face(vec3 p){ return vec2(p.x/U+32., 32.5-(p.y-.10)/U); }
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
 mat3 head(vec2 T){ mat2 a=rot(T.y), b=rot(T.x); mat3 m; for(int i=0;i<3;i++){ vec3 p=vec3(i==0,i==1,i==2); p.yz=a*p.yz; p.xz=b*p.xz; m[i]=p; } return m; }
-// The hose is nine short tubes along a curve through (.24,-.52,.96) and (1.18,-1.75,.1), pulled towards (1.12,-.62,.98). They are written out, because that takes a quarter of the time of a loop. n is c divided by its own square.
+// The hose is nine short tubes along a curve through (.24,-.52,.96) and (1.18,-1.75,.1), pulled towards (1.12,-.62,.98). They are written out, because a loop makes the whole figure take a third longer. n is c divided by its own square.
 float seg(vec3 q, vec3 c, vec3 n){ q-=c*clamp(dot(q,n),0.,1.); return dot(q,q); }
 float hose(vec3 p){ float d=1e6; d=min(d,seg(p-vec3(.24,-.52,.96),vec3(.1854,-.0349,-.0067),vec3(5.2014,-.98,-.187))); d=min(d,seg(p-vec3(.4254,-.5549,.9533),vec3(.1652,-.0604,-.0289),vec3(5.2002,-1.9005,-.9094))); d=min(d,seg(p-vec3(.5906,-.6153,.9244),vec3(.1449,-.0858,-.0511),vec3(4.6782,-2.7695,-1.6497))); d=min(d,seg(p-vec3(.7356,-.7011,.8733),vec3(.1247,-.1112,-.0733),vec3(3.7446,-3.3405,-2.2023))); d=min(d,seg(p-vec3(.8602,-.8123,.8),vec3(.1044,-.1367,-.0956),vec3(2.6976,-3.5299,-2.468))); d=min(d,seg(p-vec3(.9647,-.949,.7044),vec3(.0842,-.1621,-.1178),vec3(1.7825,-3.4316,-2.4933))); d=min(d,seg(p-vec3(1.0489,-1.1111,.5867),vec3(.064,-.1875,-.14),vec3(1.0865,-3.1862,-2.3786))); d=min(d,seg(p-vec3(1.1128,-1.2986,.4467),vec3(.0437,-.213,-.1622),vec3(.594,-2.8943,-2.2047))); d=min(d,seg(p-vec3(1.1565,-1.5116,.2844),vec3(.0235,-.2384,-.1844),vec3(.2566,-2.6082,-2.0179))); return (sqrt(d)-.072)*.95; }
 float dist(vec3 p, vec3 b){ return length(max(abs(p)-b,0.)); }
