@@ -1,4 +1,4 @@
-// Bring your own model: 200 questions, a square for each. While the scene holds, the scroll lets a model answer them alone, then with Scuba Decide, and then a bigger model. A square under the pointer shows its question.
+// Pick a model: 200 questions, a square for each. While the scene holds, the scroll lets a model answer them alone, then with Scuba Decide, and then a bigger model. A square under the pointer shows its question.
 import { hold } from './scene.js';
 import data from './decide-data.js';
 const share = (v) => Math.min(1, Math.max(0, v)), soft = (v) => v * v * (3 - 2 * v);
