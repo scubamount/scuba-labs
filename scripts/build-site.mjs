@@ -95,7 +95,7 @@ const card = (id, feature) => {
 const title = (g) => `      <h3 class="group sc-mono caps">${esc(g.name)}</h3>\n`;
 const cards = (ids, kind) => `      <div class="cards ${kind}">\n${ids.map((id) => card(id, kind === 'one')).join('\n')}\n      </div>`;
 const row = (g, i, ids, end) => `    <div class="hold row${end ? ' end' : ''}"><div class="pin shell">\n${i ? '' : title(g)}${cards(ids, ids.length === 2 ? 'pair' : 'trio')}\n    </div></div>`;
-// Bring your own model: every count comes from what the models said. The picture without scripts is the last act: right answers are full squares, wrong ones are hollow and lie on top.
+// Pick a model: every count comes from what the models said. The picture without scripts is the last act: right answers are full squares, wrong ones are hollow and lie on top.
 const [one, two] = ask.models, right = ask.pairs.map((p) => p[0]).join(''), wrongs = (said) => [...said].filter((a, i) => a !== '?' && a !== right[i]).length, asks = (said) => [...said].filter((a) => a === '?').length, shown = ask.pairs.findIndex((p) => p[2] === ask.shown), WORD = { y: 'yes', n: 'no' };
 if (one.alone[shown] === right[shown] || one.said[shown] !== '?' || two.said[shown] !== right[shown]) throw new Error('the pair on the page does not tell the story: wrong alone, asked with Scuba Decide, right with the bigger model');
 const high = 8 * Math.ceil(Math.max(...['n', '?', 'y'].map((c) => [...two.said].filter((a) => a === c).length)) / 12);
@@ -108,7 +108,7 @@ const scene = (g) => { const id = g.projects[0], p = site.projects[id], [url] = 
         <ol class="acts">
           <li>${esc(one.name)}, a small model, answers all ${ask.pairs.length} questions. <mark class="sc-mark">${wrongs(one.alone)} answers are wrong</mark>, and it does not say which.</li>
           <li>Scuba Decide tests the model on ${one.examples} examples first. Then it <mark class="sc-mark">asks you ${asks(one.said)} times</mark> instead of guessing. ${wrongs(one.said)} wrong answers are left.</li>
-          <li>Or bring a bigger model. Tested on ${two.examples} examples, ${esc(two.name)} <mark class="sc-mark">asks you only ${asks(two.said)} times</mark>. ${wrongs(two.said)} wrong answers are left.</li>
+          <li>Or pick a bigger model. Tested on ${two.examples} examples, ${esc(two.name)} <mark class="sc-mark">asks you only ${asks(two.said)} times</mark>. ${wrongs(two.said)} wrong answers are left.</li>
         </ol>
         <ul class="links">${p.links.map(([label, u]) => `<li><a href="${esc(u)}" aria-label="${label}, ${esc(mark[id].name)}">${label}</a></li>`).join('')}</ul>
       </div>

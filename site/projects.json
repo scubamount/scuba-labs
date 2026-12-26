@@ -1,7 +1,7 @@
 {
   "url": "https://scubalabs.pages.dev/",
   "title": "Scuba Labs: open source tools to empower agents",
-  "description": "Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source tools for the model you already have.",
+  "description": "Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source.",
   "source": "https://github.com/scubamount/scuba-labs",
   "github": "https://github.com/scubamount",
   "models": "https://huggingface.co/SCUBALABS",
@@ -16,7 +16,7 @@
       ["uses a computer.", "scuba-os"],
       ["proves its work.", "scuba-replay"]
     ],
-    "end": ["Then we build.", "What we find goes into open source tools for the model you already have."]
+    "end": ["Then we build.", "What we find goes into open source."]
   },
   "groups": [
     {
@@ -41,8 +41,8 @@
     },
     {
       "id": "decisions",
-      "name": "Bring your own model.",
-      "line": "Every tool here that needs a language model takes yours.",
+      "name": "Pick a model.",
+      "line": "Every tool here that needs a language model works with the one you pick.",
       "projects": [
         "scuba-decide"
       ],
@@ -84,7 +84,7 @@
     },
     "scubadive": {
       "kind": "Desktop agent",
-      "line": "Lets your own AI model see your screen and use your mouse and keyboard.",
+      "line": "Lets an AI model see your screen and use your mouse and keyboard.",
       "mark": "mouse and keyboard",
       "links": [
         [
@@ -190,7 +190,7 @@
     },
     "scuba-decide": {
       "kind": "Decision tool",
-      "line": "Gets a yes or a no from your own model, and asks you when the model is guessing.",
+      "line": "Gets a yes or a no from an AI model, and asks you when the model is guessing.",
       "links": [
         [
           "Source",

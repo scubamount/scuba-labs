@@ -4,7 +4,7 @@
 
 Open source tools to empower agents.
 
-Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source tools for the model you already have.
+Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source.
 
 [**scubalabs.pages.dev**](https://scubalabs.pages.dev/)
 
@@ -27,7 +27,7 @@ Scuba Labs is an independent AI lab. We study how models learn and decide, and h
 ### AI agents
 
 - **Scuba OS**: A real Linux computer for your AI agent to work in, break and put back in milliseconds. [Site](https://scubaos.pages.dev/)&nbsp;·&nbsp;[Source](https://github.com/scubamount/scuba-os)&nbsp;·&nbsp;[Releases](https://github.com/scubamount/scuba-os/releases)
-- **Scubadive**: Lets your own AI model see your screen and use your mouse and keyboard. [Site](https://scubamount.github.io/scubadive/)&nbsp;·&nbsp;[Source](https://github.com/scubamount/scubadive)&nbsp;·&nbsp;[Releases](https://github.com/scubamount/scubadive/releases)
+- **Scubadive**: Lets an AI model see your screen and use your mouse and keyboard. [Site](https://scubamount.github.io/scubadive/)&nbsp;·&nbsp;[Source](https://github.com/scubamount/scubadive)&nbsp;·&nbsp;[Releases](https://github.com/scubamount/scubadive/releases)
 - **Agent Inflight**: Keeps unfinished work in one local file, so the next coding session or agent picks up the same task. [Site](https://scubamount.github.io/agent-inflight/)&nbsp;·&nbsp;[Source](https://github.com/scubamount/agent-inflight)&nbsp;·&nbsp;[Releases](https://github.com/scubamount/agent-inflight/releases)
 - **Scuba Replay**: An agent’s fix counts only after a second agent replays its failing test. [Source](https://github.com/scubamount/scuba-replay)
 - **Scuba Filter**: Takes keys and tokens out of tool output before your agent reads it. [Source](https://github.com/scubamount/scuba-filter)
@@ -36,11 +36,11 @@ Scuba Labs is an independent AI lab. We study how models learn and decide, and h
 - **Model Mesh**: One local address for hosted models. When one fails, the next one answers. [Source](https://github.com/scubamount/model-mesh)
 - **Scuba Talk**: Gives your agent one fixed voice, spoken on your own Mac. [Source](https://github.com/scubamount/scuba-talk)
 
-### Bring your own model
+### Pick a model
 
-Every tool here that needs a language model takes yours.
+Every tool here that needs a language model works with the one you pick.
 
-- **Scuba Decide**: Gets a yes or a no from your own model, and asks you when the model is guessing. [Source](https://github.com/scubamount/scuba-decide)
+- **Scuba Decide**: Gets a yes or a no from an AI model, and asks you when the model is guessing. [Source](https://github.com/scubamount/scuba-decide)
 
 ### Graphics cards
 

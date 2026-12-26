@@ -180,7 +180,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .links a:hover{color:var(--sc-accent)}
 .state{margin-left:auto;padding-inline:10px;text-transform:uppercase;color:var(--sc-accent)}
 
-/* Bring your own model: each square is a question, and it falls to no, to yes or to the reader. --fit is the size that fits the window (scene.js), and cqw keeps the large words inside their column. */
+/* Pick a model: each square is a question, and it falls to no, to yes or to the reader. --fit is the size that fits the window (scene.js), and cqw keeps the large words inside their column. */
 .decide{--fit:1;border-top:1px solid var(--sc-rule);margin-bottom:clamp(28px,3vw,44px)}
 .decide>.pin{container-type:inline-size;display:grid;grid-template:"title title" auto "own own" auto "tell asked" auto "piles piles" minmax(0,1fr)/minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(24px,4vw,72px);padding-block:clamp(18px,3svh,34px)}
 .decide h3{grid-area:title;--sc-section-size:calc(min(7.2vw,8.1cqw,13svh)*var(--fit));margin-left:-.03em;line-height:.9}
