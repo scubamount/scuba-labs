@@ -177,6 +177,7 @@ A page that ends at night uses the dark form, `.sc-end.dark` with `.sc-crew.dark
 ## Pictures and film
 
 - README headers are 1280 by 320, saved at twice that size. Social cards are 1280 by 640. Both have the project's two lines, its diver and its hoist. They are in [`templates/`](templates), and `scripts/render-art.mjs` prints them.
+- The pages of the organization on GitHub and Hugging Face open with a moving header, 1280 by 480: the mission, one ending after another, each with the symbol of the tool that came from it. It plays four times and rests on the name. `scripts/render-mission.mjs` prints [`mission.gif`](templates/scuba-labs/mission.gif), and `mission.png` for everybody who wants no motion.
 - Drawings are simple lines with clear labels. Do not draw a product screen that does not exist.
 - Films start on the canvas: white first, Flame second, flat cuts, readouts in Martian Mono. Keep type 96 px from the sides and 72 px from the top and bottom at 1920 by 1080.
 - Show a demonstration only from a real recording. Every number has a source.
