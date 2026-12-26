@@ -125,7 +125,8 @@ svg{display:block;max-width:100%;overflow:visible}
 .work h2{--sc-section-size:clamp(50px,8.6vw,136px);margin:0 0 clamp(26px,3vw,44px) -.03em;line-height:.86}
 .group{border-top:1px solid var(--sc-rule);padding:14px 0;color:var(--sc-accent);font-weight:500}
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.row:has(+:not(.row),+.row .group) .cards{margin-bottom:clamp(28px,3vw,44px)}
+/* The last row of a group. The build marks it: a rule that asks what comes next makes the browser look at all cards again whenever a word changes there. */
+.row.row.end .cards{margin-bottom:clamp(28px,3vw,44px)}
 /* Work in the projects of others: only their names and how often */
 .also{border-top:1px solid var(--sc-rule)}
 .also h3{max-width:none;padding:18px 0 4px}

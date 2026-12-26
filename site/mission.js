@@ -9,15 +9,16 @@ let at = 1, enter = 1, held = false;
 /** How far the change to step i has come. */
 const turn = (i) => share((at - begins(i)) / (i < N ? MOVE : END - begins(N)));
 
+const inked = lines.map((line) => line.querySelector('mark'));
 const light = () => {
   lines.forEach((line, i) => {
-    const mark = line.querySelector('mark'); line.classList.toggle('on', !held || turn(i) > .3); if (!mark) return;  // a line without a project has no marker
-    if (held) mark.style.setProperty('--sc-ink', `${Math.round(share(turn(i) * 1.5 - .5) * (1 - share(turn(i + 1) * 3)) * 1000) / 10}%`); else mark.style.removeProperty('--sc-ink');
+    const mark = inked[i]; line.classList.toggle('on', !held || turn(i) > .3); if (!mark) return;  // a line without a project has no marker
+    const ink = held ? `${Math.round(share(turn(i) * 1.5 - .5) * (1 - share(turn(i + 1) * 3)) * 1000) / 10}%` : ''; if (ink !== mark.ink) mark.style.setProperty('--sc-ink', mark.ink = ink);
   });
   // The words run down like the lines of the print, each column in its own time.
-  const v = turn(N), n = 40, edge = (i) => Math.round(share(v * 2.3 - .35 - .75 * hash(i)) * 1040) / 10 - 2;
-  words.style.clipPath = held && v < 1 ? `polygon(-2% -6%,102% -6%,${Array.from({ length: n }, (_, k) => { const i = n - 1 - k, y = edge(i); return `${(i + 1) / n * 104 - 2}% ${y}%,${i / n * 104 - 2}% ${y}%`; }).join()})` : '';
-  how.style.clipPath = held && v < 1 ? `inset(0 ${100 - 100 * share((v - .72) / .28)}% 0 0)` : '';
+  const v = held ? turn(N) : 1; if (v === light.was) return; light.was = v; const n = 40, edge = (i) => Math.round(share(v * 2.3 - .35 - .75 * hash(i)) * 1040) / 10 - 2;
+  words.style.clipPath = v < 1 ? `polygon(-2% -6%,102% -6%,${Array.from({ length: n }, (_, k) => { const i = n - 1 - k, y = edge(i); return `${(i + 1) / n * 104 - 2}% ${y}%,${i / n * 104 - 2}% ${y}%`; }).join()})` : '';
+  how.style.clipPath = v < 1 ? `inset(0 ${100 - 100 * share((v - .72) / .28)}% 0 0)` : '';
 };
 
 const one = diver(canvas);

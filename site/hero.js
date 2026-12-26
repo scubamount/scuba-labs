@@ -48,18 +48,18 @@ if (one) {
 
 // A row of projects holds in a wide window: the marker runs over what each project does, one after another, and then the row rests. When the scroll stops half way, the marker still finishes its words. Where the row does not hold, the style sheet runs the marker.
 const rows = new Map([...document.querySelectorAll('.row, .also')].map((row) => {
-  const s = { p: 1, enter: 1, held: false, wake: [] }, marks = [...row.querySelectorAll('.sc-mark')], n = Math.max(2, marks.length), stops = marks.map((_, i) => .04 + .58 * (i + 1) / n);
-  hold(row, (p, enter) => {
-    Object.assign(s, { p, enter, held: holds(row) });
-    marks.forEach((mark, i) => { const v = share((p - .04) / .58 * n - i); if (s.held) mark.style.setProperty('--sc-ink', `${Math.round(v * 1000) / 10}%`); else mark.style.removeProperty('--sc-ink'); mark.closest('li')?.classList.toggle('on', v > .001); });
+  const s = { p: 1, enter: 1, held: false, wake: [] }, marks = [...row.querySelectorAll('.sc-mark')], inks = [], n = Math.max(2, marks.length), stops = marks.map((_, i) => .04 + .58 * (i + 1) / n);
+  hold(row, (p, enter, held) => {
+    Object.assign(s, { p, enter, held });
+    marks.forEach((mark, i) => { const v = share((p - .04) / .58 * n - i), ink = held ? `${Math.round(v * 1000) / 10}%` : ''; if (ink !== inks[i]) mark.style.setProperty('--sc-ink', inks[i] = ink); mark.closest('li')?.classList.toggle('on', v > .001); });
     for (const f of s.wake) f();
   }, { pace: .7, stops });
   return [row, s];
 }));
 // In a narrow window no row holds, and the style sheet runs the marker over the words while they come up. When the scroll stops half way, the marker still finishes them. It can run again when they have left the window at its lower end.
-const marks = [...document.querySelectorAll('.sc-mark')]; let rest = 0;
-const finish = () => { for (const mark of marks) { const ink = css(mark, '--sc-ink'), runs = ink > 0 && mark.getBoundingClientRect().top < innerHeight; if (runs && !mark.classList.contains('done')) mark.style.setProperty('--from', `${ink}%`); mark.classList.toggle('done', runs); } };
-addEventListener('scroll', () => { clearTimeout(rest); rest = setTimeout(finish, 320); }, { passive: true });
+const marks = [...document.querySelectorAll('.sc-mark')]; let rest = 0, quiet = 0;
+const finish = () => { rest = 0; const left = Math.ceil(quiet - performance.now()); if (left > 0) { rest = setTimeout(finish, left); return; } for (const [mark, ink, runs] of marks.map((mark) => { const ink = css(mark, '--sc-ink'); return [mark, ink, ink > 0 && mark.getBoundingClientRect().top < innerHeight]; })) { if (runs && !mark.classList.contains('done')) mark.style.setProperty('--from', `${ink}%`); mark.classList.toggle('done', runs); } };
+addEventListener('scroll', () => { quiet = performance.now() + 320; rest ||= setTimeout(finish, 320); }, { passive: true });  // one clock runs, however often the scroll calls
 // Three parts come up over a scene that still stands, with dots at their edge. The keyboard can still reach what they cover, and then the page goes back to where that scene stands free. In a low window the first screen holds without its upper end, and for the links up there the page goes to its start.
 for (const [box, next] of [['.first', '.mission'], ['.mission', '.work'], ['.also', '.last']].map((pair) => pair.map((q) => document.querySelector(q)))) {
   const pin = box.firstElementChild, y = (el) => el.getBoundingClientRect().top; glow(next);
