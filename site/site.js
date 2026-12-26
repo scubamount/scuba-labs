@@ -20,7 +20,11 @@ const once = (el, share, wait, show) => {
   if (!still.matches) seen.observe(el);
   return () => { seen.disconnect(); timers.forEach(clearTimeout); };
 };
-const stopMap = once(map, 0.5, 1200, (id) => { pick(id); light(id); });
+// Somebody who scrolls on in the meantime does not see it, and then it costs nothing. Whoever comes back sees the project whose turn it is.
+let away = false, turn = null;
+const show = (id) => { if (away) turn = id; else { pick(id); light(id); } };
+new IntersectionObserver((l) => { away = !l.at(-1).isIntersecting; if (!away && turn) { show(turn); turn = null; } }).observe(map);
+const stopTurns = once(map, 0.5, 1200, show), stopMap = () => { stopTurns(); turn = null; };
 
 // In the map, the first pointer or key takes over.
 const list = map.querySelector('.map-nodes');
@@ -28,6 +32,9 @@ for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout'
   list.addEventListener(on, (e) => { stopMap(); light(''); const id = e.target.closest('[data-id]')?.dataset.id; if (id && e.pointerType !== 'touch') pick(id); });
   list.addEventListener(off, (e) => pick((e.relatedTarget?.closest?.('[data-id]') ?? list.querySelector(':focus-visible'))?.dataset.id ?? 'scuba-labs'));
 }
+
+// The mission comes next. Its still picture is fetched when the first screen has all it needs, so it is there if the drawing is not.
+addEventListener('load', () => document.querySelector('.mission').classList.add('soon'));
 
 const end = () => { stopMap(); light(''); pick('scuba-labs'); for (const el of document.querySelectorAll('.low')) el.classList.remove('low'); };
 still.addEventListener('change', () => { if (still.matches) end(); });

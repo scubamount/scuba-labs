@@ -41,7 +41,7 @@ export function hold(box, paint, { pace = 1.4, own = pace * 3, rest = .4, still 
   const seat = () => {
     known = null; const at = (y) => () => { known = null; write('--top', `${y}px`); };
     if (still || !MOVES.matches || getComputedStyle(pin).position !== 'sticky') { size = ''; fit(1); return at(0); } const now = `${innerWidth} ${innerHeight}`;
-    if (now !== size || more() > 0) { size = now; set['--fit'] ??= getComputedStyle(box).getPropertyValue('--fit').trim(); fit(1); if (more() > 0) { let low = LEAST, high = 1; for (let i = 0; i < 6; i++) { const m = (low + high) / 2; fit(m); if (more() > 0) high = m; else low = m; } fit(low); } }
+    if (now !== size || more() > 0) { size = now; fit(1); if (more() > 0) { let low = LEAST, high = 1; for (let i = 0; i < 6; i++) { const m = (low + high) / 2; fit(m); if (more() > 0) high = m; else low = m; } fit(low); } }
     const s = getComputedStyle(pin), left = more(), ends = left > 0 ? [...pin.querySelectorAll('[data-leaves]')].map((e) => { let y = e.offsetHeight; for (let x = e; x && x !== pin; x = x.offsetParent) y += x.offsetTop; return y - parseFloat(s.paddingTop) + 20; }) : [];
     return at(left > 0 ? -(ends.find((y) => y >= left) ?? left) : 0);
   };
@@ -56,7 +56,7 @@ export function hold(box, paint, { pace = 1.4, own = pace * 3, rest = .4, still 
   addEventListener('resize', () => { seat()(); draw(); }); MOVES.addEventListener('change', again); new IntersectionObserver((l) => { near = l.at(-1).isIntersecting; if (near) awake.add(me); else awake.delete(me); draw(); if (near) me.moved(); }, { rootMargin: '30% 0px' }).observe(box);  // a jump to this place has only one scroll event, and it comes before this
   // Somebody who goes through the page with the keyboard comes to a control that the next part already covers. Then the page goes to where the scene rests.
   box.addEventListener('focusin', (e) => { const next = box.getBoundingClientRect().bottom - covered(box); if (next < innerHeight && e.target.getBoundingClientRect().bottom > next && e.target.matches(':focus-visible')) scrollBy({ top: next - innerHeight, behavior: 'instant' }); });
-  new ResizeObserver(() => soon(reseat)).observe(pin); new ResizeObserver(() => { known = null; draw(); }).observe(box); addEventListener('beforeprint', () => { known = null; paint(1, 1, holds()); }); addEventListener('afterprint', again);  // paper shows the end, and a print does not wait for the next frame
+  new ResizeObserver(() => soon(reseat)).observe(pin); new ResizeObserver(() => { known = null; draw(); }).observe(box); fit(1); addEventListener('beforeprint', () => { known = null; paint(1, 1, holds()); }); addEventListener('afterprint', again);  // paper shows the end, and a print does not wait for the next frame
   return again;
 }
 

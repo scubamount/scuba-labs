@@ -35,11 +35,11 @@ svg{display:block;max-width:100%;overflow:visible}
 /* --at and --eye: where the mask is. --zoom: its size for the height of the screen, --wide: the most for the width, or --fit: only for the width. --tail: how far the lines hang below. */
 .diver{position:absolute;inset:0 var(--band) 0 0;pointer-events:none;container-type:size;--at:51%;--eye:28.5%;--zoom:1.56;--wide:.93;--fit:0;--melt:.3;--size:min(1cqh*var(--zoom),1cqw*var(--wide))}
 .diver canvas{display:block;width:100%;height:calc(100% + var(--tail)*1px);image-rendering:pixelated}
-/* The still picture, where there are no scripts or no WebGL */
-.diver::before{content:"";display:none;position:absolute;inset:0 auto 0 var(--at);aspect-ratio:300/274;transform:translateX(-50%);background:url("diver.png") 0/100% 100%;image-rendering:pixelated}
-.diver.flat::before{display:block}
+/* The still picture, where there are no scripts or no WebGL, and until the diver can be drawn. It is hidden and not left out, so that it is there when it is needed. */
+.diver::before{content:"";visibility:hidden;position:absolute;inset:0 auto 0 var(--at);aspect-ratio:300/274;transform:translateX(-50%);background:url("diver.png") 0/100% 100%;image-rendering:pixelated}
+.diver.flat::before{visibility:visible}
 .diver.flat canvas{visibility:hidden}
-@media(scripting:none){.diver::before{display:block}}
+@media(scripting:none){.diver::before{visibility:visible}}
 /* The frame rides on the mask, and the corner says which project it shows. */
 .track{position:absolute;left:calc(var(--at) - 24*var(--size));top:calc(var(--eye) - 15.6*var(--size));width:calc(48*var(--size));height:calc(31.2*var(--size));translate:var(--fx,0) var(--fy,0);border:2px solid var(--sc-text);--m:linear-gradient(#000 0 0);-webkit-mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;-webkit-mask-repeat:no-repeat;mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;mask-repeat:no-repeat}
 .tag{position:absolute;right:24px;top:var(--head);width:clamp(172px,13.2vw,230px);white-space:nowrap}
@@ -101,10 +101,11 @@ svg{display:block;max-width:100%;overflow:visible}
 .figure canvas{display:block;image-rendering:pixelated}
 /* The still print, where there are no scripts or no WebGL 2. Its mask and hood fill .face, and the rest of it lies around that. */
 .face{position:relative}
-.face::before{content:"";display:none;position:absolute;inset:-2.6% -32.5% -105.2%;background:url("mission.png") 50% 49.4%/contain no-repeat;image-rendering:pixelated}
-.mission.flat .face::before{display:block}
+.face::before{content:"";display:none;visibility:hidden;position:absolute;inset:-2.6% -32.5% -105.2%;background:url("mission.png") 50% 49.4%/contain no-repeat;image-rendering:pixelated}
+.mission:is(.soon,.flat) .face::before{display:block}
+.mission.flat .face::before{visibility:visible}
 .mission.flat .figure{visibility:hidden}
-@media(scripting:none){.face::before{display:block}}
+@media(scripting:none){.face::before{display:block;visibility:visible}}
 /* Tall: the list stands right under its headline, and the diver under both, with the last words on the chest. On a long phone they have two rows. */
 @media(max-aspect-ratio:1/1){
   .mission{--u:calc(1cqw*var(--fit));--room:var(--col);--most:9.2}
