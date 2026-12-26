@@ -36,5 +36,5 @@ if (pour) for (const end of document.querySelectorAll('.sc-end')) {
   const wake = () => { frame ||= requestAnimationFrame(tick); };
   addEventListener('scroll', () => { if (seen) wake(); }, { passive: true });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }, { rootMargin: '80px' }).observe(end);
-  new ResizeObserver(() => { measure(); wake(); }).observe(end); document.fonts.ready.then(() => { measure(); wake(); }); measure();
+  const sizes = new ResizeObserver(() => { measure(); wake(); }); for (const e of [end, name]) sizes.observe(e); document.fonts.ready.then(() => { measure(); wake(); }); measure();
 }

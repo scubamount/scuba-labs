@@ -64,7 +64,8 @@ if (one) {
   appear = (works = true) => { if (works && seen && !still.matches && box.classList.contains('flat')) come = 0; box.classList.toggle('flat', !works); if (seen) wake(); };
   box.addEventListener('scene', () => { if (seen) wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { measure(); wake(); } }, { rootMargin: '80px' }).observe(figure);
-  new ResizeObserver(() => { measure(); if (seen) wake(); }).observe(pin); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
+  const sizes = new ResizeObserver(() => { measure(); if (seen) wake(); }); for (const e of [pin, face]) sizes.observe(e);  // the face gets another width when the words beside it do, and the box does not
+  document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
 } else box.classList.add('flat');
 
 hold(box, (p, up, stands) => { at = p; enter = up; held = stands; light(); box.dispatchEvent(new Event('scene')); }, { pace: 1.3, own: 7, stops: [...READ, END] });

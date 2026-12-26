@@ -45,7 +45,7 @@ if (one) {
   hero.addEventListener('pick', (e) => { one.sign(e.detail); now.slip = still.matches ? 0 : 1; seed += 1.7; wake(); });
   addEventListener('scroll', () => { if (!still.matches && !held && scrollY < hero.offsetHeight + 300) wake(); }, { passive: true });
   hold(first, (p, enter, stands) => { at = p; held = stands; wake(); }, { pace: 1.1, stops: [0, .68] });
-  still.addEventListener('change', wake); new ResizeObserver(() => { measure(); wake(); }).observe(box); document.fonts.ready.then(() => { measure(); wake(); }); measure(); wake();
+  still.addEventListener('change', wake); const sizes = new ResizeObserver(() => { measure(); wake(); }); for (const e of [box, ...words]) sizes.observe(e); document.fonts.ready.then(() => { measure(); wake(); }); measure(); wake();
 } else { box.classList.add('flat'); first.classList.add('still'); }
 
 // A row of projects holds in a wide window: the marker runs over what each project does, one after another, and then the row rests. When the scroll stops half way, the marker still finishes its words. Where the row does not hold, the style sheet runs the marker.
@@ -92,7 +92,7 @@ if (block) {
     card.addEventListener('pointerleave', () => { hand.yaw = hand.pitch = 0; wake(); });
     addEventListener('scroll', () => { if (seen && !still.matches) wake(); }, { passive: true }); still.addEventListener('change', wake); for (const all of [row.wake, turns]) all.push(() => { if (seen) wake(); });
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }, { rootMargin: '80px' }).observe(card);
-    new ResizeObserver(() => { measure(); if (seen) wake(); }).observe(card); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
+    const sizes = new ResizeObserver(() => { measure(); if (seen) wake(); }); for (const e of [card, words]) sizes.observe(e); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
   });
 } else work.classList.add('flat');
 
