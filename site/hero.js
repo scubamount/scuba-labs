@@ -10,7 +10,7 @@ const near = (now, goal, ms, speed) => { const e = 1 - Math.exp(-ms / speed); le
 const holds = (box) => MOVES.matches && box.offsetHeight > box.firstElementChild.offsetHeight + 40;
 
 // The first screen: one diver. The head follows the pointer, the mask takes the symbol of a project, and the scroll pulls the figure apart into lines.
-const hero = document.querySelector('[data-map]'), box = hero.querySelector('.diver'), print = box.querySelector('canvas'), front = hero.querySelector('.drip'), one = diver(print), first = hero.closest('.hold');
+const hero = document.querySelector('[data-map]'), box = hero.querySelector('.diver'), print = box.querySelector('canvas'), front = hero.querySelector('.drip'), first = hero.closest('.hold'), one = diver(print, (works) => appear(works)); let appear;
 if (one) {
   const rest = { yaw: .16, pitch: .02 }, look = { ...rest }, now = { ...rest, melt: css(box, '--melt'), run: 0, reach: .1, fall: 0, gone: 0, cover: 0, hold: 1, slip: 0, open: 0 }; let seed = 1, size, at = 0, held = false;
   // Where the name lies, and on a narrow screen the line under it, the print is carbon.
@@ -26,10 +26,10 @@ if (one) {
     return { ...pose, melt: size.melt + (1 - size.melt) * share(p * 1.15), run: p * 260, reach: .14 + .86 * share(p * 1.7), fall: share((p - .52) / .42), gone: share((p - .52) / .42), cover: over * share(p * 2.4), hold: 1 - share(p * 5) };
   };
   const wake = loop((ms) => {
-    const far = near(now, goal(), ms, 130);
+    if (!one.ready) return false; const far = near(now, goal(), ms, 130);
     now.slip = Math.max(0, now.slip - ms / 280); now.open = Math.min(1, now.open + ms / 900);
     // First the lines alone, for the layer in front of the words. Then the figure with all its lines, behind them.
-    const over = front.getContext('2d'); one.draw({ ...size, ...now, seed, only: 2, hush: [0, 0], stop: size.stop * now.hold }); if (front.width !== size.width || front.height !== size.height) { front.width = size.width; front.height = size.height; } over.clearRect(0, 0, size.width, size.height); over.drawImage(print, 0, 0);
+    const over = front.getContext('2d'), empty = now.fall > .999; if (!empty) one.draw({ ...size, ...now, seed, only: 2, hush: [0, 0], stop: size.stop * now.hold }); if (front.width !== size.width || front.height !== size.height) { front.width = size.width; front.height = size.height; } over.clearRect(0, 0, size.width, size.height); if (!empty) over.drawImage(print, 0, 0);
     one.draw({ ...size, ...now, seed, cover: 1, fall: now.gone }); frame();
     return far > .002 || now.slip > 0 || now.open < 1;
   });
@@ -38,7 +38,9 @@ if (one) {
   hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim(e.clientX, e.clientY); }, { passive: true });
   hero.addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); if (e.target.matches(':focus-visible')) aim(r.left + r.width / 2, r.top); });
   hero.addEventListener('focusout', () => { Object.assign(look, rest); wake(); });
-  print.addEventListener('webglcontextlost', () => box.classList.add('flat')); print.addEventListener('webglcontextrestored', () => box.classList.remove('flat'));
+  print.addEventListener('webglcontextlost', () => box.classList.add('flat'));
+  // On most computers the diver is ready before anybody misses him. Where that takes longer, the still picture stands in his place, and then he arrives as always.
+  const late = setTimeout(() => box.classList.add('flat'), 700); appear = (works = true) => { clearTimeout(late); box.classList.toggle('flat', !works); if (works) wake(); else first.classList.add('still'); };
   hero.addEventListener('pointerleave', () => { Object.assign(look, rest); wake(); });
   hero.addEventListener('pick', (e) => { one.sign(e.detail); now.slip = still.matches ? 0 : 1; seed += 1.7; wake(); });
   addEventListener('scroll', () => { if (!still.matches && !held && scrollY < hero.offsetHeight + 300) wake(); }, { passive: true });
@@ -69,13 +71,14 @@ for (const [box, next] of [['.first', '.mission'], ['.mission', '.work'], ['.als
 // The projects: each symbol is a block. Lines gather into it while it comes into view, and it turns with the scroll and the pointer.
 // A wide poster has its block beside the name, and it may leave on the right. In the others the block stands between the tape and the name.
 const place = (W, H, text, tape, most) => { const room = H - text - tape; return W / H > 1.3 ? { at: [.82, .57], zoom: Math.min(1.6, H / 325) } : { at: [.5, (text + room / 2) / H], zoom: Math.min(1.5, room / H * most, W / H * 1.8) }; };
-const block = solid(), cards = [...document.querySelectorAll('.card')];
+let drawn = false; const work = document.querySelector('.work'), turns = [], block = solid((works = true) => { drawn ||= works; work.classList.toggle('flat', !drawn); for (const f of turns) f(); }), cards = [...document.querySelectorAll('.card')];
 if (block) {
   const POSE = [[-.52, -.2], [.62, -.26], [-.66, .2], [.5, -.3], [-.42, -.46], [.66, .18]];
   cards.forEach((card, i) => {
     const canvas = card.querySelector('.art canvas'), over = card.querySelector('.over'), words = card.querySelector('.in'), [yaw, pitch] = POSE[i % POSE.length], paper = card.classList.contains('feature') ? 1 : 0, row = rows.get(card.closest('.row')), nth = [...card.parentElement.children].indexOf(card), now = { yaw, pitch, melt: still.matches ? 0 : 1, run: 0 }, hand = { yaw: 0, pitch: 0 }; let size, seen = false;
     const measure = () => { const W = card.clientWidth, H = card.clientHeight, { cell, ...cut } = cells(canvas, W, H), text = words.clientHeight - parseFloat(getComputedStyle(words).paddingTop) + 8; cells(over, W, H); size = { ...cut, hush: [0, Math.round(text / cell), Math.round((Math.max(...[...words.querySelectorAll('h4 a, .say, .links')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; })) - card.getBoundingClientRect().left + 14) / cell)], paper, stop: Math.round((card.getBoundingClientRect().bottom - words.querySelector('h4').getBoundingClientRect().bottom) / cell), ...place(W, H, text, card.querySelector('.tape').offsetHeight + 6, holds(card.closest('.row')) ? 1.5 : 1.62) }; };
     const wake = loop((ms) => {
+      if (!block.ready) { work.classList.toggle('flat', !drawn); return false; }  // until the first blocks can be drawn, the flat symbols stand in their place
       // In a row that holds, the blocks gather one after another while it comes up, and they turn on while it stands.
       const r = card.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height), turn = row.held ? (p - .5) * 1.1 + (share(row.p / .64) - .5) * .5 : (p - .5) * 1.5, come = row.held ? share((row.enter - nth * .14) / .64) : share((innerHeight - r.top) / (innerHeight * .62));
       const far = near(now, still.matches ? { yaw, pitch, melt: 0, run: 0 } : { yaw: yaw + turn * Math.sign(yaw) + hand.yaw, pitch: pitch + turn / 3 + hand.pitch, melt: 1 - come, run: p * 300 }, ms, 140);
@@ -87,11 +90,11 @@ if (block) {
     });
     card.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || still.matches) return; const r = card.getBoundingClientRect(); hand.yaw = ((e.clientX - r.left) / r.width - .5) * -.7; hand.pitch = ((e.clientY - r.top) / r.height - .5) * -.5; wake(); }, { passive: true });
     card.addEventListener('pointerleave', () => { hand.yaw = hand.pitch = 0; wake(); });
-    addEventListener('scroll', () => { if (seen && !still.matches) wake(); }, { passive: true }); still.addEventListener('change', wake); row.wake.push(() => { if (seen) wake(); });
+    addEventListener('scroll', () => { if (seen && !still.matches) wake(); }, { passive: true }); still.addEventListener('change', wake); for (const all of [row.wake, turns]) all.push(() => { if (seen) wake(); });
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }, { rootMargin: '80px' }).observe(card);
     new ResizeObserver(() => { measure(); if (seen) wake(); }).observe(card); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
   });
-} else document.querySelector('.work').classList.add('flat');
+} else work.classList.add('flat');
 
 // Another size of the window, for example of a turned phone, gives the page another length. The reader stays at the same place of the same part.
 stay(document.querySelectorAll('.first, .mission, .work, .row, .decide, .also, .last'));
