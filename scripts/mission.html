@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>The moving header of the organization pages</title>
+<!-- One picture is a pure function of the time: draw(t) in seconds. render-mission.mjs prints it. The words come from site/projects.json. -->
+<link rel="stylesheet" href="../design-system/tokens.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#080B0D;color:#fff;font-family:var(--sc-font-sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+.art{position:relative;z-index:0;width:1280px;height:480px;overflow:hidden;background:#080B0D}
+canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.say{position:absolute;left:44px;bottom:24px;font-weight:750;letter-spacing:-.04em;line-height:.9;text-transform:uppercase;white-space:pre}
+.behind{z-index:-1}.say span{display:block;width:max-content;padding-right:.06em}.say .f{color:#FF7839}
+.o{font-weight:inherit;letter-spacing:-.018em}
+.band{position:absolute;inset:0 0 0 auto;width:72px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px 0;background:#FF7839}
+.band svg{width:42px;height:42px;display:block;shape-rendering:crispEdges}
+.w,.g{fill:#fff}.f0,.i .k{fill:#080B0D}.s{fill:#3A4147}.k{fill:none}
+</style>
+<body>
+<div class="art"><canvas></canvas></div>
+<script type="module">
+import { diver } from '../design-system/diver.js';
+// The renderer prints 1920 by 720 pixels, so a cell is exactly 4 pixels.
+const get = (f) => fetch(f).then((r) => r.json()), [manifest, code, site] = await Promise.all(['../design-system/manifest.json', '../design-system/flags.json', '../site/projects.json'].map(get));
+const art = document.querySelector('.art'), canvas = art.querySelector('canvas'), W = 1280, H = 480, CELL = 8 / 3, cut = { width: Math.round(W / CELL), height: Math.round(H / CELL) };
+const share = (v) => Math.min(1, Math.max(0, v)), hash = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); }, ease = (v) => v * v * (3 - 2 * v), mix = (a, b, e) => a + (b - a) * e;
+const mark = (id) => { const p = manifest.projects.find((x) => x.id === id); return id && id !== 'scuba-labs' ? p.print ?? p.geometry : ''; };
+
+// The scenes: the name, the sentence with each of its endings, and what follows from it. Seconds to read, then seconds to change.
+const { title, lines, end } = site.mission, own = manifest.projects.find((p) => p.id === 'scuba-labs').headline, MOVE = .66;
+const scenes = [{ rows: own, size: 236, read: 2.2, behind: true }, ...lines.map(([words, id], i) => ({ rows: [...title, words], size: 127, id, read: i ? 1 : 1.5 })), { rows: ['Then', 'we build.'], size: 166, read: 2 }];
+let clock = 0; for (const s of scenes) { s.from = clock; clock += s.read + MOVE; s.d = mark(s.id); } export const LONG = clock;
+
+const open = (l) => [...l].map((c, i) => (['LA', 'EA', 'RA', 'EX', 'KT', 'K.', 'WE', 'AT'].includes((c + (l[i + 1] ?? '')).toUpperCase()) ? `<b class="o">${c}</b>` : c)).join('');
+for (const s of scenes) {
+  s.el = document.createElement('div'); s.el.className = s.behind ? 'say behind' : 'say'; s.el.style.fontSize = `${s.size}px`; s.el.innerHTML = s.rows.map((l, i) => `<span class="${i === s.rows.length - 1 ? 'f' : ''}">${open(l)}</span>`).join(''); art.append(s.el);
+}
+art.insertAdjacentHTML('beforeend', `<div class="band">${[...'SCUBALABS'].map((c) => `<svg class="${c.toLowerCase()}" viewBox="0 0 8 8">${code.flags[c].map(([t, path]) => `<path class="${t === 'f' ? 'f0' : t}" d="${path}"/>`).join('')}</svg>`).join('')}</div>`);
+await document.fonts.load('750 80px "Host Grotesk"'); await document.fonts.ready;
+for (const s of scenes) s.wide = [...s.el.children].map((el) => el.getBoundingClientRect()).map((r) => [r.top, r.right]);
+
+// The eye on a grid of 20 by 20 cells, as on the page: the cells of the old symbol fall, lie in a heap, and rise as the next one.
+const C = 1.6, G = 20, FAMILY = 'M3.95 25h17.1', pad = document.createElement('canvas').getContext('2d'); pad.lineCap = 'square'; pad.miterLimit = 10;
+const shape = (d) => { const path = new Path2D(d || FAMILY), all = []; pad.lineWidth = d ? 3.1 : 4.6; for (let i = 0; i < G; i++) for (let j = G - 1; j >= 0; j--) if (pad.isPointInStroke(path, (i + .5) * C, (j + .5) * C)) all.push([i, j]); return all; };
+const heap = (n, seed) => { const high = Array(G).fill(0); return Array.from({ length: n }, (_, k) => { const want = (k + .5) / n * G; let best = 0, low = 1e9; for (let i = 0; i < G; i++) { const cost = high[i] * 1.6 + Math.abs(i - want) * .8 + hash(i * 7 + k + seed) * 1.5; if (cost < low) { low = cost; best = i; } } return [best, G - 1 - high[best]++]; }); };
+for (const s of scenes) s.shape = shape(s.d); scenes.forEach((s, i) => { s.next = scenes[(i + 1) % scenes.length]; s.heap = heap(Math.max(s.shape.length, s.next.shape.length), i * 31); });
+const eye = (s, t) => (x) => {
+  const n = s.heap.length; x.translate(29, 19); x.scale(.76 * C, .76 * C); x.fillStyle = '#fff';
+  s.heap.forEach(([hx, hy], k) => {
+    const [ax, ay] = s.shape[Math.floor(k * s.shape.length / n)], [bx, by] = s.next.shape[Math.floor(k * s.next.shape.length / n)], down = share((t - .14 * hash(k)) / .36), up = share((t - .5 - .14 * hash(k + 99)) / .36), e = 1 - (1 - up) ** 3;
+    x.fillRect(Math.round(up ? hx + (bx - hx) * e : ax + (hx - ax) * down), Math.round(up ? hy + (by - hy) * e : ay + (hy - ay) * down * down), 1.02, 1.02);
+  });
+};
+// Words run down like the lines of the print, each column in its own time: the old ones off, the new ones after them.
+const columns = (v, seed, off) => {
+  if (v >= 1) return off ? 'inset(100% 0 0 0)' : 'none'; if (v <= 0) return off ? 'none' : 'inset(0 0 100% 0)';
+  const n = 44, edge = (i) => Math.round(share(v * 1.9 - .9 * hash(i + seed)) * 1080) / 10 - 4, at = Array.from({ length: n }, (_, k) => { const i = n - 1 - k; return `${(i + 1) / n * 102 - 1}% ${edge(i)}%,${i / n * 102 - 1}% ${edge(i)}%`; }).join();
+  return `polygon(${off ? '-1% 104%,101% 104%' : '-1% -4%,101% -4%'},${at})`;
+};
+const pose = (s) => (s.rows.length > 2 ? { yaw: .31, pitch: .085 } : { yaw: .17, pitch: .02 });
+const one = await new Promise((ready) => { const d = diver(canvas, () => ready(d)); });
+let shown;
+export const draw = (time) => {
+  const at = ((time % LONG) + LONG) % LONG; let i = 0; while (i < scenes.length - 1 && at >= scenes[i + 1].from) i++;
+  const s = scenes[i], n = s.next, t = share((at - s.from - s.read) / MOVE), same = s.rows.length === n.rows.length && s.size === n.size;
+  for (const x of scenes) [...x.el.children].forEach((el, k) => {
+    const last = !same || k === x.rows.length - 1, on = x === s ? (last ? columns(share(t / .62), i * 50 + k, true) : 'none') : x === n && t > 0 ? (last ? columns(share((t - .38) / .62), i * 50 + k + 25, false) : 'inset(100% 0 0 0)') : 'inset(100% 0 0 0)';
+    el.style.clipPath = on; el.style.visibility = on === 'inset(100% 0 0 0)' ? 'hidden' : 'visible';
+  });
+  const key = `${i} ${t}`; if (key !== shown) { shown = key; one.sign(t <= 0 || s.d === n.d ? s.d : t >= 1 ? n.d : eye(s, t)); }
+  const e = ease(t), a = pose(s), b = pose(n), nod = Math.sin(Math.PI * share(t * 1.1)) * .05, yaw = mix(a.yaw, b.yaw, e), pitch = mix(a.pitch, b.pitch, e) + nod;
+  // Where the last row of words lies, the print is carbon, and beside it it is not.
+  const row = (x) => x.wide.at(-1), right = mix(s.behind ? 0 : row(s)[1] + 16, n.behind ? 0 : row(n)[1] + 16, e), top = mix(row(s)[0] + s.size * .12, row(n)[0] + n.size * .12, e);
+  const o = { ...cut, yaw, pitch, zoom: 2.02, at: [.755, .45], blocks: 0, melt: .16, bleed: .62, run: 37 + (i + e) * 6 };
+  one.draw({ ...o, hush: [0, right > 1 ? Math.round((H - top) / CELL) : 0, Math.round(right / CELL)] });
+};
+Object.assign(window, { draw, LONG, scenes: scenes.map(({ rows, from, read, wide }) => ({ rows, from, read, wide })), MOVE });
+draw(0); document.title = 'ready';
+</script>

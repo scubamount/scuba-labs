@@ -4,6 +4,8 @@
   "description": "Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source tools for the model you already have.",
   "source": "https://github.com/scubamount/scuba-labs",
   "github": "https://github.com/scubamount",
+  "models": "https://huggingface.co/SCUBALABS",
+  "contact": "scubamount@gmail.com",
   "mission": {
     "title": ["We study", "how AI"],
     "lines": [

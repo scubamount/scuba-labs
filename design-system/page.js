@@ -55,7 +55,7 @@ const stand = () => { ruler.font = '750 100px "Host Grotesk"'; const { fontBound
 
 // At most three WebGL contexts are awake. Each kind of picture has one, and all pictures of a kind share it: what you see are copies on plain canvases.
 // The last screen has two of its own, so the others sleep when it is near. A part that wakes makes itself and its pictures again.
-const KINDS = { diver: () => { const canvas = document.createElement('canvas'), d = diver(canvas); return d && { ...d, canvas }; }, drip, solid }, parts = new Map(), scenes = new Set(), crew = []; let most = 3;
+const KINDS = { diver: (ready) => { const canvas = document.createElement('canvas'), d = diver(canvas, ready); return d && Object.assign(d, { canvas }); }, drip, solid }, parts = new Map(), scenes = new Set(), crew = []; let most = 3;
 /** Notes each WebGL context that is made until the returned function is called, because drip() and solid() keep theirs to themselves. */
 const real = HTMLCanvasElement.prototype.getContext, note = (list) => {
   const before = HTMLCanvasElement.prototype.getContext;
@@ -73,9 +73,10 @@ const spare = (want) => { let n = 0; for (const c of parts.values()) if (awake(c
 /** What this browser cannot make. Without blocks the flat glyphs stay, and without the other two every picture stands still. */
 const gone = new Set(), miss = (kind) => { if (kind === 'solid') { gone.add(kind); $('.blocks').classList.add('still'); return; } for (const k in KINDS) gone.add(k); page.classList.add('flat'); wait.textContent = 'This browser has no WebGL 2, so the pictures stand still.'; $('.poster').append(wait); };
 const take = (kind) => {
-  let c = parts.get(kind); if (c && awake(c)) return c.part; if (gone.has(kind) || !spare(most - 1)) return null; if (c) { rouse(c); return null; }
-  const list = [], stop = note(list); let part; try { part = KINDS[kind](); } finally { stop(); } if (!part) { list.forEach(sleep); miss(kind); return null; }
-  parts.set(kind, c = Object.assign(list[0], { part })); return part;
+  // A part that still builds its programs cannot draw, and a picture asks again in the next frame.
+  let c = parts.get(kind); if (c && awake(c)) return c.part.ready ? c.part : null; if (gone.has(kind) || !spare(most - 1)) return null; if (c) { rouse(c); return null; }
+  const list = [], stop = note(list); let part; try { part = KINDS[kind]((works = true) => { if (!works) miss(kind); }); } finally { stop(); } if (!part) { list.forEach(sleep); miss(kind); return null; }
+  parts.set(kind, c = Object.assign(list[0], { part })); return part.ready ? part : null;
 };
 /** A picture that draws only while it is on screen and something changes. step(ms, part) returns true while it moves. */
 const scene = (el, kind, { measure = () => {}, step, scroll = false }) => {
@@ -279,7 +280,7 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
       // The head looks a little to the left, so the mask lies a little to the left of the place where he stands.
       options: (o) => { const { width, height, mask, mid, under } = size, tail = Math.min(Math.round(now.drop), size.tail), H = height - tail, zoom = round(mask / .404 / H); return { width, height, melt: round(now.melt, 2), ...o, tail, run: Math.round(now.run), at: [round((mid + mask * .067) / width), round(1 - (under - mask * .332) / H - .1028 * zoom)], zoom, yaw: .16, pitch: .02 }; },
       draw: (d, o) => { wear(d); d.draw({ ...o, only: 2, cover: 0 }); onto(front, d.canvas); d.draw({ ...o, bleed: 0, hush: size.hush }); onto(back, d.canvas); },
-      load: `import { cells, diver } from './diver.js';`, maker: 'diver(back)',
+      load: `import { cells, diver } from './diver.js';`, maker: 'await new Promise((ready) => { const d = diver(back, () => ready(d)); })',
       code: (o) => [`const o = { ${list(o)} };`, `d.sign(${q(symbol(chosen))});`, `d.draw({ ...o, only: 2, cover: 0 }); front.getContext('2d').drawImage(back, 0, 0);`, `d.draw({ ...o, bleed: 0, hush: [${size.hush.join(', ')}] });`],
     },
     Letters: {

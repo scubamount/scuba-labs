@@ -40,7 +40,7 @@ const flags = text('band', hoists.map((h) => `<p>${[...h].map((c) => `<svg class
 await Promise.all(['750 80px "Host Grotesk"', '650 40px "Host Grotesk"'].map((f) => document.fonts.load(f))); await document.fonts.ready;
 // The words stand first. Where they lie, the print is carbon, and beside them it is not.
 const words = [...art.querySelectorAll('.say span')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); }), cell = 2, middle = (1280 - flags.offsetWidth) / 1280;
-const d = diver(canvas); if (!own) d.sign(p.print ?? p.geometry);
+const d = await new Promise((ready) => { const d = diver(canvas, () => ready(d)); }); if (!own) d.sign(p.print ?? p.geometry);
 d.draw({ width: 1280 / cell, height: H / cell, yaw: .17, pitch: card ? 0 : .02, zoom: card ? 1.42 : own ? 2.75 : 2.05, at: card ? [middle * (own ? .825 : .81), .60] : own ? [middle * .74, .16] : [middle * .775, .325], blocks: card ? 1 : 0, melt: card ? .3 : .05, bleed: card ? .5 : .42, run: 37, hush: card ? [0, (H - Math.min(...words.map((r) => r.top)) + 10) / cell, (Math.max(...words.map((r) => r.right)) + 14) / cell] : [0, 0] });
 const seen = document.createElement('canvas'); seen.width = canvas.width; seen.height = canvas.height; const look = seen.getContext('2d'); look.drawImage(canvas, 0, 0); if (look.getImageData(0, 0, seen.width, seen.height).data.filter((v, i) => i % 4 === 3 && v).length < seen.width * seen.height * .08) throw new Error(`${p.id}: the diver is missing`);
 document.title = 'ready';

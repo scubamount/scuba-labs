@@ -94,7 +94,7 @@ const card = (id, feature) => {
 // A row is what stands in a wide window at one time. The first one also has the title of the part, and each group has its name over its first row.
 const title = (g) => `      <h3 class="group sc-mono caps">${esc(g.name)}</h3>\n`;
 const cards = (ids, kind) => `      <div class="cards ${kind}">\n${ids.map((id) => card(id, kind === 'one')).join('\n')}\n      </div>`;
-const row = (g, i, ids) => `    <div class="hold row"><div class="pin shell">\n${i ? '' : title(g)}${cards(ids, ids.length === 2 ? 'pair' : 'trio')}\n    </div></div>`;
+const row = (g, i, ids, end) => `    <div class="hold row${end ? ' end' : ''}"><div class="pin shell">\n${i ? '' : title(g)}${cards(ids, ids.length === 2 ? 'pair' : 'trio')}\n    </div></div>`;
 // Bring your own model: every count comes from what the models said. The picture without scripts is the last act: right answers are full squares, wrong ones are hollow and lie on top.
 const [one, two] = ask.models, right = ask.pairs.map((p) => p[0]).join(''), wrongs = (said) => [...said].filter((a, i) => a !== '?' && a !== right[i]).length, asks = (said) => [...said].filter((a) => a === '?').length, shown = ask.pairs.findIndex((p) => p[2] === ask.shown), WORD = { y: 'yes', n: 'no' };
 if (one.alone[shown] === right[shown] || one.said[shown] !== '?' || two.said[shown] !== right[shown]) throw new Error('the pair on the page does not tell the story: wrong alone, asked with Scuba Decide, right with the bigger model');
@@ -124,9 +124,9 @@ ${pile('y', 'Yes', 'yes')}
         <figcaption>Each square is one question. A hollow one is a wrong answer. Questions from <a href="${home}">${from}</a>, <a href="${terms}">${licence}</a>.</figcaption>
       </figure>
     </div></div>`; };
-const rows = site.groups.flatMap((g, n) => { if (g.scene) return [scene(g)]; const list = n ? g.projects : g.projects.slice(1); let at = 0; const all = g.rows.map((k, i) => row(g, n ? i : i + 1, list.slice(at, at += k))); if (at !== list.length) throw new Error(`${g.id}: the rows hold ${at} of ${list.length} projects`); return all; });
+const rows = site.groups.flatMap((g, n) => { if (g.scene) return [scene(g)]; const list = n ? g.projects : g.projects.slice(1); let at = 0; const all = g.rows.map((k, i) => row(g, n ? i : i + 1, list.slice(at, at += k), i === g.rows.length - 1)); if (at !== list.length) throw new Error(`${g.id}: the rows hold ${at} of ${list.length} projects`); return all; });
 const values = {
-  title: esc(site.title), description: esc(site.description), url: site.url, github: site.github, source: site.source,
+  title: esc(site.title), description: esc(site.description), url: site.url, github: site.github, models: site.models, contact: site.contact, source: site.source,
   'badge:dark': badge,
   'map:names': stack(['scuba-labs', ...listed], (id) => esc(mark[id].short ?? mark[id].name)),
   'map:nodes': listed.map((id) => `          <li><a class="node" href="#${id}" data-id="${id}" data-d="${mark[id].print ?? mark[id].geometry}">${glyph(id)}<span>${esc(mark[id].short ?? mark[id].name)}</span></a></li>`).join('\n'),

@@ -35,11 +35,11 @@ svg{display:block;max-width:100%;overflow:visible}
 /* --at and --eye: where the mask is. --zoom: its size for the height of the screen, --wide: the most for the width, or --fit: only for the width. --tail: how far the lines hang below. */
 .diver{position:absolute;inset:0 var(--band) 0 0;pointer-events:none;container-type:size;--at:51%;--eye:28.5%;--zoom:1.56;--wide:.93;--fit:0;--melt:.3;--size:min(1cqh*var(--zoom),1cqw*var(--wide))}
 .diver canvas{display:block;width:100%;height:calc(100% + var(--tail)*1px);image-rendering:pixelated}
-/* The still picture, where there are no scripts or no WebGL */
-.diver::before{content:"";display:none;position:absolute;inset:0 auto 0 var(--at);aspect-ratio:300/274;transform:translateX(-50%);background:url("diver.png") 0/100% 100%;image-rendering:pixelated}
-.diver.flat::before{display:block}
+/* The still picture, where there are no scripts or no WebGL, and until the diver can be drawn. It is hidden and not left out, so that it is there when it is needed. */
+.diver::before{content:"";visibility:hidden;position:absolute;inset:0 auto 0 var(--at);aspect-ratio:300/274;transform:translateX(-50%);background:url("diver.png") 0/100% 100%;image-rendering:pixelated}
+.diver.flat::before{visibility:visible}
 .diver.flat canvas{visibility:hidden}
-@media(scripting:none){.diver::before{display:block}}
+@media(scripting:none){.diver::before{visibility:visible}}
 /* The frame rides on the mask, and the corner says which project it shows. */
 .track{position:absolute;left:calc(var(--at) - 24*var(--size));top:calc(var(--eye) - 15.6*var(--size));width:calc(48*var(--size));height:calc(31.2*var(--size));translate:var(--fx,0) var(--fy,0);border:2px solid var(--sc-text);--m:linear-gradient(#000 0 0);-webkit-mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;-webkit-mask-repeat:no-repeat;mask:var(--m) 0 0/20px 20px,var(--m) 100% 0/20px 20px,var(--m) 0 100%/20px 20px,var(--m) 100% 100%/20px 20px;mask-repeat:no-repeat}
 .tag{position:absolute;right:24px;top:var(--head);width:clamp(172px,13.2vw,230px);white-space:nowrap}
@@ -101,10 +101,11 @@ svg{display:block;max-width:100%;overflow:visible}
 .figure canvas{display:block;image-rendering:pixelated}
 /* The still print, where there are no scripts or no WebGL 2. Its mask and hood fill .face, and the rest of it lies around that. */
 .face{position:relative}
-.face::before{content:"";display:none;position:absolute;inset:-2.6% -32.5% -105.2%;background:url("mission.png") 50% 49.4%/contain no-repeat;image-rendering:pixelated}
-.mission.flat .face::before{display:block}
+.face::before{content:"";display:none;visibility:hidden;position:absolute;inset:-2.6% -32.5% -105.2%;background:url("mission.png") 50% 49.4%/contain no-repeat;image-rendering:pixelated}
+.mission:is(.soon,.flat) .face::before{display:block}
+.mission.flat .face::before{visibility:visible}
 .mission.flat .figure{visibility:hidden}
-@media(scripting:none){.face::before{display:block}}
+@media(scripting:none){.face::before{display:block;visibility:visible}}
 /* Tall: the list stands right under its headline, and the diver under both, with the last words on the chest. On a long phone they have two rows. */
 @media(max-aspect-ratio:1/1){
   .mission{--u:calc(1cqw*var(--fit));--room:var(--col);--most:9.2}
@@ -125,7 +126,8 @@ svg{display:block;max-width:100%;overflow:visible}
 .work h2{--sc-section-size:clamp(50px,8.6vw,136px);margin:0 0 clamp(26px,3vw,44px) -.03em;line-height:.86}
 .group{border-top:1px solid var(--sc-rule);padding:14px 0;color:var(--sc-accent);font-weight:500}
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
-.row:has(+:not(.row),+.row .group) .cards{margin-bottom:clamp(28px,3vw,44px)}
+/* The last row of a group. The build marks it: a rule that asks what comes next makes the browser look at all cards again whenever a word changes there. */
+.row.row.end .cards{margin-bottom:clamp(28px,3vw,44px)}
 /* Work in the projects of others: only their names and how often */
 .also{border-top:1px solid var(--sc-rule)}
 .also h3{max-width:none;padding:18px 0 4px}
@@ -219,10 +221,10 @@ svg{display:block;max-width:100%;overflow:visible}
   .piles figcaption{font-size:calc(14px*max(.9,var(--fit)))}
 }
 
-/* The last screen and the footer fill the window, so the page ends on a whole picture. --foot is the height of the footer: its flags, the letters and the link under them, and its padding. */
-body{--foot-top:clamp(22px,2.6vw,38px);--foot-end:22px}
+/* The last screen and the footer fill the window, so the page ends on a whole picture. --foot is the height of the footer: its flags, the letters under them, the contact and the links in --touch, and its padding. */
+body{--foot-top:clamp(22px,2.6vw,38px);--foot-end:22px;--touch:clamp(60px,5.2vw,84px)}
 .last{position:relative;background:var(--sc-accent)}
-.last .sc-end{--foot:calc((100vw - 2*var(--sc-gutter) - 8*clamp(4px,.9vw,14px))/9 + 71px + var(--foot-top) + var(--foot-end));display:grid;grid-template:auto 1fr auto/minmax(0,1fr);min-height:calc(100svh - var(--foot) + 3px)}
+.last .sc-end{--foot:calc((100vw - 2*var(--sc-gutter) - 8*clamp(4px,.9vw,14px))/9 + 43px + var(--touch) + var(--links,0px) + var(--foot-top) + var(--foot-end));display:grid;grid-template:auto 1fr auto/minmax(0,1fr);min-height:calc(100svh - var(--foot) + 3px)}
 footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
 /* The end. Thirteen names need smaller letters, and a phone has five in a row. */
 /* --all: how many divers the still print has. They stand in one row there, and each row of the page shows its part of it. */
@@ -232,9 +234,17 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
 @media(max-width:699px){.sc-end .sc-crew{--n:5;--strip:46px}.sc-end .sc-crew a{padding-bottom:9px;font-size:clamp(12px,3.4vw,15px)}.sc-end .sc-crew a span{width:min-content}.sc-crew:not(.live)::before{inset:0;height:auto;background:url("crew.png") 0 0/var(--wide) no-repeat,url("crew.png") var(--next) calc(var(--row) + var(--strip))/var(--wide) no-repeat,url("crew.png") calc(2*var(--next)) calc(2*(var(--row) + var(--strip)))/var(--wide) no-repeat}.sc-crew:not(.live)::after{display:none}}
 .sc-end>p{position:relative;max-width:none;margin-inline:0;padding-top:clamp(26px,3.2vw,52px);font-size:clamp(19px,1.9vw,30px);font-weight:650;letter-spacing:-.02em}
 .sc-end .sc-name{padding-top:clamp(12px,1.5vw,24px);white-space:normal}
-.foot{max-width:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 40px;padding-block:var(--foot-top) var(--foot-end);font-size:15px}
-.foot a{display:inline-flex;align-items:center;min-height:var(--sc-hit);text-decoration:underline;text-underline-offset:4px}
+.foot{max-width:none;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px 40px;padding-block:var(--foot-top) var(--foot-end);font-size:15px}
+.foot a{transition:color var(--sc-motion-fast)}
 .foot a:hover{color:var(--sc-accent)}
+.foot ul{display:flex;flex-wrap:wrap;gap:0 24px;margin:0;padding:0;list-style:none}
+.foot li a{display:flex;align-items:flex-end;min-height:var(--sc-hit);line-height:1.2;text-decoration:underline;text-underline-offset:4px}
+/* The contact: a flag, and beside it the address as large as the room allows. */
+.touch{display:grid;grid-template:"flag name" 1fr "flag mail" auto/auto minmax(0,1fr);column-gap:clamp(12px,1.3vw,20px);height:var(--touch)}
+.touch .hoist{grid-area:flag;--z:var(--touch)}
+.touch .hoist b{display:none}
+.touch h2{grid-area:name;align-self:start;margin:0;font-size:clamp(15px,1.25vw,20px);font-weight:650;line-height:1.1;letter-spacing:-.02em}
+.touch a{grid-area:mail;align-self:end;display:flex;align-items:flex-end;min-height:var(--sc-hit);margin-top:-12px;font-size:clamp(28px,3.5vw,57px);font-weight:750;line-height:.86;letter-spacing:-.03em;white-space:nowrap}
 @media(min-width:1100px) and (min-aspect-ratio:5/3){.sc-end .sc-crew{--strip:58px}.sc-end .sc-crew a{padding-bottom:20px}.sc-end>p{padding-top:22px}.sc-end .sc-name{padding-block:10px 12px}body{--foot-top:22px;--foot-end:18px}}
 
 [data-rise]{transition:opacity var(--sc-motion-fast),transform var(--sc-motion-reveal) var(--sc-ease),background var(--sc-motion-fast),color var(--sc-motion-fast)}
@@ -282,10 +292,25 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .card,.pair .card{grid-column:span 1}
   .trio .card:last-child{grid-column:1/-1}
 }
+/* Where the address and the links do not fit side by side, the links have a row of their own. */
+@media(max-width:900px) and (orientation:portrait){
+  body{--touch:calc(24px + 6vw)}
+  .last .sc-end{--links:64px}
+  .touch{width:100%}
+  .touch a{font-size:6vw}
+}
 @media(max-width:620px){
   .cards{grid-template-columns:minmax(0,1fr)}
   .cards .card.card{grid-column:1/-1;min-height:max(430px,70svh)}
   .top nav{gap:0}
+  .top nav .more{display:none}
+  /* The address goes across the whole width. */
+  body{--touch:calc(38px + (100vw - 2*var(--sc-gutter))/10.7)}
+  .last .sc-end{--links:64px}
+  .touch{grid-template:"flag name" 28px "mail mail" 1fr/auto minmax(0,1fr);column-gap:10px;width:100%}
+  .touch .hoist{--z:28px}
+  .touch h2{align-self:center;font-size:17px}
+  .touch a{margin-top:0;font-size:calc((100vw - 2*var(--sc-gutter))/10.7)}
 }
 @media(max-width:359px){
   .top{gap:8px}
