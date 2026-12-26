@@ -126,7 +126,7 @@ ${pile('y', 'Yes', 'yes')}
     </div></div>`; };
 const rows = site.groups.flatMap((g, n) => { if (g.scene) return [scene(g)]; const list = n ? g.projects : g.projects.slice(1); let at = 0; const all = g.rows.map((k, i) => row(g, n ? i : i + 1, list.slice(at, at += k), i === g.rows.length - 1)); if (at !== list.length) throw new Error(`${g.id}: the rows hold ${at} of ${list.length} projects`); return all; });
 const values = {
-  title: esc(site.title), description: esc(site.description), url: site.url, github: site.github, source: site.source,
+  title: esc(site.title), description: esc(site.description), url: site.url, github: site.github, models: site.models, contact: site.contact, source: site.source,
   'badge:dark': badge,
   'map:names': stack(['scuba-labs', ...listed], (id) => esc(mark[id].short ?? mark[id].name)),
   'map:nodes': listed.map((id) => `          <li><a class="node" href="#${id}" data-id="${id}" data-d="${mark[id].print ?? mark[id].geometry}">${glyph(id)}<span>${esc(mark[id].short ?? mark[id].name)}</span></a></li>`).join('\n'),

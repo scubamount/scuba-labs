@@ -29,12 +29,13 @@ const allowed = new Set([...ids, ...manifest.projects.map((p) => p.name), 'scuba
 const page = readFileSync(join(out, 'index.html'), 'utf8');
 // The whole repository is public, so its own files are read too, with their names.
 const own = walk(root).filter((f) => !/^(\.git|dist|node_modules|\.wrangler)\//.test(f) && !/^LICENSE$|-OFL\.txt$/.test(f)).map((f) => [f, join(root, f)]);
+const contact = (s) => s.replaceAll(site.contact, '');  // the one address that may stand here
 for (const [f, path] of [...files.filter((f) => !f.startsWith('licenses/')).map((f) => [`dist/${f}`, join(out, f)]), ...own]) {
   if (f === 'scripts/check-site.mjs') continue; // it holds the patterns themselves
   const body = `${f}\n${/\.(png|woff2)$/.test(f) ? '' : readFileSync(path, 'utf8')}`, flat = body.replace(/<span class="sc-open">(.)<\/span>/g, '$1').replace(/<[^>]*>|[_\s]+/g, ' ');
   for (const [word] of flat.matchAll(/\bscuba[- ]?[a-z]*\b/gi)) { const w = plain(word); say(allowed.has(w) || w === 'scuba', `${f}: unknown project name "${word}"`); }
   say(!/\/Users\/|\/home\/[a-z]|\\Users\\/.test(body), `${f}: a path from someone's computer`);
-  say(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(body), `${f}: an email address`);
+  say(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(contact(body)), `${f}: an email address`);
   say(!/\b(gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[a-z]-|npm_)[\w-]{16,}|-----BEGIN [A-Z ]*KEY|(?:token|secret|api_?key)["']?\s*[=:]\s*["']?[\w-]{24,}/i.test(body), `${f}: looks like a secret`);
   say(!body.includes('\u2014'), `${f}: an em dash`);
 }
@@ -42,12 +43,13 @@ for (const dir of ['icons', 'lockups', 'templates']) say(readdirSync(join(root, 
 for (const id of site.groups.flatMap((g) => g.projects)) say(ids.includes(id) && site.projects[id], `${id} is not in the manifest or has no entry`);
 
 // Links: inside ones exist, outside ones are in projects.json or decide.json.
-const outside = new Set([site.url, site.source, site.github, ...Object.values(site.projects).flatMap((p) => p.links.map((l) => l[1])), ...site.also.links.map((l) => l[2]), ...JSON.parse(text('site/decide.json')).from.filter((u) => /^https:/.test(u))]);
+const outside = new Set([site.url, site.source, site.github, site.models, ...Object.values(site.projects).flatMap((p) => p.links.map((l) => l[1])), ...site.also.links.map((l) => l[2]), ...JSON.parse(text('site/decide.json')).from.filter((u) => /^https:/.test(u))]);
 for (const f of files.filter((f) => /\.(html|css)$/.test(f))) {
   const body = readFileSync(join(out, f), 'utf8');
   for (const [, a, b, c] of body.matchAll(/(?:href|src)="([^"]*)"|content="(https?:[^"]*)"|url\("?([^")]*)"?\)/g)) {
     const link = a ?? b ?? c, url = link.startsWith(site.url) ? `/${link.slice(site.url.length)}` : link;
     if (/^https?:/.test(url)) say(outside.has(url), `${f}: link that is not in projects.json or decide.json: ${url}`);
+    else if (url.startsWith('mailto:')) say(url.startsWith(`mailto:${site.contact}`), `${f}: mail to somebody else: ${url}`);
     else if (url.startsWith('#')) say(body.includes(`id="${url.slice(1)}"`), `${f}: no target for ${url}`);
     else say(url === '/' || (url.startsWith('/') && existsSync(join(out, url))), `${f}: missing file ${url}`);
   }
