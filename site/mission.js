@@ -20,7 +20,7 @@ const light = () => {
   how.style.clipPath = held && v < 1 ? `inset(0 ${100 - 100 * share((v - .72) / .28)}% 0 0)` : '';
 };
 
-const one = diver(canvas);
+const one = diver(canvas, (works) => appear(works)); let appear;
 if (one) {
   // The eye on a grid of 20 by 20 cells. Between two symbols the cells of the old one fall, lie in a heap, and rise as the next one.
   const C = 1.6, G = 20, FAMILY = 'M3.95 25h17.1', pad = document.createElement('canvas').getContext('2d'); pad.lineCap = 'square'; pad.miterLimit = 10;
@@ -35,7 +35,7 @@ if (one) {
       x.fillRect(Math.round(up ? hx + (bx - hx) * e : ax + (hx - ax) * down), Math.round(up ? hy + (by - hy) * e : ay + (hy - ay) * down * down), 1.02, 1.02);
     });
   };
-  const now = { yaw: .4, pitch: 0, reach: 0 }; let size, seen = false, shown = '', hand = null, last = 0, frame = 0;
+  const now = { yaw: .4, pitch: 0, reach: 0 }; let size, seen = false, shown = '', hand = null, last = 0, frame = 0, come = 1;
   // The mask and its hood are as large as their room allows. The lines hang down behind the last words.
   const measure = () => {
     const b = figure.getBoundingClientRect(), f = face.getBoundingClientRect(), a = then.getBoundingClientRect(), W = figure.clientWidth, all = figure.clientHeight, tail = Math.round(b.bottom - a.top), H = all - tail, { cell, ...cut } = cells(canvas, W, all), wide = Math.min(f.width, f.height / .77), zoom = wide * 2.317 / H, x = f.left + f.width / 2 - b.left, y = f.bottom - b.top - wide * .303, top = pin.getBoundingClientRect().top;
@@ -45,7 +45,7 @@ if (one) {
     let i = 0; while (i < N && at > begins(i + 1)) i += 1; const t = turn(i), key = `${i} ${t}`;
     if (key !== shown) { shown = key; one.sign(t <= 0 || signs[i] === signs[i + 1] ? signs[i] : t >= 1 ? signs[i + 1] : eye(i, t)); }
     const v = turn(N), { lines: _, ...o } = size;
-    one.draw({ ...o, ...now, blocks: 0, melt: .4, bleed: .6, run: at * 260, open: still.matches ? 1 : share(enter * 1.2 - .1), hush: v > 0 ? [Math.round(o.tail * (1 - share(v * 1.6))), o.tail] : [0, 0] });
+    one.draw({ ...o, ...now, blocks: 0, melt: .4, bleed: .6, run: at * 260, open: still.matches ? 1 : Math.min(come, share(enter * 1.2 - .1)), hush: v > 0 ? [Math.round(o.tail * (1 - share(v * 1.6))), o.tail] : [0, 0] });
   };
   /** The head turns to a place in the window. */
   const aim = ([x, y]) => ({ yaw: limit((size.x - x) / innerWidth * 1.15, .5), pitch: limit((y - size.y) / innerHeight * .5, .3) });
@@ -54,11 +54,13 @@ if (one) {
     return { ...(hand ?? (held && v > .5 ? { yaw: .16, pitch: .02 } : aim(size.lines[held ? i : N >> 1]))), reach };
   };
   const step = (time) => {
-    frame = 0; const ms = last ? Math.min(50, time - last) : 16, e = still.matches ? 1 : 1 - Math.exp(-ms / 130), to = goal(); let far = 0; for (const k in to) { now[k] += (to[k] - now[k]) * e; far += Math.abs(to[k] - now[k]); } draw(); last = far > .002 ? time : 0; if (last && seen) wake();
+    frame = 0; if (!one.ready) { box.classList.add('flat'); return; } const ms = last ? Math.min(50, time - last) : 16, e = still.matches ? 1 : 1 - Math.exp(-ms / 130), to = goal(); let far = 0; for (const k in to) { now[k] += (to[k] - now[k]) * e; far += Math.abs(to[k] - now[k]); } come = Math.min(1, come + ms / 900); draw(); last = far > .002 || come < 1 ? time : 0; if (last && seen) wake();
   }, wake = () => { frame ||= requestAnimationFrame(step); };
   pin.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || still.matches) return; hand = aim([e.clientX, e.clientY - pin.getBoundingClientRect().top]); wake(); }, { passive: true });
   pin.addEventListener('pointerleave', () => { hand = null; wake(); });
-  canvas.addEventListener('webglcontextlost', () => box.classList.add('flat')); canvas.addEventListener('webglcontextrestored', () => box.classList.remove('flat'));
+  canvas.addEventListener('webglcontextlost', () => box.classList.add('flat'));
+  // Who gets here before the diver can be drawn sees the still picture, and then he arrives in blocks.
+  appear = (works = true) => { if (works && seen && !still.matches && box.classList.contains('flat')) come = 0; box.classList.toggle('flat', !works); if (seen) wake(); };
   box.addEventListener('scene', () => { if (seen) wake(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { measure(); wake(); } }, { rootMargin: '80px' }).observe(figure);
   new ResizeObserver(() => { measure(); if (seen) wake(); }).observe(pin); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
