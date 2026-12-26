@@ -40,7 +40,7 @@ if (one) {
   hero.addEventListener('focusout', () => { Object.assign(look, rest); wake(); });
   print.addEventListener('webglcontextlost', () => box.classList.add('flat'));
   // On most computers the diver is ready before anybody misses him. Where that takes longer, the still picture stands in his place, and then he arrives as always.
-  const late = setTimeout(() => box.classList.add('flat'), 450); appear = (works = true) => { clearTimeout(late); box.classList.toggle('flat', !works); if (works) wake(); else first.classList.add('still'); };
+  const late = setTimeout(() => box.classList.add('flat'), 700); appear = (works = true) => { clearTimeout(late); box.classList.toggle('flat', !works); if (works) wake(); else first.classList.add('still'); };
   hero.addEventListener('pointerleave', () => { Object.assign(look, rest); wake(); });
   hero.addEventListener('pick', (e) => { one.sign(e.detail); now.slip = still.matches ? 0 : 1; seed += 1.7; wake(); });
   addEventListener('scroll', () => { if (!still.matches && !held && scrollY < hero.offsetHeight + 300) wake(); }, { passive: true });
