@@ -2,45 +2,33 @@
 // The symbol of a project as a solid block, printed like the diver: Flame faces, sides in white and ink, and lines that hang from it.
 //   const s = solid(ready); s.draw(canvas, 'M8 4v23l6-6...', { yaw: .5 });
 // One hidden WebGL canvas draws all of them. Each visible canvas has one pixel for each cell. Returns null where WebGL 2 is missing.
-// Two programs, as for the diver: the first one goes through the block and notes the light of each cell, only when the block turns or changes. The second one prints that, with the dots, the lines and the words.
-const HEAD = `#version 300 es
-precision highp float; precision highp int; precision highp usampler2D;
-uniform vec2 R, at; uniform float zoom, melt, tail;
-float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
-// How far up a column is lines, for its chance j
-float lift(float j, float m){ return mix(-.62-.5*j,.75-.3*j,smoothstep(0.,1.,clamp(m*1.5-.5*j,0.,1.))); }
-`;
-const BLOCK = HEAD + `uniform vec2 turn; uniform float deep, low; uniform int most; uniform sampler2D D; out uvec4 O;
+const BLOCK = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 R, turn, at; uniform vec3 hush; uniform float zoom, deep, melt, run, tail, only, stop, paper; uniform int most; uniform sampler2D D; out vec4 O;
 mat2 rot(float a){ float c=cos(a),s=sin(a); return mat2(c,-s,s,c); }
+float bayer(vec2 p){ ivec2 q=ivec2(p)&7; int x=q.x^q.y, y=q.y; int v=((x&1)<<5)|((y&1)<<4)|(((x>>1)&1)<<3)|(((y>>1)&1)<<2)|(((x>>2)&1)<<1)|((y>>2)&1); return (float(v)+.5)/64.; }
+float hash(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5453); }
 float flat2(vec2 p){ vec2 q=clamp(p,-1.12,1.12); return textureLod(D,vec2(q.x,-q.y)/2.24+.5,0.).r+length(p-q); }
 float map(vec3 p){ vec2 w=vec2(flat2(p.xy),abs(p.z)-deep); return min(max(w.x,w.y),0.)+length(max(w,0.)); }
 vec3 turned(vec3 p){ p.yz=rot(turn.y)*p.yz; p.xz=rot(turn.x)*p.xz; return p; }
 void main(){
-  vec2 c=floor(gl_FragCoord.xy); float H=R.y-tail; vec2 foot=vec2(at.x*R.x,tail+at.y*H), uv=(c+.5-foot)/H*2./zoom; O=uvec4(0);
-  // Below a ragged edge each column repeats one sample. Above the block there is one more row for these samples, and one that says where the lines of each column end, in eighths of a cell. What is lines anyway needs no block.
-  if(c.y>=R.y){ float id=floor(c.x/2.); uv=vec2((id*2.+1.-foot.x)/H*2./zoom,lift(mix(hash(vec2(id,1.)),hash(vec2(floor(id/5.),2.)),.8),melt)); if(c.y>R.y){ O=uvec4(uint(clamp(ceil((uv.y*.5*H*zoom+foot.y-.5)*8.),0.,65535.))); return; } } else if(uv.y<min(lift(0.,low),lift(1.,low))) return;
+  vec2 c=floor(gl_FragCoord.xy); float H=R.y-tail; vec2 foot=vec2(at.x*R.x,tail+at.y*H), uv=(c+.5-foot)/H*2./zoom; float a=bayer(c); O=vec4(0);
+  bool quiet=gl_FragCoord.y>=hush.x&&gl_FragCoord.y<hush.y&&gl_FragCoord.x<hush.z; if(quiet&&paper>.5) return;
+  float id=floor(c.x/2.), band=floor(id/5.), r1=hash(vec2(id,1.)), r2=hash(vec2(band,2.)), j=mix(r1,r2,.8), L=mix(-.62-.5*j,.75-.3*j,smoothstep(0.,1.,clamp(melt*1.5-.5*j,0.,1.)));
+  if(uv.y<L){ uv=vec2((id*2.+1.-foot.x)/H*2./zoom,L); a=.12+.80*mix(hash(vec2(band,4.)),hash(vec2(id,4.)),.42); if(only==1.||c.y<tail*(.05+.9*r1)||fract((c.y+run*(.4+r2))/(30.+90.*r1))<.06||(only>1.5&&(hash(vec2(band,9.))>.7||c.y<stop+stop*.22*r1*r1))) return; } else if(only>1.5) return;
   // The ray as the block sees it, from where it enters the box around the block to where it leaves it. Beside the box a cell costs nothing.
-  vec3 ro=turned(vec3(0,0,5.2)), rd=turned(normalize(vec3(uv*.36,-1.))), m=1./(rd+1e-6), s=-ro*m, k=abs(m)*vec3(1.12,1.12,deep+.004), x=s-k, y=s+k, e=vec3(0), g=vec3(0), p; float t=max(max(x.x,x.y),max(x.z,3.1)), far=min(min(y.x,y.y),y.z), h; int part=-1; if(t>far) return;
+  vec3 ro=turned(vec3(0,0,5.2)), rd=turned(normalize(vec3(uv*.36,-1.))), m=1./(rd+1e-6), s=-ro*m, k=abs(m)*vec3(1.12,1.12,deep+.004), x=s-k, y=s+k, e=vec3(0), n=vec3(0), p; float t=max(max(x.x,x.y),max(x.z,3.1)), far=min(min(y.x,y.y),y.z), h; int part=-1; if(t>far) return;
   // First along the ray, and then the slope around the place that was found. All of it asks map() at one place only, because some compilers write its whole text out for each place that calls it.
   for(int i=0;i<most;i++){
     h=map(part<0?ro+rd*t:p+turned(e));
     if(part<0){ if(h<.003){ p=ro+rd*t; part=0; e=vec3(.006,0,0); } else { t+=h*.9; if(t>far||i>=64) return; } continue; }
-    g+=e*h; if(++part==6) break; e=vec3(part<2,part>1&&part<4,part>3)*(part%2==0?.006:-.006);
+    n+=e*h; if(++part==6) break; e=vec3(part<2,part>1&&part<4,part>3)*(part%2==0?.006:-.006);
   }
-  if(part<6) return; g=normalize(g); if(abs(turned(g).z)>.8){ O=uvec4(1); return; }
-  float l=.10+.85*max(dot(g,normalize(vec3(-.5,.8,.6))),0.)+.45*pow(max(dot(g,normalize(vec3(.95,.1,-.1))),0.),1.5); O=uvec4(2u+uint(smoothstep(.05,.9,l)*65533.));
-}`;
-const PRINT = HEAD + `uniform vec3 hush; uniform float run, only, stop, paper; uniform usampler2D F; out vec4 O;
-float bayer(vec2 p){ ivec2 q=ivec2(p)&7; int x=q.x^q.y, y=q.y; int v=((x&1)<<5)|((y&1)<<4)|(((x>>1)&1)<<3)|(((y>>1)&1)<<2)|(((x>>2)&1)<<1)|((y>>2)&1); return (float(v)+.5)/64.; }
-void main(){
-  vec2 c=floor(gl_FragCoord.xy); float a; uint v; ivec2 place=ivec2(int(c.x),int(R.y)); O=vec4(0);
-  if(c.y<float(texelFetch(F,place+ivec2(0,1),0).r)/8.){
-    if(only==1.) return; v=texelFetch(F,place,0).r; float id=floor(c.x/2.), band=floor(id/5.), r1=hash(vec2(id,1.)), r2=hash(vec2(band,2.)); if(v==0u||c.y<tail*(.05+.9*r1)||fract((c.y+run*(.4+r2))/(30.+90.*r1))<.06||(only>1.5&&(hash(vec2(band,9.))>.7||c.y<stop+stop*.22*r1*r1))) return; a=.12+.80*mix(hash(vec2(band,4.)),hash(vec2(id,4.)),.42);
-  } else { if(only>1.5) return; v=texelFetch(F,ivec2(c),0).r; if(v==0u) return; a=bayer(c); }
-  vec3 ink=vec3(.0314,.0431,.0510), flame=vec3(1.,.4706,.2235), white=vec3(1); bool quiet=gl_FragCoord.y>=hush.x&&gl_FragCoord.y<hush.y&&gl_FragCoord.x<hush.z;
+  if(part<6) return; n=normalize(n); vec3 ink=vec3(.0314,.0431,.0510), flame=vec3(1.,.4706,.2235), white=vec3(1);
   // On Flame: white faces, sides in ink, and nothing at all behind words.
-  if(paper>.5){ if(quiet) return; white=flame; flame=vec3(1); } else if(quiet) flame=white=vec3(.2275,.2549,.2784);
-  O=vec4(v==1u?flame:float(v-2u)/65533.>a?white:ink,1.);
+  if(paper>.5){ white=flame; flame=vec3(1); } else if(quiet) flame=white=vec3(.2275,.2549,.2784);
+  if(abs(turned(n).z)>.8){ O=vec4(flame,1.); return; }
+  float l=.10+.85*max(dot(n,normalize(vec3(-.5,.8,.6))),0.)+.45*pow(max(dot(n,normalize(vec3(.95,.1,-.1))),0.),1.5); O=vec4(smoothstep(.05,.9,l)>a?white:ink,1.);
 }`;
 /** Signed distance to the strokes of a glyph, in units of half the glyph. The loop in line() is that of TinySDF, https://github.com/mapbox/tiny-sdf, Copyright (c) 2016-2024 Mapbox, Inc., BSD-2-Clause. THIRD-PARTY.txt has the text and travels with this file. */
 function field(d, n = 160) {
@@ -72,16 +60,12 @@ export function solid(ready) {
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: false, antialias: false, preserveDrawingBuffer: true });
   // Some browsers answer with noise when a page reads a canvas back. An empty canvas reads as zeros, or no block can be made.
   if (!gl || document.createElement('canvas').getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 8, 8).data.some(Boolean)) return null;
-  let block, print, sheet, turn = 0, shape = '', low = 0, body = '', strands = ''; const made = new Map(), shown = new Map();
-  const names = (p) => Object.fromEntries(['R', 'turn', 'at', 'hush', 'zoom', 'deep', 'melt', 'run', 'tail', 'only', 'stop', 'paper', 'low', 'most', 'D', 'F'].map((n) => [n, gl.getUniformLocation(p, n)]));
-  /** What the first program notes for the second one: whole numbers, a row of cells for each row of the picture, and above them the two rows for the lines. It only grows. */
-  const table = () => { const t = gl.createTexture(), f = gl.createFramebuffer(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); sheet = { f, w: 0, h: 0 }; room(1, 1); };
-  const room = (w, h) => { if (sheet.w < w || sheet.h < h) { sheet.w = Math.max(sheet.w, w); sheet.h = Math.max(sheet.h, h); body = strands = ''; gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16UI, sheet.w, sheet.h, 0, gl.RED_INTEGER, gl.UNSIGNED_SHORT, null); gl.activeTexture(gl.TEXTURE0); } gl.bindFramebuffer(gl.FRAMEBUFFER, sheet.f); };
+  let u, turn = 0; const made = new Map(), shown = new Map();
   const make = () => {
     const mine = ++turn; one.ready = false;
-    build(gl, [BLOCK, PRINT], (all) => {
+    build(gl, [BLOCK], (all) => {
       if (mine !== turn || all === undefined) return; if (!all) return ready?.(false);
-      made.clear(); body = strands = ''; [block, print] = all.map((p) => ({ p, u: names(p) })); gl.bindVertexArray(gl.createVertexArray()); gl.useProgram(print.p); gl.uniform1i(print.u.F, 1); gl.useProgram(block.p); gl.uniform1i(block.u.D, 0); gl.uniform1i(block.u.most, 72); table();
+      made.clear(); const [p] = all; gl.useProgram(p); gl.bindVertexArray(gl.createVertexArray()); u = Object.fromEntries(['R', 'turn', 'at', 'hush', 'zoom', 'deep', 'melt', 'run', 'tail', 'only', 'stop', 'paper', 'most'].map((n) => [n, gl.getUniformLocation(p, n)])); gl.uniform1i(u.most, 72);  // the compiler cannot know this number, or it would write the loop out 72 times
       one.ready = true; for (const [to, [d, o]] of shown) paint(to, d, o); if (!shown.size) paint(document.createElement('canvas'), '', { width: 1, height: 1 }); ready?.();  // without a picture one empty dot is drawn, because some computers finish a program only when it draws for the first time
     });
   };
@@ -89,14 +73,8 @@ export function solid(ready) {
   /** yaw, pitch: the pose. deep: half the thickness. melt, run, tail, only, stop, hush: the lines and the words, as for the diver. paper: 1 to print on Flame. width, height: cells. */
   const draw = (to, d, o = {}) => { shown.set(to, [d, o]); if (one.ready) paint(to, d, o); }, paint = (to, d, { width = to.width, height = to.height, yaw = .5, pitch = -.2, at = [.5, .55], zoom = 1.1, deep = .3, melt = 0, run = 0, tail = 0, only = 0, stop = 0, paper = 0, hush = [0, 0] }) => {
     if (canvas.width < width) canvas.width = width; if (canvas.height < height) canvas.height = height; if (to.width !== width || to.height !== height) { to.width = width; to.height = height; }
-    // The two pictures of a card, the block and its lines over the name, come from the same samples.
-    shape = `${[d, width, height, yaw, pitch, at, zoom, deep, tail]}`; const whole = only < 1.5 && (body !== shape || melt < low), start = `${shape} ${melt}`, lines = strands !== start, set = ({ p, u }, all) => { gl.useProgram(p); gl.uniform2f(u.R, width, height); gl.uniform2f(u.at, ...at); for (const [k, v] of Object.entries(all)) gl.uniform1f(u[k], v); };
-    if (whole || lines) {
-      set(block, { zoom, melt, tail, deep }); gl.uniform2f(block.u.turn, yaw, pitch); gl.bindTexture(gl.TEXTURE_2D, texture(d));
-      room(width, height + 2); if (whole) { body = shape; low = Math.max(0, melt - .06); } if (lines) strands = start;
-      gl.uniform1f(block.u.low, low); const from = whole ? 0 : height; gl.viewport(0, from, width, (lines ? height + 2 : height) - from); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    }
-    set(print, { zoom, melt, tail, run, only, stop, paper }); gl.uniform3f(print.u.hush, hush[0], hush[1], hush[2] ?? 1e6); gl.viewport(0, 0, width, height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, width, height); gl.bindTexture(gl.TEXTURE_2D, texture(d)); gl.uniform2f(u.R, width, height); gl.uniform2f(u.turn, yaw, pitch); gl.uniform2f(u.at, ...at); gl.uniform3f(u.hush, hush[0], hush[1], hush[2] ?? 1e6);
+    for (const [k, v] of Object.entries({ zoom, deep, melt, run, tail, only, stop, paper })) gl.uniform1f(u[k], v); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const x = to.getContext('2d'); x.clearRect(0, 0, width, height); x.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
   };
   const one = { draw, ready: false };

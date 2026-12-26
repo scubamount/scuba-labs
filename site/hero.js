@@ -29,7 +29,7 @@ if (one) {
     if (!one.ready) return false; const far = near(now, goal(), ms, 130);
     now.slip = Math.max(0, now.slip - ms / 280); now.open = Math.min(1, now.open + ms / 900);
     // First the lines alone, for the layer in front of the words. Then the figure with all its lines, behind them.
-    const over = front.getContext('2d'); one.draw({ ...size, ...now, seed, only: 2, hush: [0, 0], stop: size.stop * now.hold }); if (front.width !== size.width || front.height !== size.height) { front.width = size.width; front.height = size.height; } over.clearRect(0, 0, size.width, size.height); over.drawImage(print, 0, 0);
+    const over = front.getContext('2d'), empty = now.fall > .999; if (!empty) one.draw({ ...size, ...now, seed, only: 2, hush: [0, 0], stop: size.stop * now.hold }); if (front.width !== size.width || front.height !== size.height) { front.width = size.width; front.height = size.height; } over.clearRect(0, 0, size.width, size.height); if (!empty) over.drawImage(print, 0, 0);
     one.draw({ ...size, ...now, seed, cover: 1, fall: now.gone }); frame();
     return far > .002 || now.slip > 0 || now.open < 1;
   });
