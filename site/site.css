@@ -332,6 +332,7 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .work{padding:0;border:0;scroll-margin-top:calc(var(--sc-space-6)*-1 - .9*100svh)}
   .row .card{scroll-margin-top:calc(var(--sc-space-6)*-1)}
   .work.sc-stop{animation:none}
+  .work:not(.near)>:is(.row,.decide,.also){content-visibility:auto}
   .row{--w:1.5;height:calc((1 + var(--w))*100svh)}
   :is(.row,.also)>.pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;max-width:none;padding-block:6px}
   .row .cards.cards{flex:1;grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));min-height:0;margin:0}
