@@ -201,9 +201,9 @@ export function diver(canvas, ready) {
    * hush: [from, to, end], rows that print in carbon because words lie on them, and the column where the words end.
    * slip: 1 to 0 while rows slide. open: 0 to 1 while it arrives. blocks: 0 for an even print.
    */
-  const draw = (o = {}) => { last = o; if (one.ready) paint(o); }, fine = (v) => Math.round(v * 2048) / 2048, paint = ({ width = canvas.width, height = canvas.height, at = [.5, .6], yaw = .2, pitch = .02, look = [0, 0, 0], hush = [0, 0], ...o }) => {
+  const draw = (o = {}) => { last = o; if (one.ready) paint(o); }, fine = (v) => Math.round(v * 4096) / 4096, paint = ({ width = canvas.width, height = canvas.height, at = [.5, .6], yaw = .2, pitch = .02, look = [0, 0, 0], hush = [0, 0], ...o }) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height; }
-    yaw = fine(yaw); pitch = fine(pitch); look = [Math.round(look[0] * 4) / 4, Math.round(look[1] * 4) / 4, fine(look[2])];  // a head that turns by less than a twentieth of a cell stands still, or it would be made again for a long time after nobody sees a difference
+    yaw = fine(yaw); pitch = fine(pitch); look = [Math.round(look[0] * 4) / 4, Math.round(look[1] * 4) / 4, fine(look[2])];  // a head that turns by less than a fortieth of a cell stands still, or it would be made again for a long time after nobody sees a difference
     const all = { ...NUMBERS, ...o }, set = ({ p, u }) => { gl.useProgram(p); gl.uniform2f(u.R, width, height); gl.uniform2f(u.turn, yaw, pitch); gl.uniform2f(u.at, ...at); gl.uniform3f(u.look, ...look); gl.uniform3f(u.hush, hush[0], hush[1], hush[2] ?? 1e6); for (const k in NUMBERS) if (u[k]) gl.uniform1f(u[k], all[k]); };
     // The figure and the start of its lines stay as they are until something changes that they depend on. Where the lines begin at this melt, the figure is not needed, and when they draw back it is made again with some room.
     const { melt } = all; shape = `${[width, height, at, yaw, pitch, look, all.zoom, all.tail, all.crew, all.rows, all.blocks > .5]}`; const whole = all.only < 1.5 && (body !== shape || melt < low), start = `${shape} ${melt} ${all.bleed}`, lines = melt >= 0 && strands !== start;
