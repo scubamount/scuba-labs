@@ -1,6 +1,6 @@
 // The mission: a headline, and a list that finishes its sentence. While the scene holds, the scroll lights one line after another, and the diver looks at it and wears the symbol of the project that came from it. Then the last words run down out of the mask.
 import { cells, diver } from './diver.js';
-import { hold, MOVES } from './scene.js';
+import { hold } from './scene.js';
 const still = matchMedia('(prefers-reduced-motion: reduce)'), limit = (v, m) => Math.max(-m, Math.min(m, v)), share = (v) => Math.min(1, Math.max(0, v)), hash = (n) => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
 const box = document.querySelector('.mission'), pin = box.querySelector('.pin'), figure = box.querySelector('.figure'), canvas = figure.querySelector('canvas'), face = box.querySelector('.face'), lines = [...box.querySelectorAll('.fields li')], then = box.querySelector('.then'), [words, how] = then.children;
 // Each line has a step of the way: first it changes, and then it stands still to be read. The last step is the end.
@@ -67,4 +67,4 @@ if (one) {
   new ResizeObserver(() => { measure(); if (seen) wake(); }).observe(pin); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
 } else box.classList.add('flat');
 
-hold(box, (p, up) => { at = p; enter = up; held = MOVES.matches && box.offsetHeight > pin.offsetHeight + 40; light(); box.dispatchEvent(new Event('scene')); }, { pace: 1.3, own: 7, stops: [...READ, END] });
+hold(box, (p, up, stands) => { at = p; enter = up; held = stands; light(); box.dispatchEvent(new Event('scene')); }, { pace: 1.3, own: 7, stops: [...READ, END] });

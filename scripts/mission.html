@@ -58,7 +58,7 @@ const columns = (v, seed, off) => {
   return `polygon(${off ? '-1% 104%,101% 104%' : '-1% -4%,101% -4%'},${at})`;
 };
 const pose = (s) => (s.rows.length > 2 ? { yaw: .31, pitch: .085 } : { yaw: .17, pitch: .02 });
-const one = diver(canvas);
+const one = await new Promise((ready) => { const d = diver(canvas, () => ready(d)); });
 let shown;
 export const draw = (time) => {
   const at = ((time % LONG) + LONG) % LONG; let i = 0; while (i < scenes.length - 1 && at >= scenes[i + 1].from) i++;

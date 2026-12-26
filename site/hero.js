@@ -44,7 +44,7 @@ if (one) {
   hero.addEventListener('pointerleave', () => { Object.assign(look, rest); wake(); });
   hero.addEventListener('pick', (e) => { one.sign(e.detail); now.slip = still.matches ? 0 : 1; seed += 1.7; wake(); });
   addEventListener('scroll', () => { if (!still.matches && !held && scrollY < hero.offsetHeight + 300) wake(); }, { passive: true });
-  hold(first, (p) => { at = p; held = holds(first); wake(); }, { pace: 1.1, stops: [0, .68] });
+  hold(first, (p, enter, stands) => { at = p; held = stands; wake(); }, { pace: 1.1, stops: [0, .68] });
   still.addEventListener('change', wake); new ResizeObserver(() => { measure(); wake(); }).observe(box); document.fonts.ready.then(() => { measure(); wake(); }); measure(); wake();
 } else { box.classList.add('flat'); first.classList.add('still'); }
 
@@ -86,7 +86,7 @@ if (block) {
       const stands = row.held && row.enter === 1; if (stands) now.melt *= Math.exp(-ms / 60);
       block.draw(canvas, canvas.dataset.d, { ...size, ...now, deep: .34 });
       // While they gather, the lines also run over the name.
-      if (now.melt > .02 && !stands) { block.draw(over, canvas.dataset.d, { ...size, ...now, deep: .34, only: 2, hush: [0, 0] }); over.hidden = false; } else over.hidden = true; return seen && far > .003;
+      if (now.melt > .02 && !stands) { block.draw(over, canvas.dataset.d, { ...size, ...now, deep: .34, only: 2, hush: [0, 0] }); if (over.hidden) over.hidden = false; } else if (!over.hidden) over.hidden = true; return seen && far > .003;
     });
     card.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || still.matches) return; const r = card.getBoundingClientRect(); hand.yaw = ((e.clientX - r.left) / r.width - .5) * -.7; hand.pitch = ((e.clientY - r.top) / r.height - .5) * -.5; wake(); }, { passive: true });
     card.addEventListener('pointerleave', () => { hand.yaw = hand.pitch = 0; wake(); });
