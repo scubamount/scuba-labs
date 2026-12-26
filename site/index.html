@@ -38,7 +38,7 @@
   <header class="pin">
     <div class="shell top">
       <a class="brand" href="#top"><svg viewBox="4 14 60 38" aria-hidden="true">{{badge:dark}}</svg>scuba labs</a>
-      <nav aria-label="Main"><a href="#work">Projects</a><a href="{{github}}">GitHub</a></nav>
+      <nav aria-label="Main"><a href="#work">Projects</a><a class="more" href="{{models}}">Models</a><a class="more" href="{{github}}">GitHub</a><a href="#contact">Contact</a></nav>
     </div>
     <div class="hero" data-map>
       <div class="diver" aria-hidden="true">
@@ -100,7 +100,17 @@
 <footer class="sc-stop">
   <div class="shell foot">
     <p class="hoist wide" role="img" aria-label="Scuba Labs in signal flags">{{hoist:scuba labs+}}</p>
-    <p><a href="{{source}}">Source of this site</a></p>
+    <!-- In the code of signals, the flag K means: I wish to communicate with you. -->
+    <section class="touch" id="contact" aria-labelledby="contact-title">
+      <p class="hoist" title="K: I wish to communicate with you" aria-hidden="true">{{hoist:k+}}</p>
+      <h2 id="contact-title">Get in touch</h2>
+      <a href="mailto:{{contact}}?subject=Scuba%20Labs">{{contact}}</a>
+    </section>
+    <ul role="list">
+      <li><a href="{{models}}">Hugging Face</a></li>
+      <li><a href="{{github}}">GitHub</a></li>
+      <li><a href="{{source}}">Source of this site</a></li>
+    </ul>
   </div>
 </footer>
 </body>
