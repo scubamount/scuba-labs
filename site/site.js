@@ -34,7 +34,7 @@ for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout'
 }
 
 // The mission comes next. Its still picture is fetched when the first screen has all it needs, so it is there if the drawing is not.
-addEventListener('load', () => { document.querySelector('.mission').classList.add('soon'); document.querySelector('.work').classList.add('near'); });
+addEventListener('load', () => document.querySelector('.mission').classList.add('soon'));
 
 const end = () => { stopMap(); light(''); pick('scuba-labs'); for (const el of document.querySelectorAll('.low')) el.classList.remove('low'); };
 still.addEventListener('change', () => { if (still.matches) end(); });
