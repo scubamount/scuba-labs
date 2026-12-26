@@ -11,7 +11,7 @@ const most = Math.max(...lay.flatMap((at) => [0, 1, 2].map((k) => at.filter((s) 
 // Two moves: from alone to Scuba Decide, and from there to the bigger model. Before, between and after them the scene rests.
 const MOVE = [[.15, .4], [.54, .77]]; let at = 0, enter = 1, held = false, size, pick = shown, act = -1, spots = [];
 const measure = () => {
-  const ratio = devicePixelRatio || 1, b = chart.getBoundingClientRect(), r = room.map((e) => e.getBoundingClientRect()), W = r[0].width, H = r[0].bottom - b.top - sums[0].offsetHeight - 6; let n = 4; while (Math.ceil(most / n) * Math.floor(W * ratio / n) > H * ratio) n += 1;
+  const ratio = devicePixelRatio || 1, b = chart.getBoundingClientRect(), r = room.map((e) => e.getBoundingClientRect()), W = r[0].width, H = r[0].bottom - b.top - parseFloat(getComputedStyle(chart).paddingTop) - sums[0].offsetHeight - 6; let n = 4; while (Math.ceil(most / n) * Math.floor(W * ratio / n) > H * ratio) n += 1;
   canvas.width = Math.round(b.width * ratio); canvas.height = Math.round((r[0].bottom - b.top) * ratio); canvas.style.height = `${canvas.height / ratio}px`; drawn = [];  // a new size also empties the canvas
   const step = Math.floor(W * ratio / n), gap = Math.max(2, Math.round(step * .16)); size = { ratio, n, step, gap, side: step - gap, line: Math.max(2, Math.round(step * .12)), left: r.map((q) => Math.round((q.left - b.left) * ratio)), low: canvas.height };
 };
