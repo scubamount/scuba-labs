@@ -36,7 +36,7 @@ const tell = () => {
   if (now !== act) { act = now; acts.forEach((e, i) => e.classList.toggle('on', i === act)); } say();
 };
 const say = () => {
-  const [right, from, to] = data.pairs[pick], { by, said } = ACTS[act], a = said[pick], line = a === '?' ? `Scuba Decide asks you. The answer is ${WORD[right]}.` : `${by.name} says ${WORD[a]}. ${a === right ? 'Right.' : 'Wrong.'}`;
+  const [right, from, to] = data.pairs[pick], { by, said } = ACTS[act], a = said[pick], line = a === '?' ? `Scuba Decide flags this case for review. The answer is ${WORD[right]}.` : `${by.name} says ${WORD[a]}. ${a === right ? 'Right.' : 'Wrong.'}`;
   if (source.textContent !== from) source.textContent = from; if (claim.textContent !== to) claim.textContent = to; if (verdict.textContent !== line) { verdict.textContent = line; verdict.className = `verdict ${a === '?' ? 'ask' : a === right ? 'right' : 'wrong'}`; }
 };
 const still = [source.textContent, claim.textContent, verdict.textContent];

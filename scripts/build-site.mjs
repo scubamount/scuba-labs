@@ -107,19 +107,19 @@ const scene = (g) => { const id = g.projects[0], p = site.projects[id], [url] = 
         <h4><a href="${esc(url)}">${esc(mark[id].name).replace(/ /g, '&nbsp;')}</a></h4>
         <ol class="acts">
           <li>${esc(one.name)}, a small model, answers all ${ask.pairs.length} questions. <mark class="sc-mark">${wrongs(one.alone)} answers are wrong</mark>, and it does not say which.</li>
-          <li>Scuba Decide tests the model on ${one.examples} examples first. Then it <mark class="sc-mark">asks you ${asks(one.said)} times</mark> instead of guessing. ${wrongs(one.said)} wrong answers are left.</li>
-          <li>Or bring a bigger model. Tested on ${two.examples} examples, ${esc(two.name)} <mark class="sc-mark">asks you only ${asks(two.said)} times</mark>. ${wrongs(two.said)} wrong answers are left.</li>
+          <li>Scuba Decide sets cutoffs using ${one.examples} examples. It <mark class="sc-mark">flags ${asks(one.said)} cases for review</mark>. Of the answers it returns, ${wrongs(one.said)} are wrong.</li>
+          <li>With ${esc(two.name)} and ${two.examples} examples, Scuba Decide <mark class="sc-mark">flags ${asks(two.said)} cases for review</mark>. Of the answers it returns, ${wrongs(two.said)} are wrong.</li>
         </ol>
         <ul class="links">${p.links.map(([label, u]) => `<li><a href="${esc(u)}" aria-label="${label}, ${esc(mark[id].name)}">${label}</a></li>`).join('')}</ul>
       </div>
       <div class="asked">
         <p class="sc-mono">${esc(ask.question)}</p>
         <dl><dt>Source</dt><dd>${esc(ask.pairs[shown][1])}</dd><dt>Claim</dt><dd>${esc(ask.pairs[shown][2])}</dd></dl>
-        <p class="verdict">${esc(one.name)} says ${WORD[one.alone[shown]]}, and that is wrong. With Scuba Decide it asks you.</p>
+        <p class="verdict">${esc(one.name)} says ${WORD[one.alone[shown]]}, and that is wrong. Scuba Decide flags this case for review.</p>
       </div>
       <figure class="piles"><canvas aria-hidden="true"></canvas>
 ${pile('n', 'No', 'no')}
-${pile('?', 'Ask you', 'ask')}
+${pile('?', 'Review', 'ask')}
 ${pile('y', 'Yes', 'yes')}
         <figcaption>Each square is one question. A hollow one is a wrong answer. Questions from <a href="${home}">${from}</a>, <a href="${terms}">${licence}</a>.</figcaption>
       </figure>

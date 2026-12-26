@@ -62,8 +62,8 @@
   "projects": {
     "scuba-os": {
       "kind": "Virtual machine",
-      "line": "A real Linux computer for your AI agent to work in, break and put back in milliseconds.",
-      "mark": "A real Linux computer",
+      "line": "A Linux computer for your agent. Snapshots restore guest memory and disk.",
+      "mark": "A Linux computer",
       "links": [
         [
           "Site",
@@ -133,8 +133,8 @@
     },
     "scuba-filter": {
       "kind": "Key filter",
-      "line": "Takes keys and tokens out of tool output before your agent reads it.",
-      "mark": "Takes keys and tokens out",
+      "line": "Masks recognized keys and tokens in successful Claude Code tool results. Failed calls can still expose them.",
+      "mark": "Masks recognized keys",
       "links": [
         [
           "Source",
@@ -144,7 +144,7 @@
     },
     "scuba-research": {
       "kind": "Research tool",
-      "line": "Searches open databases for your agent and tells it when nothing new turns up.",
+      "line": "Searches open databases and suggests when to stop if results repeat or you reach a search limit.",
       "mark": "Searches open databases",
       "links": [
         [
@@ -155,8 +155,8 @@
     },
     "scuba-cite": {
       "kind": "Citation check",
-      "line": "Finds the wrong numbers, names and sources in your agent’s report.",
-      "mark": "Finds the wrong numbers",
+      "line": "Flags possible errors in numbers, names and citations in your report.",
+      "mark": "Flags possible errors",
       "links": [
         [
           "Source",
@@ -166,8 +166,8 @@
     },
     "model-mesh": {
       "kind": "Model router",
-      "line": "One local address for hosted models. When one fails, the next one answers.",
-      "mark": "the next one answers",
+      "line": "One local address for hosted models. With an alias, Model Mesh can try another model if the first fails.",
+      "mark": "can try another model",
       "links": [
         [
           "Source",
@@ -188,7 +188,7 @@
     },
     "scuba-decide": {
       "kind": "Decision tool",
-      "line": "Gets a yes or a no from your own model, and asks you when the model is guessing.",
+      "line": "Uses your examples to decide when to return a model’s answer and when to flag it for review.",
       "links": [
         [
           "Source",
@@ -198,7 +198,7 @@
     },
     "scuba-tank": {
       "kind": "Model server",
-      "line": "Runs a local model for your agents, and gives the card back to your games.",
+      "line": "Runs a local model on demand. In auto mode, it unloads the model when it detects a game.",
       "mark": "Runs a local model",
       "links": [
         [
@@ -209,8 +209,8 @@
     },
     "dlss-version-toolkit": {
       "kind": "Windows tool",
-      "line": "Keeps DLSS up to date on Windows, with your preset in every game.",
-      "mark": "Keeps DLSS up to date",
+      "line": "Updates NVIDIA DLSS files on Windows and applies presets to driver profiles.",
+      "mark": "Updates NVIDIA DLSS files",
       "links": [
         [
           "Source",
