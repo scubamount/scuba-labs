@@ -1,30 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{title}}</title>
-<meta name="description" content="{{description}}">
-<link rel="canonical" href="{{url}}">
-<meta name="theme-color" content="#080B0D">
-<meta name="color-scheme" content="dark">
-<link rel="icon" href="{{asset:favicon.svg}}" type="image/svg+xml">
-<link rel="icon" href="{{asset:favicon-32.png}}" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="{{asset:tile-512.png}}">
-<link rel="manifest" href="/site.webmanifest">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Scuba Labs">
-<meta property="og:title" content="{{title}}">
-<meta property="og:description" content="{{description}}">
-<meta property="og:url" content="{{url}}">
-<meta property="og:image" content="{{url}}share.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
-<meta property="og:image:alt" content="Scuba Labs in large letters, a diver whose orange mask shows a terminal prompt, and signal flags down the right edge.">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="{{asset:host-grotesk.woff2}}" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{asset:site.css}}">
-<script src="{{asset:site.js}}" defer></script>
+{{head}}
 <script src="{{asset:hero.js}}" type="module"></script>
 <script src="{{asset:mission.js}}" type="module"></script>
 <script src="{{asset:decide.js}}" type="module"></script>
@@ -32,16 +9,12 @@
 </head>
 <body id="top">
 {{flags}}
-<a class="skip" href="#work">Skip to the projects</a>
-<!-- The first screen holds while the diver runs down over the name. Then the mission comes up over it. -->
-<div class="hold first sc-start">
+<a class="skip" href="#research">Skip to research</a>
+<div class="first hold">
   <header class="pin">
-    <div class="shell top">
-      <a class="brand" href="#top"><svg viewBox="4 14 60 38" aria-hidden="true">{{badge:dark}}</svg>scuba labs</a>
-      <nav aria-label="Main"><a href="#work">Projects</a><a class="more" href="{{models}}">Models</a><a class="more" href="{{github}}">GitHub</a><a href="#contact">Contact</a></nav>
-    </div>
+{{header}}
     <div class="hero" data-map>
-      <div class="diver" aria-hidden="true">
+      <div class="diver flat" aria-hidden="true">
         <canvas></canvas>
         <div class="track"></div>
         <div class="tag"><p class="stack name">{{map:names}}</p><p class="stack note">{{map:notes}}</p></div>
@@ -50,36 +23,121 @@
       <p class="hoist down" aria-hidden="true">{{hoist:scuba labs}}</p>
       <div class="hero-in">
         <h1 class="sc-display"><span class="beat">Scuba</span> <span class="beat flame"><span class="sc-open">L</span>abs.</span></h1>
-        <p class="lead">Open source tools to&nbsp;empower agents.</p>
-        <ul class="map-nodes" aria-label="Go to a project on this page">
+        <p class="lead">{{lead}}</p>
+        <ul class="map-nodes" aria-label="Explore the research and tools">
 {{map:nodes}}
         </ul>
       </div>
-      <canvas class="drip" aria-hidden="true"></canvas>
+      <canvas class="drip" aria-hidden="true" hidden></canvas>
+      <button type="button" class="breath" aria-label="Pause breathing" title="Pause breathing" hidden></button>
     </div>
   </header>
 </div>
 <main>
-  <!-- The mission holds, too. The headline and each line of the list are one sentence: the scroll lights one line after another, and the diver shows the project that came from it. At the end the last words run down out of the mask, and the projects come up over it. -->
-  <section class="hold mission" aria-labelledby="mission-title">
-    <div class="pin">
-      <div class="figure" aria-hidden="true"><canvas></canvas></div>
-      <div class="face"></div>
-      <h2 class="sc-section" id="mission-title">{{mission:title}}</h2>
-      <ul class="fields" role="list" aria-labelledby="mission-title">
-{{mission:lines}}
-      </ul>
-      <div class="then">
-        <p class="sc-section">{{mission:end}}</p>
-        <p>{{mission:how}}</p>
+  <section class="research" id="research" aria-labelledby="research-title">
+    <svg class="waterline" width="100%" height="12" aria-hidden="true"><defs><pattern id="halftone" width="8" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zM4 5h2v2H4zM0 10h1v1H0z"/></pattern></defs><rect width="100%" height="12" fill="url(#halftone)"/></svg>
+    <div class="shell summary">
+      <div class="section-head">
+        <h2 class="sc-section" id="research-title">{{initial:AI research}}<span class="flame">.</span></h2>
+        <a class="sc-button route" href="{{paperPath}}">Read the research note</a>
+      </div>
+      <div class="study case-study" id="scuba-decide">
+        <figure class="evidence">
+          <img src="{{asset:cyclist.svg}}" width="560" height="288" alt="A lone cyclist lifts the front wheel of his bike.">
+          <figcaption>
+            <dl>
+              <dt>Source</dt><dd>“{{premise}}”</dd>
+              <dt>Claim</dt><dd>“{{claim}}”</dd>
+            </dl>
+            <p>Example {{pairNumber}} from <a href="{{dataset}}">SNLI</a> · <a href="{{dataLicense}}">CC BY-SA 4.0</a></p>
+          </figcaption>
+        </figure>
+        <div class="comparison">
+          <h3>{{question}}</h3>
+          <p>No. The source never mentions a crowd. The models saw only the text. We tested whether <a href="{{decideSource}}">Scuba Decide</a> could flag uncertain answers for review.</p>
+          <fieldset class="model-choice" hidden>
+            <legend>Compare models</legend>
+            <label><input type="radio" name="model" value="{{smallModel}}" checked><span>{{smallModel}}</span></label>
+            <label><input type="radio" name="model" value="{{largeModel}}"><span>{{largeModel}}</span></label>
+          </fieldset>
+          <div class="replay" aria-live="polite" aria-atomic="true">
+{{replay}}
+          </div>
+          <div class="case-prints" hidden>
+            <p>With Scuba Decide · One square per claim</p>
+{{casePrints}}
+          </div>
+          <a class="route" href="{{paperPath}}#examples">Inspect all {{sample}} claims</a>
+        </div>
+      </div>
+      <div class="notes">
+        <article id="search">
+          <h3>Which papers did search miss?</h3>
+          <p>Scuba Research found the expected paper in the first ten results for 27 of 30 questions. Some questions included words from the title.</p>
+          <a class="route" href="{{study:search}}">See the search results</a>
+        </article>
+        <article id="cite">
+          <h3>Can a citation checker spot a wrong number?</h3>
+          <p>Scuba Cite caught 135 of 136 altered digits. It also flagged 23 of 24 accurate paraphrases.</p>
+          <a class="route" href="{{study:cite}}">See the false alarms</a>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- In a wide window each row of projects holds while the marker runs over what each project does. -->
-  <section class="work sc-inked sc-stop" id="work" aria-labelledby="work-title">
+  <section class="research" id="security" aria-labelledby="security-title">
+    <div class="shell summary">
+      <div class="section-head">
+        <h2 class="sc-section" id="security-title">{{initial:Security}}<span class="flame">.</span></h2>
+        <div class="sources">
+          <a class="sc-button route" href="{{securityPath}}">Read security reports</a>
+          <a class="route" href="/publishing/#security-reports">Report a security issue</a>
+        </div>
+      </div>
+      <div class="study security-study">
+        <div>
+          <h3>What does a security scan tell you?</h3>
+          <p>We scan software and its dependencies for vulnerabilities. A warning about a library doesn’t tell you which users are at risk.</p>
+          <p>We check which releases are affected, what the issue means for users and whether the patch fixes it.</p>
+        </div>
+        <div class="filter-study">
+          <h3>Can a coding assistant see your API keys?</h3>
+          <p>We recorded what Claude Code sent to a local test server. Scuba Filter removed test keys from successful file reads, but not from attachments or failed commands.</p>
+          <a class="route" href="{{securityPath}}#filter">Compare the five test cases</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{{navigator}}
+  <section class="research" id="blood" aria-labelledby="blood-title">
+    <div class="shell summary performance">
+      <div>
+        <h2 class="sc-section" id="blood-title">Blood benchmark<span class="flame">.</span></h2>
+        <p>How much time can a rewrite save? On one Mac, Agent Inflight read 32 tasks in <strong>{{bloodTime}}&nbsp;ms</strong> with Blood, down from {{pythonTime}}&nbsp;ms with Python. Both times include startup.</p>
+        <p>In a separate test, Scubadive Link’s direct Windows route took <a href="{{timingPath}}#link">62 ns longer</a> with Blood than with Rust.</p>
+        <div class="sources"><a class="sc-button route" href="{{timingPath}}">Read the benchmark</a><a class="route" href="{{timingPath}}#recount">Check the numbers</a></div>
+      </div>
+      {{bloodPlot}}
+    </div>
+  </section>
+
+  <section class="models" id="models" aria-labelledby="models-title">
+    <div class="shell">
+      <div>
+        <h2 class="sc-section" id="models-title">Models<span class="flame">.</span></h2>
+        <p>We train our own models and adapt others to run locally. These downloads are MLX conversions of four existing models.</p>
+        <a class="route" href="{{models}}">All releases on Hugging Face</a>
+      </div>
+      <ul class="releases" aria-label="MLX conversions by model and format">
+{{releases}}
+      </ul>
+    </div>
+  </section>
+
+  <section class="work sc-inked sc-stop" id="projects" aria-labelledby="work-title">
     <div class="hold row"><div class="pin shell">
-      <h2 class="sc-section" id="work-title" data-rise>What <br>we build.</h2>
+      <h2 class="sc-section" id="work-title" data-rise>All projects<span class="flame">.</span></h2>
 {{first}}
     </div></div>
 {{rows}}
@@ -88,8 +146,8 @@
 
   <div class="last sc-stop">
     <section class="sc-end" id="end" aria-labelledby="end-title">
-      <p class="shell">It’s all open source.</p>
-      <h2 class="sc-name" id="end-title">Take it apart.</h2>
+      <p class="shell">Choose a diver to read the source on GitHub.</p>
+      <h2 class="sc-name" id="end-title">Dive in.</h2>
       <nav class="sc-crew" aria-label="The source of each project">
         <canvas aria-hidden="true"></canvas>
 {{crew}}
@@ -97,21 +155,6 @@
     </section>
   </div>
 </main>
-<footer class="sc-stop">
-  <div class="shell foot">
-    <p class="hoist wide" role="img" aria-label="Scuba Labs in signal flags">{{hoist:scuba labs+}}</p>
-    <!-- In the code of signals, the flag K means: I wish to communicate with you. -->
-    <section class="touch" id="contact" aria-labelledby="contact-title">
-      <p class="hoist" title="K: I wish to communicate with you" aria-hidden="true">{{hoist:k+}}</p>
-      <h2 id="contact-title">Get in touch</h2>
-      <a href="mailto:{{contact}}?subject=Scuba%20Labs">{{contact}}</a>
-    </section>
-    <ul role="list">
-      <li><a href="{{models}}">Hugging Face</a></li>
-      <li><a href="{{github}}">GitHub</a></li>
-      <li><a href="{{source}}">Source of this site</a></li>
-    </ul>
-  </div>
-</footer>
+{{footer}}
 </body>
 </html>

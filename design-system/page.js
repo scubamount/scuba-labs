@@ -5,6 +5,7 @@ import { cells, diver } from './diver.js';
 import { drip, letters } from './drip.js';
 import { glow, hold, stay } from './scene.js';
 import { solid } from './solid.js';
+import { MORSE, bars } from './morse.js';
 
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
 const still = matchMedia('(prefers-reduced-motion: reduce)'), forced = matchMedia('(forced-colors: active)'), page = document.documentElement;
@@ -59,7 +60,7 @@ const KINDS = { diver: (ready) => { const canvas = document.createElement('canva
 /** Notes each WebGL context that is made until the returned function is called, because drip() and solid() keep theirs to themselves. */
 const real = HTMLCanvasElement.prototype.getContext, note = (list) => {
   const before = HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext = function (type, ...o) {
+  HTMLCanvasElement.prototype.getContext = function(type, ...o) {
     const gl = real.call(this, type, ...o); if (type !== 'webgl2' || !gl || list.some((c) => c.gl === gl)) return gl;
     const c = { gl, ext: gl.getExtension('WEBGL_lose_context'), down: false, asked: false }; list.push(c); this.addEventListener('webglcontextlost', () => { c.down = true; });
     // A canvas that is not on the page needs a new size after a real loss, or what it draws stays empty. The pictures of words went with it, so every scene measures again.
@@ -79,7 +80,7 @@ const take = (kind) => {
   parts.set(kind, c = Object.assign(list[0], { part })); return part.ready ? part : null;
 };
 /** A picture that draws only while it is on screen and something changes. step(ms, part) returns true while it moves. */
-const scene = (el, kind, { measure = () => {}, step, scroll = false }) => {
+const scene = (el, kind, { measure = () => { }, step, scroll = false }) => {
   const s = { kind, seen: false, busy: false, waits: false }; scenes.add(s);
   // A picture that stands still keeps its last print and needs no context. One that waits for its part asks again in the next frame.
   s.wake = loop((ms) => { if (!s.seen || forced.matches) return s.busy = s.waits = false; const part = take(s.kind); s.waits = !part && !gone.has(s.kind); if (!part) { if (still.matches && s.waits) setTimeout(s.wake, 60); return !still.matches && s.waits; } s.busy = true; return s.busy = step(ms, part) === true; });
@@ -121,16 +122,18 @@ document.body.prepend(make(`<svg class="symbols" aria-hidden="true">${Object.ent
     feet = beats.map((b, i) => letters(b, pour, k, { foot: .07, colour: tint[i] })); // The lines end above the title of the next part.
     size = { width: whole.width, height: whole.height, stop: Math.max(0, Math.round((box.bottom - $('.colour h2').getBoundingClientRect().top) / k) + 4), drops: beats.map((b) => Math.round((box.bottom - b.getBoundingClientRect().bottom) / k)) };
   };
-  scene(pour, 'drip', { measure, scroll: true, step: (ms, d) => {
-    const { width, height, stop, drops } = size, p = still.matches ? 0 : share(scrollY / poster.offsetHeight), gather = now.melt > .02, far = near(now, { melt: 0, hang: 0, reach: share(p * 1.5), fall: share((p - .56) / .4), run: p * 220 }, ms, gather ? 190 : 120), o = { width, height, stop, only: 2, fall: now.fall, run: now.run };
-    poster.classList.toggle('gather', gather);
-    // First the letters come down from the top, and long lines hang from their feet. Then the lines draw in.
-    if (gather) d.draw(pour, whole, { width, height, melt: now.melt, only: 1 }); else Object.assign(pour, { width, height });
-    lay(d, feet[1], { ...o, reach: Math.max(now.reach, now.hang), bleed: .5, cover: .55, rest: .2, drop: drops[1] });
-    // The first beat runs over the second, so it is drawn on top.
-    lay(d, feet[0], { ...o, reach: Math.max(now.reach, now.hang), bleed: .34, cover: .2, rest: .05, drop: drops[0] });
-    return gather || far > .002;
-  } });
+  scene(pour, 'drip', {
+    measure, scroll: true, step: (ms, d) => {
+      const { width, height, stop, drops } = size, p = still.matches ? 0 : share(scrollY / poster.offsetHeight), gather = now.melt > .02, far = near(now, { melt: 0, hang: 0, reach: share(p * 1.5), fall: share((p - .56) / .4), run: p * 220 }, ms, gather ? 190 : 120), o = { width, height, stop, only: 2, fall: now.fall, run: now.run };
+      poster.classList.toggle('gather', gather);
+      // First the letters come down from the top, and long lines hang from their feet. Then the lines draw in.
+      if (gather) d.draw(pour, whole, { width, height, melt: now.melt, only: 1 }); else Object.assign(pour, { width, height });
+      lay(d, feet[1], { ...o, reach: Math.max(now.reach, now.hang), bleed: .5, cover: .55, rest: .2, drop: drops[1] });
+      // The first beat runs over the second, so it is drawn on top.
+      lay(d, feet[0], { ...o, reach: Math.max(now.reach, now.hang), bleed: .34, cover: .2, rest: .05, drop: drops[0] });
+      return gather || far > .002;
+    }
+  });
 }
 
 /* ---- Colour ---- */
@@ -193,11 +196,13 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
   const show = () => { const n = +tone.value; for (const el of order.children) el.classList.toggle('on', +el.style.getPropertyValue('--n') < n); out.textContent = `${Math.round(n / .64)}%`; ramp.style.setProperty('--at', `${n / .64}%`); };
   let size;
   // The lowest two rows of a picture are always lines, so they lie below the box.
-  scene(ramp, 'drip', { measure: () => { size = cut(canvas, ramp.clientWidth, ramp.clientHeight + 16, 8); }, step: (ms, d) => {
-    const { width, height } = size, steps = Math.ceil(width / 8), x = grey.getContext('2d'); grey.width = width; grey.height = height;
-    for (let i = 0; i < steps; i++) { const l = Math.round(255 * i / (steps - 1)); x.fillStyle = `rgb(${l},${l},${l})`; x.fillRect(i * 8, 0, 8, height); }
-    d.draw(canvas, grey, { width, height, tone: 1, live: true, bleed: 0, drop: 0 });
-  } });
+  scene(ramp, 'drip', {
+    measure: () => { size = cut(canvas, ramp.clientWidth, ramp.clientHeight + 16, 8); }, step: (ms, d) => {
+      const { width, height } = size, steps = Math.ceil(width / 8), x = grey.getContext('2d'); grey.width = width; grey.height = height;
+      for (let i = 0; i < steps; i++) { const l = Math.round(255 * i / (steps - 1)); x.fillStyle = `rgb(${l},${l},${l})`; x.fillRect(i * 8, 0, 8, height); }
+      d.draw(canvas, grey, { width, height, tone: 1, live: true, bleed: 0, drop: 0 });
+    }
+  });
   guide(order, tone, (p) => Math.round(64 * share(p * 1.5 - .35)), show);
   const NAME = { w: 'White', f: 'Flame', s: 'Carbon', g: 'Grey', k: 'Ink' };
   $('.tones', box).append(make(Object.entries(code.tones).map(([k, v]) => `<li><button type="button" class="${'sk'.includes(k) ? '' : 'pale'}" style="background:${v}" data-copy="${v}" data-name="${NAME[k]}, ${v}"><b>${NAME[k]}</b> <code>${v}</code></button></li>`).join('')));
@@ -210,9 +215,13 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
   picker(names, (p) => `<span>${roomy(p.name)}</span>`);
   // Where the names lie, or on a phone the title, the print steps back, and only as far as the words reach.
   const measure = () => { const W = figure.clientWidth, H = figure.clientHeight, wide = W > 700, { cell: c, ...print } = cells(canvas, W, H), zoom = wide ? Math.min(2.45, Math.max(1.5, W / H * 1.46)) : 1.9, { bottom: low, left } = canvas.getBoundingClientRect(), r = (wide ? names : title).getBoundingClientRect(); size = { ...print, zoom, at: wide ? [W > H ? .738 : .66, (W > H ? .575 : .49) - .06 * zoom] : [.5, .64 - .06 * zoom], hush: [0, Math.round((low - r.top) / c) + 4, Math.round((r.right - left) / c) + 6] }; };
-  const s = scene(box, 'diver', { measure, step: (ms, d) => { const far = near(now, look, ms, 130); now.slip = Math.max(0, now.slip - ms / panelMs);
-    // A head that turns to the right moves to the left, so the project's glyph stays clear of the flags.
-    wear(d).draw({ ...size, ...now, at: [size.at[0] + Math.min(0, now.yaw) * .16, size.at[1]], seed, melt: 0 }); onto(canvas, d.canvas); return far > .002 || now.slip > 0; } });
+  const s = scene(box, 'diver', {
+    measure, step: (ms, d) => {
+      const far = near(now, look, ms, 130); now.slip = Math.max(0, now.slip - ms / panelMs);
+      // A head that turns to the right moves to the left, so the project's glyph stays clear of the flags.
+      wear(d).draw({ ...size, ...now, at: [size.at[0] + Math.min(0, now.yaw) * .16, size.at[1]], seed, melt: 0 }); onto(canvas, d.canvas); return far > .002 || now.slip > 0;
+    }
+  });
   const aim = (x, y) => { const r = box.getBoundingClientRect(); look.yaw = limit((r.left + r.width * size.at[0] - x) / innerWidth * 1.15, .62); look.pitch = limit((y - r.top - r.height * .36) / innerHeight * .5, .3); s.wake(); };
   box.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch' && !still.matches) aim(e.clientX, e.clientY); }, { passive: true });
   box.addEventListener('pointerleave', () => { Object.assign(look, rest); s.wake(); });
@@ -224,9 +233,10 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
 
 {
   const pressed = (el) => { el.classList.add('done'); clearTimeout(el.timer); el.timer = setTimeout(() => el.classList.remove('done'), 280); };
-  const MORSE = Object.fromEntries('A.- B-... C-.-. D-.. E. F..-. G--. H.... I.. J.--- K-.- L.-.. M-- N-. O--- P.--. Q--.- R.-. S... T- U..- V...- W.-- X-..- Y-.-- Z--..'.split(' ').map((s) => [s[0], s.slice(1)]));
-  // A short bar is a dot and a long one is a dash.
-  const long = (c) => [...MORSE[c]].reduce((n, b) => n + (b === '.' ? 2 : 4), -1), dash = (c) => { let x = 0, d = ''; for (const b of MORSE[c]) { const w = b === '.' ? 1 : 3; d += `M${x} 0h${w}v2h-${w}z`; x += w + 1; } return `<svg class="dash" viewBox="0 0 ${long(c)} 2" preserveAspectRatio="none" style="--n:${long(c)}" aria-hidden="true"><path d="${d}"/></svg>`; };
+  const dash = (c) => {
+    const { width, path } = bars(c);
+    return `<svg class="dash" viewBox="0 0 ${width} 2" preserveAspectRatio="none" style="--n:${width}" aria-hidden="true"><path d="${path}"/></svg>`;
+  };
   const box = $('.flags'), input = $('.word input', box), keys = $('.keys', box), hoist = $('.hoist', box), tape = $('.tape', box), spell = $('.spell', box), wall = $('.morse', box), svg = $('.sc-button', box); let last = [];
   keys.append(make(Object.keys(code.flags).map((c) => `<button type="button" data-c="${c}">${flag(c)}<b>${c}</b>${dash(c)}</button>`).join('')));
   const fit = () => input.style.setProperty('--fit', `${input.clientWidth / ems(input.value, .02)}px`);
@@ -243,16 +253,64 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
   keys.addEventListener('click', (e) => { const k = e.target.closest('button'); if (!k) return; input.value = ((own ? input.value : '') + k.dataset.c).slice(-input.maxLength); own = true; pressed(k); show(); });
   input.addEventListener('click', () => input.select(), { once: true });
   show(); new ResizeObserver(fit).observe(input.parentElement); document.fonts.ready.then(fit);
+  // Strokes sit under the actual ink, even when the word starts with a quote or a family name.
+  const initial = $('.initial'), field = $('#initial-name'), proof = $('.typecase'), imprint = $('.imprint');
+  const signal = $('.telegraph'), key = $('#key-letter'), trace = $('.trace'), save = $('.send [data-name]');
+  let letter, sweep;
+  const compose = () => {
+    const name = field.value.toUpperCase(), start = name.search(/[A-Z]/);
+    const offset = name.slice(start).match(/^SCUBA\s+(?=[A-Z])/)?.[0].length ?? 0;
+    const at = start + offset, c = name[at], width = c ? bars(c).width : 0;
+    const beside = proof.dataset.place === 'beside' && c;
+    const indent = beside ? width * .075 + .14 : 0;
+    const span = ems(name, .035) + indent;
+    proof.style.setProperty('--fit', `${99 / span}cqi`);
+    proof.style.setProperty('--indent', `${indent}em`);
+    if (c) {
+      const glyph = ruler.measureText(c), before = ruler.measureText(name.slice(0, at)).width / 100 - at * .035;
+      const ink = (glyph.actualBoundingBoxRight + glyph.actualBoundingBoxLeft) / 100;
+      proof.style.setProperty('--left', `${before - glyph.actualBoundingBoxLeft / 100}em`);
+      proof.style.setProperty('--unit', `${Math.min(.075, ink / width)}em`);
+    }
+    if (letter === c && key.textContent) return;
+    letter = c;
+    sweep?.cancel();
+    save.back?.();
+    save.disabled = trace.disabled = !c;
+    if (!c) {
+      imprint.replaceChildren(); signal.replaceChildren(); delete save.dataset.copy;
+      key.textContent = 'Type a letter from A to Z.';
+      return;
+    }
+    const { path } = bars(c);
+    const image = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} 2" width="${width * 8}" height="16" fill="${colour('accent')}" aria-hidden="true"><path d="${path}"/></svg>`;
+    save.dataset.copy = image;
+    imprint.replaceChildren(make(image));
+    signal.replaceChildren(make(image));
+    key.textContent = `${c}: ${[...MORSE[c]].map((s) => s === '.' ? 'dot' : 'dash').join(' ')}`;
+  };
+  field.addEventListener('input', compose);
+  field.addEventListener('click', () => field.select(), { once: true });
+  $('.placement', initial).addEventListener('change', (e) => { proof.dataset.place = e.target.value; compose(); });
+  trace.addEventListener('click', () => {
+    if (still.matches) return;
+    sweep?.cancel();
+    sweep = signal.firstElementChild.animate({ clipPath: ['inset(0 100% 0 0)', 'inset(0)'] }, { duration: bars(letter).width * interactionMs });
+  });
+  still.addEventListener('change', () => sweep?.cancel());
+  compose(); document.fonts.ready.then(compose);
+  for (const link of $$('.signals a')) link.prepend(make(dash(link.textContent[0])));
   // The wall says the line of the family, one word in a row, and every row is as wide as the page.
   const line = projects[0].label; wall.setAttribute('aria-label', `${line}, in Morse`); let i = 0;
-  wall.append(make(line.split(' ').map((w) => `<p>${[...w.toUpperCase()].map((c) => `<span style="--n:${long(c)};--i:${i++}">${dash(c)}<b>${c}</b></span>`).join('<i></i>')}</p>`).join('')));
+  wall.append(make(line.toUpperCase().split(/[^A-Z]+/).filter(Boolean).map((w) => `<p>${[...w].map((c) => `<span style="--n:${bars(c).width};--i:${i++}">${dash(c)}<b>${c}</b></span>`).join('<i></i>')}</p>`).join('')));
   new IntersectionObserver(([e], me) => { if (e.isIntersecting) { wall.classList.add('sent'); me.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' }).observe(wall);
 }
 
 /* ---- The drip: a thing hangs over a word, and its lines run over the letters ---- */
 
 {
-  const box = $('.drip'), hold = $('.hold', box), stage = $('.stage', box), [back, front] = $$('canvas', stage), title = $('h2', stage), from = $('.from', stage), source = $('.source', stage), word = $('.word input', stage), pull = $('.pull', stage), out = $('.code code', box), button = $('.code button', box), scrolls = $('.switch input', box);
+  const box = $('.drip .track'), hold = $('.hold', box), stage = $('.stage', box), [back, front] = $$('canvas', stage), title = $('h2', stage), from = $('.from', stage), source = $('.source', stage), word = $('.word input', stage), pull = $('.pull', stage), out = $('.code code', box), button = $('.code .sc-button', box), scrolls = $('.switch input', box), poses = $$('[data-pose]', box);
+  let pose = null;
   // REST: how far the lines hang before the scroll pulls them. Each letter of the word stays clear by half or more.
   const RANGE = { melt: 1, reach: 1, fall: 1, bleed: 1, drop: 240 }, REST = { Diver: .42, Letters: .36, Sun: .22, Screen: 0 }, now = { melt: .3, reach: .62, fall: 0, bleed: .6, drop: 170, run: 40 }, card = new Image(); let kind = 'Diver', size, thing;
   from.append(make(['Diver', 'Letters', 'Sun', 'Screen'].map((n) => `<label><input type="radio" name="from" value="${n}"${n === kind ? ' checked' : ''}><span>${n}</span></label>`).join('')));
@@ -270,6 +328,7 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
     // The diver's lines hang in his tail, which reaches from the mask to the lower edge. For the other pictures that length is the drop.
     const tail = Math.round(cut.height - under / c) + 3, last = sliders.drop; last.max = RANGE.drop = kind === 'Diver' ? tail : 240; now.drop = Math.min(now.drop, RANGE.drop); last.setAttribute('aria-label', $('b', last.parentElement).textContent = kind === 'Diver' ? 'tail' : 'drop');
     size = { ...cut, c, H, x, y, fit, tail, bleed: W < 700 ? .9 : .6, mid: (l + r) / 2 / c, under: under / c, mask, sun, card: [w, w / 2], hush: [cut.height - Math.round((y + base * fit) / c) - 3, cut.height - Math.round((y + cap * fit) / c) - 1, Math.round(at(source).right / c) + 5] };
+    if (pose) Object.assign(now, frame(+pose.dataset.pose));
     thing = SOURCES[kind].make?.(); show();
   };
   const q = (v) => `'${v}'`, list = (o) => Object.entries(o).map(([k, v]) => { const t = ['width', 'height'].includes(k) ? k : `${k}: ${JSON.stringify(v).replaceAll(',', ', ')}`; return k in RANGE || k === 'tail' ? `<b>${t}</b>` : t; }).join(', ');
@@ -308,27 +367,41 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
     button.dataset.name = 'the code, with all that it needs'; button.dataset.copy = ['<link rel="stylesheet" href="tokens.css">', '<link rel="stylesheet" href="base.css">', `<section class="run" style="position:relative;height:${size.H}px;overflow:hidden">`, ...(one ? [] : [layer]), `<h2 class="sc-display" style="position:absolute;left:${size.x}px;top:${size.y}px;margin:0;font-size:${size.fit}px;line-height:1;white-space:pre">${source.innerHTML}</h2>`, layer, '</section>', '<script type="module">', S.load,
       `const box = document.querySelector('.run'), ${one ? "h2 = box.querySelector('h2'), front = box.querySelector('canvas')" : "[back, front] = box.querySelectorAll('canvas')"};`, ...(one ? [`await document.fonts.load('750 1em "Host Grotesk"');`, 'const { cell, width, height } = cells(front, box.clientWidth, box.clientHeight), d = drip();'] : [`const { width, height } = cells(back, box.clientWidth, box.clientHeight), d = ${S.maker};`, 'Object.assign(front, cells(front, box.clientWidth, box.clientHeight));']), ...lines.map((l) => l.replace(/<\/?b>/g, '')), '</script>', ''].join('\n');
   };
-  const s = scene(stage, 'diver', { measure, scroll: true, step: (ms, d) => {
-    let far = 0;
-    // The scroll pulls the lines over the word, lets them go, and leaves the word clean. Then everything waits for somebody who pulls a line.
-    if (scrolls.checked) { const p = passed(box, hold), on = share(p / .5), off = share((p - .66) / .28), rest = REST[kind]; far = near(now, { melt: (.3 + .5 * on) * (1 - off), reach: rest + (1 - rest) * on, fall: off, bleed: size.bleed, drop: kind === 'Diver' ? size.tail : 170, run: p * 260 }, ms, 110); }
-    show(); if (kind === 'Letters' && back.width) back.width = 0; SOURCES[kind].draw(d, options()); return far > .004;
-  } });
+  const frame = (p) => {
+    const on = share(p / .5), off = share((p - .66) / .28), rest = REST[kind];
+    return { melt: (.3 + .5 * on) * (1 - off), reach: rest + (1 - rest) * on, fall: off, bleed: size.bleed, drop: kind === 'Diver' ? size.tail : 170, run: p * 260 };
+  };
+  const s = scene(stage, 'diver', {
+    measure, step: (ms, d) => {
+      const far = scrolls.checked ? near(now, frame(passed(box, hold)), ms, 110) : 0;
+      show(); if (kind === 'Letters' && back.width) back.width = 0; SOURCES[kind].draw(d, options()); return far > .004;
+    }
+  });
   const again = () => { measure(); s.wake(); }, spell = () => { source.replaceChildren(make(roomy((word.value || ' ').replaceAll('&', '&amp;').replaceAll('<', '&lt;')))); again(); };
   word.addEventListener('input', spell); word.addEventListener('click', () => word.select(), { once: true }); card.addEventListener('load', () => { if (kind === 'Screen') again(); });
   const use = (n) => { kind = stage.dataset.from = n; s.kind = kind === 'Diver' ? 'diver' : 'drip'; sliders.melt.parentElement.hidden = kind !== 'Diver'; again(); };
   from.addEventListener('change', (e) => use(e.target.value));
-  pull.addEventListener('input', (e) => { scrolls.checked = false; now[e.target.name] = +e.target.value; s.wake(); });
+  const select = (next) => {
+    if (pose) pose.setAttribute('aria-pressed', 'false');
+    pose = next;
+    if (pose) { pose.setAttribute('aria-pressed', 'true'); Object.assign(now, frame(+pose.dataset.pose)); }
+  };
+  const manual = () => { scrolls.checked = false; if (pose) select(null); };
+  for (const el of poses) el.addEventListener('click', () => { scrolls.checked = false; select(el); show(); s.wake(); });
+  pull.addEventListener('input', (e) => { manual(); now[e.target.name] = +e.target.value; s.wake(); });
   // Down makes a line longer, in every browser.
   pull.addEventListener('keydown', (e) => { const way = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!way) return; e.preventDefault(); const el = e.target; el.value = +el.value + way * el.max / 40; el.dispatchEvent(new Event('input', { bubbles: true })); });
   // The lines can also be pulled on the picture itself.
   stage.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'touch' || e.button || e.target.closest('label, input, fieldset')) return; e.preventDefault(); const y = e.clientY, from = now.reach; stage.setPointerCapture(e.pointerId);
-    const move = (m) => { scrolls.checked = false; now.reach = share(from + (m.clientY - y) / stage.clientHeight * 1.6); s.wake(); }; stage.addEventListener('pointermove', move); stage.addEventListener('lostpointercapture', () => stage.removeEventListener('pointermove', move), { once: true });
+    const move = (m) => { manual(); now.reach = share(from + (m.clientY - y) / stage.clientHeight * 1.6); s.wake(); }; stage.addEventListener('pointermove', move); stage.addEventListener('lostpointercapture', () => stage.removeEventListener('pointermove', move), { once: true });
   });
-  scrolls.addEventListener('change', s.wake); follow.add(() => { if (kind === 'Diver' || kind === 'Screen') again(); });
+  scrolls.addEventListener('change', () => { select(null); s.wake(); });
+  addEventListener('scroll', () => { if (s.seen && scrolls.checked) s.wake(); }, { passive: true });
+  still.addEventListener('change', () => { if (still.matches && scrolls.checked) { scrolls.checked = false; select(poses[0]); s.wake(); } });
+  follow.add(() => { if (kind === 'Diver' || kind === 'Screen') again(); });
   if (innerWidth < 700) word.value = 'Run.';
-  if (still.matches) scrolls.checked = false;
+  if (still.matches) { scrolls.checked = false; select(poses[0]); }
   source.replaceChildren(make(roomy(word.value))); use(kind);
 }
 
@@ -357,16 +430,18 @@ const strokes = (d) => d.match(/M[^M]+/g).map((s) => `<path pathLength="1" d="${
   squares.style.setProperty('--all', all.length);
   // A block that turns needs more room than its square on the grid.
   const measure = () => { for (const b of all) { const one = b.el.clientWidth; b.size = cells(b.canvas, one * 1.4, one * 1.4); b.canvas.style.left = b.canvas.style.top = `${Math.round((one - b.size.width * b.size.cell) / 2)}px`; } };
-  const s = scene(squares, 'solid', { measure, scroll: true, step: (ms, d) => {
-    const p = still.matches ? 1 : passed(box, hold), up = share((p - .16) / .4); let far = 0; box.classList.toggle('up', up > 0); squares.style.setProperty('--up', up);
-    for (const b of all) {
-      const r = b.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, goal = at.on ? { yaw: limit((x - at.x) / innerWidth * 1.7, 1), pitch: limit((at.y - y) / innerHeight * 1.2, .7) } : { yaw: -.62 + (p - .5) * .8, pitch: -.34 };
-      far += near(b.now, { yaw: goal.yaw * up, pitch: goal.pitch * up, up }, ms, 140);
-      // The front of the block lies exactly on the drawing, whatever its depth.
-      if (up > 0 || b.now.up > .004) { const { cell, width, height } = b.size, deep = .02 + .32 * b.now.up; d.draw(b.canvas, b.d, { width, height, yaw: b.now.yaw, pitch: b.now.pitch, deep, at: [.5, .5], zoom: r.width / (width * cell) * .36 * (5.2 - deep) }); }
+  const s = scene(squares, 'solid', {
+    measure, scroll: true, step: (ms, d) => {
+      const p = still.matches ? 1 : passed(box, hold), up = share((p - .16) / .4); let far = 0; box.classList.toggle('up', up > 0); squares.style.setProperty('--up', up);
+      for (const b of all) {
+        const r = b.el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, goal = at.on ? { yaw: limit((x - at.x) / innerWidth * 1.7, 1), pitch: limit((at.y - y) / innerHeight * 1.2, .7) } : { yaw: -.62 + (p - .5) * .8, pitch: -.34 };
+        far += near(b.now, { yaw: goal.yaw * up, pitch: goal.pitch * up, up }, ms, 140);
+        // The front of the block lies exactly on the drawing, whatever its depth.
+        if (up > 0 || b.now.up > .004) { const { cell, width, height } = b.size, deep = .02 + .32 * b.now.up; d.draw(b.canvas, b.d, { width, height, yaw: b.now.yaw, pitch: b.now.pitch, deep, at: [.5, .5], zoom: r.width / (width * cell) * .36 * (5.2 - deep) }); }
+      }
+      return far > .01;
     }
-    return far > .01;
-  } });
+  });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || still.matches || !s.seen) return; at.x = e.clientX; at.y = e.clientY; at.on = 1; s.wake(); }, { passive: true });
 }
 
@@ -419,6 +494,68 @@ glow(document.querySelector('.next'));
 
 // When somebody turns a phone, the reader stays at the same place of the same part.
 stay($$('main > section, .scenes, #end'));
+// The generated flag and Morse specimens move the original fragment after the browser has located it.
+const landing = $(':target');
+if (landing && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
+  document.fonts.ready.then(() => requestAnimationFrame(() => {
+    if (landing.matches(':target')) landing.scrollIntoView({ behavior: 'instant' });
+  }));
+}
+
+/* ---- Model cards ---- */
+
+{
+  const panel = $('.model-plate');
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const [{ drawModelCard }, releases] = await Promise.all([
+      import('./model-card.js'), file('model-cards.json').then((r) => r.json()),
+      document.fonts.load('750 138px "Host Grotesk"'), document.fonts.load('500 31px "Martian Mono"'),
+    ]);
+    const { example, family, edition, bits, save } = panel.elements;
+    const canvas = $('canvas', panel), note = $('.note', panel), alt = $('[data-name]', panel);
+    const presets = new Map();
+    for (const { name, base, variants } of releases) {
+      const family = name.split(' ')[0];
+      for (const { edition, bits } of Object.values(variants)) {
+        const id = `${base}-${edition}`;
+        presets.set(id, { family, edition, bits });
+        example.add(new Option(`${family} · ${edition}`, id));
+      }
+    }
+    const draw = () => {
+      const problem = !family.validity.valid ? 'Use 1 to 14 letters from A to Z for the flags.'
+        : !edition.validity.valid ? 'Use 1 to 18 letters, digits, dots or hyphens for the edition.'
+          : !bits.validity.valid ? 'Use a whole number from 1 to 9 for the default bit width.' : '';
+      note.textContent = problem || 'Use quantization.bits from config.json, not an average.';
+      alt.back?.();
+      alt.disabled = save.disabled = Boolean(problem);
+      canvas.style.visibility = problem ? 'hidden' : '';
+      if (problem) return;
+      drawModelCard({ canvas, code, family: family.value, edition: edition.value, bits: bits.valueAsNumber });
+      const label = `${family.value} ${edition.value} for MLX. Default quantization: ${bits.value} ${bits.valueAsNumber === 1 ? 'bit' : 'bits'}. The flags spell ${family.value}.`;
+      canvas.setAttribute('aria-label', label);
+      alt.dataset.copy = label;
+    };
+    const pick = () => {
+      const p = presets.get(example.value);
+      family.value = p.family; edition.value = p.edition; bits.value = p.bits;
+      draw();
+    };
+    example.addEventListener('change', pick);
+    for (const field of [family, edition, bits]) field.addEventListener('input', () => { example.value = ''; draw(); });
+    save.addEventListener('click', () => canvas.toBlob((blob) => {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob); link.download = 'edition.png'; link.click();
+      requestAnimationFrame(() => URL.revokeObjectURL(link.href));
+    }));
+    panel.disabled = false;
+    const id = new URLSearchParams(location.search).get('model');
+    example.value = presets.has(id) ? id : example.options[1].value;
+    pick();
+  }, { rootMargin: '600px' }).observe(panel);
+}
 
 /* ---- Layout: the page measures itself ---- */
 
@@ -432,11 +569,40 @@ stay($$('main > section, .scenes, #end'));
   // The two buttons of the first card copy a card and a pair of buttons.
   const [card, pair] = $$('.parts .sc-button', box), two = '<button class="sc-button" type="button">Main action</button>\n<button class="sc-button secondary" type="button">Other action</button>';
   card.dataset.copy = `<div class="sc-card">\n<p>Text</p>\n${two}\n</div>`; card.dataset.name = 'a card'; pair.dataset.copy = two; pair.dataset.name = 'two buttons';
-  // The headers and cards run past in two rows while the page scrolls, until somebody takes a row.
-  for (const [file, w, h, what] of [['social-card', 1280, 640, 'card'], ['github-header', 1280, 320, 'header']]) reel.append(make(`<div class="${what}" tabindex="-1">${projects.map((p) => `<img src="templates/${p.id}/${file}.png" width="${w}" height="${h}" loading="lazy" alt="The ${what} of ${p.name}">`).join('')}</div>`));
-  const rows = [...reel.children]; let held = still.matches; for (const t of ['pointerdown', 'wheel', 'keydown', 'touchstart']) reel.addEventListener(t, (e) => { if (e.key !== 'Tab' && !(Math.abs(e.deltaY) >= Math.abs(e.deltaX))) held = true; }, { passive: true });
-  passing(reel, (p) => { if (!held) rows.forEach((row, i) => { row.scrollLeft = (row.scrollWidth - row.clientWidth) * (i ? 1 - p : p); }); });
-  reel.addEventListener('keydown', (e) => { const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (way) { e.preventDefault(); for (const row of rows) row.scrollBy({ left: way * row.clientHeight, behavior: still.matches ? 'auto' : 'smooth' }); } });
+  // The two files travel as a pair. A swipe changes the download targets too.
+  const project = $('.proofs select', box), [header, social] = $$('.proofs a', box);
+  for (const p of projects) {
+    project.add(new Option(p.name, p.id));
+    reel.append(make(`<div><img src="templates/${p.id}/github-header.png" width="1280" height="320" loading="lazy" alt="${p.name} README header"><img src="templates/${p.id}/social-card.png" width="1280" height="640" loading="lazy" alt="${p.name} social card"></div>`));
+  }
+  const pick = (p) => {
+    const previous = project.selectedIndex;
+    project.value = p.id;
+    const sheet = reel.children[project.selectedIndex];
+    const left = sheet.offsetLeft - (reel.clientWidth - sheet.clientWidth) / 2;
+    if (Math.abs(left - reel.scrollLeft) > 1) {
+      const step = Math.abs(previous - project.selectedIndex) === 1;
+      reel.scrollTo({ left, behavior: step && !still.matches ? 'smooth' : 'instant' });
+    }
+    for (const [link, file] of [[header, 'github-header'], [social, 'social-card']]) {
+      link.href = `templates/${p.id}/${file}.png`;
+      link.download = `${p.id}-${file}.png`;
+      link.setAttribute('aria-label', `${link.textContent} for ${p.name}`);
+    }
+  };
+  follow.add(pick); pick(chosen);
+  project.addEventListener('change', () => choose(project.value));
+  reel.addEventListener('scrollend', () => {
+    const step = reel.children[1].offsetLeft - reel.children[0].offsetLeft;
+    choose(projects[Math.round(reel.scrollLeft / step)].id);
+  });
+  reel.addEventListener('keydown', (e) => {
+    const way = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!way) return;
+    e.preventDefault();
+    choose(projects[(project.selectedIndex + way + projects.length) % projects.length].id);
+    told.textContent = chosen.name;
+  });
 }
 
 /* ---- Right and wrong ---- */
@@ -457,12 +623,14 @@ stay($$('main > section, .scenes, #end'));
     const wrong = box.classList.contains('wrong'), kind = box.parentElement.dataset.case, prints = $$('canvas', box), big = $('.big', box); let size;
     const measure = () => { for (const canvas of prints) size = cut(canvas, box.clientWidth, box.clientHeight, 2); };
     if (kind === 'outline') scene(box, 'diver', { measure, step: (ms, d) => { const { cell: c, width, height } = size, r = big.getBoundingClientRect(), low = box.getBoundingClientRect().bottom; d.sign(''); d.worn = ''; d.draw({ width, height, at: [.5, .62], zoom: 1.28, yaw: .16, blocks: 0, melt: 0, hush: wrong ? [0, 0] : [0, Math.round((low - r.top) / c)] }); onto(prints[0], d.canvas); } });
-    if (kind === 'over' || kind === 'two') scene(box, 'drip', { measure, step: (ms, d) => {
-      const canvas = prints.at(-1), c = size.cell, feet = letters(big, canvas, c, { foot: .07, colour: ink }), o = { width: feet.width, height: feet.height, only: 2 };
-      // The word drips on both sides, and its lines end above the disc. On the wrong side the disc drips as well.
-      const disc = $('.disc', box)?.getBoundingClientRect(); d.draw(canvas, feet, { ...o, ...(disc ? { bleed: 1, drop: Math.round((disc.top - big.getBoundingClientRect().bottom) / c) - 3, rest: 1 } : { bleed: .7, drop: 110, rest: wrong ? .8 : .26, reach: wrong ? .9 : 0 }), cover: .5 });
-      if (disc && wrong) { const r = box.getBoundingClientRect(), n = Math.round(disc.width / c), p = Object.assign(document.createElement('canvas'), { width: n, height: n }), x = p.getContext('2d'); x.fillStyle = ink; x.arc(n / 2, n / 2, n / 2, 0, 7); x.fill(); d.draw(prints[0], p, { ...o, at: [Math.round((disc.left - r.left) / c), Math.round((disc.top - r.top) / c)], bleed: 1, cover: 1, drop: 90, rest: .8 }); }
-    } });
+    if (kind === 'over' || kind === 'two') scene(box, 'drip', {
+      measure, step: (ms, d) => {
+        const canvas = prints.at(-1), c = size.cell, feet = letters(big, canvas, c, { foot: .07, colour: ink }), o = { width: feet.width, height: feet.height, only: 2 };
+        // The word drips on both sides, and its lines end above the disc. On the wrong side the disc drips as well.
+        const disc = $('.disc', box)?.getBoundingClientRect(); d.draw(canvas, feet, { ...o, ...(disc ? { bleed: 1, drop: Math.round((disc.top - big.getBoundingClientRect().bottom) / c) - 3, rest: 1 } : { bleed: .7, drop: 110, rest: wrong ? .8 : .26, reach: wrong ? .9 : 0 }), cover: .5 });
+        if (disc && wrong) { const r = box.getBoundingClientRect(), n = Math.round(disc.width / c), p = Object.assign(document.createElement('canvas'), { width: n, height: n }), x = p.getContext('2d'); x.fillStyle = ink; x.arc(n / 2, n / 2, n / 2, 0, 7); x.fill(); d.draw(prints[0], p, { ...o, at: [Math.round((disc.left - r.left) / c), Math.round((disc.top - r.top) / c)], bleed: 1, cover: 1, drop: 90, rest: .8 }); }
+      }
+    });
   }
   const out = new IntersectionObserver((all) => { for (const e of all) if (e.isIntersecting) { e.target.classList.add('out'); out.unobserve(e.target); } }, { rootMargin: '0px 0px -34% 0px' }); for (const el of [$('.rules h2'), ...list.children]) out.observe(el);
 }

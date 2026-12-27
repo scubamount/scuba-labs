@@ -1,0 +1,39 @@
+// blood run recount.blood -- timings.csv
+// Each workload has seven paired runs. The first observed pair ran Blood first.
+priv fn medians(lines: Vec<str>, work: str, start: u64) -> Option<str> {
+    let python: Vec<u64> = []
+    let blood: Vec<u64> = []
+    for i in 0..7 {
+        let cells = lines[start + i].split(",")
+        let first = if i % 2 == 0 { "blood" } else { "python" }
+        if cells.len() != 5 || cells[0] != work || cells[1] != "${i + 1}" || cells[2] != first { return .None }
+        let p = std.num.parse_u64(cells[3]) ?? 0
+        let b = std.num.parse_u64(cells[4]) ?? 0
+        if p == 0 || b == 0 { return .None }
+        python.push(p)
+        blood.push(b)
+    }
+    python.sort()
+    blood.sort()
+    let ratio = python[3].to_f64() / blood[3].to_f64()
+    .Some("$work: Python ${python[3]} ns, Blood ${blood[3]} ns, Python/Blood $ratio")
+}
+
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let args = std.os.args()
+    if args.len() != 1 {
+        std.sys.Stdio.eprintln("Usage: blood run recount.blood -- timings.csv")
+        return 2
+    }
+    let lines = std.sys.Fs.read_text(args[0])?.lines()
+    if lines.len() == 15 && lines[0] == "work,pair,first,python_ns,blood_ns" {
+        if medians(lines, "version", 1) is .Some(version) {
+            if medians(lines, "brief", 8) is .Some(brief) {
+                std.sys.Stdio.write_out("$version\n$brief\n")?
+                return 0
+            }
+        }
+    }
+    std.sys.Stdio.eprintln("Expected seven alternating positive timing pairs each for version and brief.")
+    2
+}

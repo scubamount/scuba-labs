@@ -104,12 +104,40 @@
     <div class="spell" role="img"></div>
     <div class="keys" role="group" aria-label="The alphabet. Press a flag to add its letter."></div>
     <h3 class="sc-section" id="morse">Morse.</h3>
+    <p class="line" data-say>A single letter can sign a heading, a link or a rule.</p>
+    <div class="initial">
+      <div class="byline">
+        <label for="initial-name">Type a name</label>
+        <fieldset class="placement">
+          <legend>Place the signal</legend>
+          <label><input type="radio" name="place" value="under" checked>Under the initial</label>
+          <label><input type="radio" name="place" value="beside">Beside the name</label>
+          <label><input type="radio" name="place" value="rule">In the rule</label>
+        </fieldset>
+      </div>
+      <div class="typecase" data-place="under">
+        <input id="initial-name" type="text" value="Research" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="key-letter">
+        <span class="imprint" aria-hidden="true"></span>
+      </div>
+      <div class="send">
+        <div class="reading">
+          <div class="telegraph" aria-hidden="true"></div>
+          <output id="key-letter" for="initial-name"></output>
+        </div>
+        <button type="button" class="trace sc-button secondary">Trace the signal</button>
+        <button type="button" class="sc-button" data-name="the Morse initial">Copy SVG</button>
+      </div>
+      <p class="note" data-say>For a project name, skip the separate word “Scuba” and mark the next word.</p>
+    </div>
+    <nav class="signals" aria-label="Design examples">
+      <a href="#drip">Drip</a><a href="#marks">Marks</a><a href="#blocks">Blocks</a><a href="#pictures">Pictures</a>
+    </nav>
     <p class="line" data-say>1 for a dot, 3 for a dash, 1 between bars, 3 between letters, 7 between words.</p>
     <div class="morse" role="img"></div>
   </section>
 
   <section class="drip" id="drip" aria-labelledby="drip-name">
-    <div class="hold">
+    <div class="track"><div class="hold">
       <div class="stage">
         <canvas aria-hidden="true"></canvas>
         <div class="head"><h2 class="sc-section" id="drip-name">The <br>drip.</h2><fieldset class="from"><legend>It runs from</legend></fieldset></div>
@@ -118,7 +146,22 @@
         <canvas aria-hidden="true"></canvas>
         <fieldset class="pull"><legend>The lines</legend></fieldset>
       </div>
-      <div class="code"><pre class="sc-mono" tabindex="0" role="group" aria-label="The code for this picture"><code></code></pre><div><label class="switch"><input type="checkbox" role="switch" checked><span data-say>The scroll pulls.</span></label><button class="sc-button" type="button">Copy the code</button></div></div>
+      <div class="code">
+        <div class="controls">
+          <fieldset class="poses"><legend>Hold a pose</legend>
+            <button type="button" data-pose="0" aria-pressed="false">Rest</button>
+            <button type="button" data-pose=".5" aria-pressed="false">Pull</button>
+            <button type="button" data-pose="1" aria-pressed="false">Release</button>
+          </fieldset>
+          <label class="switch"><input type="checkbox" role="switch" checked><span data-say>The scroll pulls.</span></label>
+          <button class="sc-button" type="button">Copy the code</button>
+        </div>
+        <pre class="sc-mono" tabindex="0" role="group" aria-label="The code for this picture"><code></code></pre>
+      </div>
+    </div></div>
+    <div class="drip-guide">
+      <p>Choose what drips. Letters uses the word you type. Screen uses the selected project’s cover. Pick a pose or drag a bar to hold the picture. Turn on “The scroll pulls” to follow the page again.</p>
+      <p><b>Reach</b> stretches the lines. <b>Fall</b> lets them go. <b>Bleed</b> sets how many run over the word. <b>Drop</b> sets their maximum length in cells. On the diver, <b>tail</b> reserves that space and <b>melt</b> turns the body into lines.</p>
     </div>
   </section>
 
@@ -172,10 +215,32 @@
       <div class="sc-card"><p data-say>The focus ring is 3 px of Flame on the canvas, and ink on Flame.</p><div class="rings" aria-hidden="true"><i></i><i></i></div></div>
     </div>
     <ol class="steps" aria-label="Steps"></ol>
+    <h3 class="sc-section" id="model-cards">Model cards.</h3>
+    <p class="line" data-say>The flags spell the family and the drip shows the default bit width.</p>
+    <fieldset class="model-plate" disabled>
+      <legend>Make an MLX model card</legend>
+      <div class="plate-fields">
+        <label>Example<select name="example"><option value="" disabled>Custom</option></select></label>
+        <label>Family<input name="family" required pattern="[A-Za-z]{1,14}" autocomplete="off" spellcheck="false"></label>
+        <label>Edition<input name="edition" required pattern="[A-Za-z0-9.\-]{1,18}" autocomplete="off" spellcheck="false"></label>
+        <label>Default bits<input name="bits" type="number" required min="1" max="9" inputmode="numeric"></label>
+      </div>
+      <canvas role="img" aria-label="MLX model card" width="1400" height="400"></canvas>
+      <div class="plate-actions">
+        <p class="note" role="status"></p>
+        <button class="sc-button secondary" type="button" data-name="the model card description">Copy alt text</button>
+        <button class="sc-button" type="button" name="save">Save PNG</button>
+      </div>
+    </fieldset>
     <h3 class="sc-section" id="pictures">Pictures.</h3>
     <p class="line" data-say>README headers are 1280 by 320, saved at twice that size.</p>
     <p class="line" data-say>Social cards are 1280 by 640.</p>
-    <div class="reel" role="group" aria-label="Headers and cards" tabindex="0"></div>
+    <div class="proofs">
+      <label>Project<select aria-label="Project artwork"></select></label>
+      <a class="sc-button secondary" download>Save header</a>
+      <a class="sc-button secondary" download>Save social card</a>
+    </div>
+    <div class="reel" role="group" aria-label="Headers and cards. Use the arrow keys to look through the prints." tabindex="0"></div>
   </section>
 
   <section class="rules" id="rules" aria-labelledby="rules-name">

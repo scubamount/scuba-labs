@@ -1,41 +1,97 @@
-// The page is complete without this file. It adds the entrances, and shows the projects one after another on the first screen.
-const still = matchMedia('(prefers-reduced-motion: reduce)');
+// The research links and evidence are usable without motion.
+export const still = matchMedia('(prefers-reduced-motion: reduce)');
 // Text rises once, and only when it starts below the first screen.
 if (!still.matches) {
   const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { e.target.classList.remove('low'); seen.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
   for (const el of document.querySelectorAll('[data-rise]')) if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('low'); seen.observe(el); }
 }
 
-// The first screen shows one project at a time: its name, its line in Morse, and its symbol on the mask.
-const use = (box) => (id) => { for (const el of box.querySelectorAll('[data-of]')) el.classList.toggle('on', el.dataset.of === id); };
-const map = document.querySelector('[data-map]'), nodes = [...map.querySelectorAll('[data-id]')];
-const mark = use(map), ids = nodes.map((el) => el.dataset.id);
-const pick = (id) => { mark(id); map.dispatchEvent(new CustomEvent('pick', { detail: nodes.find((el) => el.dataset.id === id)?.dataset.d ?? '' })); };
-const light = (id) => { for (const el of nodes) el.classList.toggle('now', el.dataset.id === id); };
-
-// When it first comes into view it goes through the projects once, 620 ms each, and ends on the family.
-const once = (el, share, wait, show) => {
-  let timers = [];
-  const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); timers = [...ids, 'scuba-labs'].map((id, i) => setTimeout(show, wait + i * 620, id)); } }, { threshold: share });
-  if (!still.matches) seen.observe(el);
-  return () => { seen.disconnect(); timers.forEach(clearTimeout); };
-};
-// Somebody who scrolls on in the meantime does not see it, and then it costs nothing. Whoever comes back sees the project whose turn it is.
-let away = false, turn = null;
-const show = (id) => { if (away) turn = id; else { pick(id); light(id); } };
-new IntersectionObserver((l) => { away = !l.at(-1).isIntersecting; if (!away && turn) { show(turn); turn = null; } }).observe(map);
-const stopTurns = once(map, 0.5, 1200, show), stopMap = () => { stopTurns(); turn = null; };
-
-// In the map, the first pointer or key takes over.
-const list = map.querySelector('.map-nodes');
-for (const [on, off] of [['pointerover', 'pointerleave'], ['focusin', 'focusout']]) {
-  list.addEventListener(on, (e) => { stopMap(); light(''); const id = e.target.closest('[data-id]')?.dataset.id; if (id && e.pointerType !== 'touch') pick(id); });
-  list.addEventListener(off, (e) => pick((e.relatedTarget?.closest?.('[data-id]') ?? list.querySelector(':focus-visible'))?.dataset.id ?? 'scuba-labs'));
+export function watchLinks(links, change) {
+  let active = null, hover = null, focus = null, touch = null, frame = null;
+  function select(link) {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    if (active === link) return;
+    active = link;
+    change(link);
+  }
+  // A leave or blur can be followed by another link's enter or focus before paint.
+  function leave() {
+    if (frame === null) frame = requestAnimationFrame(() => {
+      frame = null;
+      select(focus ?? hover);
+    });
+  }
+  function enter(e) {
+    if (e.pointerType === 'touch') return;
+    hover = e.currentTarget;
+    select(hover);
+  }
+  function exit(e) {
+    if (e.pointerType === 'touch' || hover !== e.currentTarget) return;
+    hover = null;
+    if (active === e.currentTarget) leave();
+  }
+  function gain(e) {
+    if (!e.currentTarget.matches(':focus-visible')) return;
+    focus = e.currentTarget;
+    select(focus);
+  }
+  function lose(e) {
+    if (focus !== e.currentTarget) return;
+    focus = null;
+    if (active === e.currentTarget) leave();
+  }
+  function press(e) {
+    if (e.pointerType !== 'touch') return;
+    touch = e.pointerId;
+    hover = focus = null;
+    select(e.currentTarget);
+  }
+  function release(e) {
+    if (touch !== e.pointerId) return;
+    touch = null;
+    select(focus ?? hover);
+  }
+  function reset() {
+    hover = focus = touch = null;
+    select(null);
+  }
+  for (const link of links) {
+    link.addEventListener('pointerenter', enter);
+    link.addEventListener('pointerleave', exit);
+    link.addEventListener('pointerdown', press);
+    link.addEventListener('focus', gain);
+    link.addEventListener('blur', lose);
+  }
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', release);
+  document.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') reset(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+  addEventListener('blur', reset);
+  addEventListener('beforeprint', reset);
+  still.addEventListener('change', () => { if (still.matches) reset(); });
 }
 
-// The mission comes next. Its still picture is fetched when the first screen has all it needs, so it is there if the drawing is not.
-addEventListener('load', () => document.querySelector('.mission').classList.add('soon'));
+export function watchHero(change) {
+  const signs = new Map();
+  for (const el of document.querySelectorAll('.first .stack [data-of]')) {
+    const id = el.dataset.of;
+    if (!signs.has(id)) signs.set(id, []);
+    signs.get(id).push(el);
+  }
+  let current = 'scuba-labs';
+  watchLinks(document.querySelectorAll('.first .top a, .first .map-nodes a'), (link) => {
+    const id = link?.dataset.id ?? 'scuba-labs';
+    if (id !== current) {
+      for (const el of signs.get(current)) el.classList.remove('on');
+      for (const el of signs.get(id)) el.classList.add('on');
+      current = id;
+    }
+    change(link);
+  });
+}
 
-const end = () => { stopMap(); light(''); pick('scuba-labs'); for (const el of document.querySelectorAll('.low')) el.classList.remove('low'); };
+const end = () => { for (const el of document.querySelectorAll('.low')) el.classList.remove('low'); };
 still.addEventListener('change', () => { if (still.matches) end(); });
 addEventListener('beforeprint', end);

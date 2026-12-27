@@ -1,52 +1,120 @@
-// The divers draw only when something changes: the pointer, the scroll, the size, or the project that is shown.
-import { cells, diver } from './diver.js';
+import { cells } from './diver.js';
+import { portrait } from './gaze.js';
+import { still, watchHero } from './site.js';
 import { glow, hold, MOVES, stay } from './scene.js';
 import { solid } from './solid.js';
-const still = matchMedia('(prefers-reduced-motion: reduce)'), limit = (v, m) => Math.max(-m, Math.min(m, v)), share = (v) => Math.min(1, Math.max(0, v)), css = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name));
+const share = (v) => Math.min(1, Math.max(0, v)), css = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name));
 /** Calls step(ms) once for each frame while it returns true. With less motion it runs once, with a long step. */
 const loop = (step) => { let frame = 0, last = 0; const tick = (t) => { frame = 0; const more = step(Math.min(50, t - (last || t))); last = more ? t : 0; if (more) wake(); }, wake = () => { if (still.matches) step(1e6); else frame ||= requestAnimationFrame(tick); }; return wake; };
 const near = (now, goal, ms, speed) => { const e = 1 - Math.exp(-ms / speed); let far = 0; for (const k in goal) { now[k] += (goal[k] - now[k]) * e; far += Math.abs(goal[k] - now[k]); } return far; };
 /** The style sheet decides by the size of the window what holds: a box that holds is taller than what stands in it. */
 const holds = (box) => MOVES.matches && box.offsetHeight > box.firstElementChild.offsetHeight + 40;
 
-// The first screen: one diver. The head follows the pointer, the mask takes the symbol of a project, and the scroll pulls the figure apart into lines.
-const hero = document.querySelector('[data-map]'), box = hero.querySelector('.diver'), print = box.querySelector('canvas'), front = hero.querySelector('.drip'), first = hero.closest('.hold'), one = diver(print, (works) => appear(works)); let appear;
-if (one) {
-  const rest = { yaw: .16, pitch: .02 }, look = { ...rest }, now = { ...rest, melt: css(box, '--melt'), run: 0, reach: .1, fall: 0, gone: 0, cover: 0, hold: 1, slip: 0, open: 0 }; let seed = 1, size, at = 0, held = false;
-  // Where the name lies, and on a narrow screen the line under it, the print is carbon.
-  const words = [...hero.querySelectorAll('h1, .lead')], quiet = (all, cell) => { const top = box.getBoundingClientRect().top, r = words.map((el) => el.getBoundingClientRect()), low = r[1].top > r[0].top ? Math.max(r[0].bottom, r[1].bottom) + 10 : r[0].bottom; return [(all - (low - top)) / cell, (all - (r[0].top - top)) / cell].map(Math.round); };
-  // The mask is as large as the shape of the window allows, with both eyes above the name.
-  const measure = () => { const W = box.clientWidth, H = box.clientHeight, tail = css(box, '--tail'), { cell, ...cut } = cells(print, W, H + tail), fit = css(box, '--fit'), name = words[0].getBoundingClientRect(), top = box.getBoundingClientRect().top, under = name.top - top - css(box, '--eye') / 100 * H - 6, zoom = fit ? Math.max(1.1, Math.min(fit * W * 2.37, under / .063) / H) : Math.min(css(box, '--zoom'), css(box, '--wide') * W / H); cells(front, W, H + tail); size = { ...cut, tail: Math.round(tail / cell), zoom, melt: css(box, '--melt'), hush: quiet(H + tail, cell), bleed: fit ? .9 : .6, stop: fit ? Math.round((H + tail - (name.bottom - top)) / cell) + 2 : 0, at: [css(box, '--at') / 100, 1 - css(box, '--eye') / 100 - .1028 * zoom] }; };
-  // Where the middle of the mask is on the screen for this pose, so that the frame stays on it.
-  const frame = () => { const c = Math.cos(now.yaw), s = Math.sin(now.yaw), a = Math.cos(now.pitch), b = Math.sin(now.pitch), side = (x) => (c * x - s * .72) / (5.6 - a * (s * x + c * .72)) / .4, k = size.zoom * box.clientHeight / 2; box.style.setProperty('--fx', `${Math.round((side(-.8) + side(.8)) / 2 * k)}px`); box.style.setProperty('--fy', `${Math.round((.2065 - (a * .1 - b * c + .28) / (5.6 - c) / .4) * k)}px`); };
-  // While the screen holds, the figure becomes lines that run over the name. Then those in front of the name let go, the mask forms again, and the name stands clean before the lines behind it. On a phone they end above the line under the name and the buttons, so both can be used all the time. Where nothing holds, all lines run off while the screen leaves.
-  const goal = () => {
-    const p = still.matches ? 0 : held ? at : share(scrollY / hero.offsetHeight), over = innerWidth < 700 ? .5 : .72, pose = { yaw: look.yaw, pitch: look.pitch };
-    if (held) return { ...pose, melt: size.melt + (1 - size.melt) * share(p / .4) - .5 * share((p - .44) / .2), run: p * 520, reach: .14 + .86 * share(p / .3), fall: share((p - .38) / .28), gone: 0, cover: over * share(p / .22), hold: 1 };
-    return { ...pose, melt: size.melt + (1 - size.melt) * share(p * 1.15), run: p * 260, reach: .14 + .86 * share(p * 1.7), fall: share((p - .52) / .42), gone: share((p - .52) / .42), cover: over * share(p * 2.4), hold: 1 - share(p * 5) };
-  };
-  const wake = loop((ms) => {
-    if (!one.ready) return false; const far = near(now, goal(), ms, 130);
-    now.slip = Math.max(0, now.slip - ms / 280); now.open = Math.min(1, now.open + ms / 900);
-    // First the lines alone, for the layer in front of the words. Then the figure with all its lines, behind them.
-    const over = front.getContext('2d'), empty = now.fall > .999; if (!empty) one.draw({ ...size, ...now, seed, only: 2, hush: [0, 0], stop: size.stop * now.hold }); if (front.width !== size.width || front.height !== size.height) { front.width = size.width; front.height = size.height; } over.clearRect(0, 0, size.width, size.height); if (!empty) over.drawImage(print, 0, 0);
-    one.draw({ ...size, ...now, seed, cover: 1, fall: now.gone }); frame();
-    return far > .002 || now.slip > 0 || now.open < 1;
-  });
-  // The head turns to the pointer, and for the keyboard to the project that has the focus.
-  const aim = (x, y) => { if (still.matches) return; const r = box.getBoundingClientRect(); look.yaw = limit((r.left + r.width * size.at[0] - x) / innerWidth * 1.15, .6); look.pitch = limit((y - r.top - r.height * .32) / innerHeight * .5, .3); wake(); };
-  hero.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim(e.clientX, e.clientY); }, { passive: true });
-  hero.addEventListener('focusin', (e) => { const r = e.target.getBoundingClientRect(); if (e.target.matches(':focus-visible')) aim(r.left + r.width / 2, r.top); });
-  hero.addEventListener('focusout', () => { Object.assign(look, rest); wake(); });
-  print.addEventListener('webglcontextlost', () => box.classList.add('flat'));
-  // On most computers the diver is ready before anybody misses him. Where that takes longer, the still picture stands in his place, and then he arrives as always.
-  const late = setTimeout(() => box.classList.add('flat'), 700); appear = (works = true) => { clearTimeout(late); box.classList.toggle('flat', !works); if (works) wake(); else first.classList.add('still'); };
-  hero.addEventListener('pointerleave', () => { Object.assign(look, rest); wake(); });
-  hero.addEventListener('pick', (e) => { one.sign(e.detail); now.slip = still.matches ? 0 : 1; seed += 1.7; wake(); });
-  addEventListener('scroll', () => { if (!still.matches && !held && scrollY < hero.offsetHeight + 300) wake(); }, { passive: true });
-  hold(first, (p, enter, stands) => { at = p; held = stands; wake(); }, { pace: 1.1, stops: [0, .68] });
-  still.addEventListener('change', wake); const sizes = new ResizeObserver(() => { measure(); wake(); }); for (const e of [box, ...words]) sizes.observe(e); document.fonts.ready.then(() => { measure(); wake(); }); measure(); wake();
-} else { box.classList.add('flat'); first.classList.add('still'); }
+// The mask and shoulders share a print. Only the falling strands pass in front of the name.
+const first = document.querySelector('.first'), hero = first.querySelector('[data-map]');
+const box = hero.querySelector('.diver'), canvas = box.querySelector('canvas'), track = box.querySelector('.track');
+const front = hero.querySelector('.drip'), overlay = front.getContext('2d');
+const words = [...hero.querySelectorAll('h1, .lead, .map-nodes')];
+const hush = [0, 0], clear = [0, 0];
+let opened, progress = 0, held = false, restMelt, scale, stop, height, lastYaw, lastPitch;
+
+function measure(pose) {
+  const W = box.clientWidth, H = box.clientHeight, top = box.getBoundingClientRect().top;
+  height = H;
+  const [name, lead, links] = words.map((el) => el.getBoundingClientRect());
+  const fit = css(box, '--fit'), room = name.top - top - 8;
+  // Leave space below the visor for a downward glance when the links stack under the title.
+  const span = fit ? Math.min(fit * W * 2.37, room / .36) : Math.min(css(box, '--zoom') * H, css(box, '--wide') * W);
+  const zoom = span / H;
+  const eye = Math.min(css(box, '--eye') / 100, fit ? (room - .19 * span) / H : 1);
+  pose.stacked = !!fit;
+  const { cell, width, height: rows } = cells(canvas, W, H);
+  const low = lead.top > name.top ? links.bottom + 10 : name.bottom;
+  // Reserve the foot of the poster for hanging lines, without shifting the eyes or extending the page.
+  const tail = Math.round(Math.max(0, Math.min(H * .16, H + top - low)) / cell);
+  const body = rows - tail;
+  scale = zoom * H / 2;
+  restMelt = css(box, '--melt');
+  hush[0] = Math.round((H + top - low) / cell);
+  hush[1] = Math.round((H + top - name.top) / cell);
+  stop = fit ? Math.round((H + top - name.bottom) / cell) + 2 : 0;
+  pose.width = width;
+  pose.height = rows;
+  pose.tail = tail;
+  pose.zoom = zoom * rows / body;
+  pose.at = [css(box, '--at') / 100, 1 - (eye + .1028 * zoom) * rows / body];
+  pose.bleed = fit ? .9 : .6;
+  if (front.width !== width) front.width = width;
+  if (front.height !== rows) front.height = rows;
+  overlay.globalCompositeOperation = 'copy';
+  front.style.width = canvas.style.width;
+  front.style.height = canvas.style.height;
+  lastYaw = undefined;
+}
+
+// Project the two edges of the visor into the same frame as the shader.
+function follow(yaw, pitch) {
+  if (yaw === lastYaw && pitch === lastPitch) return;
+  lastYaw = yaw;
+  lastPitch = pitch;
+  const c = Math.cos(yaw), s = Math.sin(yaw), a = Math.cos(pitch), b = Math.sin(pitch);
+  const side = (x) => (c * x - s * .72) / (5.6 - a * (s * x + c * .72)) / .4;
+  const x = (side(-.8) + side(.8)) / 2;
+  const y = .2065 - (a * .1 - b * c + .28) / (5.6 - c) / .4;
+  track.style.translate = Math.round(x * scale) + 'px ' + Math.round(y * scale) + 'px';
+}
+
+function drawHero(ink, pose, time) {
+  opened ??= time;
+  const p = still.matches ? 0 : held ? progress : share(scrollY / height);
+  const cover = (pose.stacked ? .22 : .36) * share(p / (held ? .22 : .42));
+  const fall = held ? share((p - .38) / .28) : share((p - .52) / .42);
+  pose.open = still.matches ? 1 : share((time - opened) / 900);
+  pose.melt = restMelt + (1 - restMelt) * share(held ? p / .4 : p * 1.15);
+  if (held) pose.melt -= .5 * share((p - .44) / .2);
+  pose.run = p * (held ? 520 : 260);
+  pose.reach = .14 + .86 * share(held ? p / .3 : p * 1.7);
+  if (cover >= .01 && fall < 1) {
+    pose.only = 2;
+    pose.hush = clear;
+    pose.cover = cover;
+    pose.fall = fall;
+    pose.stop = stop;
+    ink.draw(pose);
+    overlay.drawImage(canvas, 0, 0);
+    if (front.hidden) front.hidden = false;
+  } else if (!front.hidden) front.hidden = true;
+  pose.only = 0;
+  pose.hush = hush;
+  pose.cover = 1;
+  pose.fall = held ? 0 : fall;
+  ink.draw(pose);
+  follow(pose.yaw, pose.pitch);
+  return pose.open < 1;
+}
+
+const breathing = hero.querySelector('.breath');
+const wakeHero = portrait(box, {
+  pose: {}, watch: watchHero, pointer: hero, observe: words, measure, draw: drawHero,
+  display(ready) {
+    box.classList.toggle('flat', !ready);
+    first.classList.toggle('still', !ready);
+    breathing.hidden = !ready;
+    if (!ready) front.hidden = true;
+  }
+});
+breathing.addEventListener('click', () => {
+  const paused = document.body.classList.toggle('paused');
+  breathing.title = paused ? 'Resume breathing' : 'Pause breathing';
+  breathing.setAttribute('aria-label', breathing.title);
+});
+hold(first, (p, enter, stands) => {
+  progress = p;
+  held = stands;
+  wakeHero();
+}, { pace: 1.1, own: 1.6, stops: [0, .68] });
+addEventListener('scroll', () => { if (!held && !still.matches) wakeHero(); }, { passive: true });
+glow(document.querySelector('#research'), { height: .08, most: 74 });
 
 // A row of projects holds in a wide window: the marker runs over what each project does, one after another, and then the row rests. When the scroll stops half way, the marker still finishes its words. Where the row does not hold, the style sheet runs the marker.
 const rows = new Map([...document.querySelectorAll('.row, .also')].map((row) => {
@@ -62,11 +130,18 @@ const rows = new Map([...document.querySelectorAll('.row, .also')].map((row) => 
 const marks = [...document.querySelectorAll('.sc-mark')]; let rest = 0, quiet = 0;
 const finish = () => { rest = 0; const left = Math.ceil(quiet - performance.now()); if (left > 0) { rest = setTimeout(finish, left); return; } for (const [mark, ink, runs] of marks.map((mark) => { const ink = css(mark, '--sc-ink'); return [mark, ink, ink > 0 && mark.getBoundingClientRect().top < innerHeight]; })) { if (runs && !mark.classList.contains('done')) mark.style.setProperty('--from', `${ink}%`); mark.classList.toggle('done', runs); } };
 addEventListener('scroll', () => { quiet = performance.now() + 320; rest ||= setTimeout(finish, 320); }, { passive: true });  // one clock runs, however often the scroll calls
-// Three parts come up over a scene that still stands, with dots at their edge. The keyboard can still reach what they cover, and then the page goes back to where that scene stands free. In a low window the first screen holds without its upper end, and for the links up there the page goes to its start.
-for (const [box, next] of [['.first', '.mission'], ['.mission', '.work'], ['.also', '.last']].map((pair) => pair.map((q) => document.querySelector(q)))) {
-  const pin = box.firstElementChild, y = (el) => el.getBoundingClientRect().top; glow(next);
-  box.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) requestAnimationFrame(() => { const top = scrollY + (y(e.target) - y(pin) + (parseFloat(getComputedStyle(pin).top) || 0) < 0 ? y(box) : next.offsetTop - innerHeight - scrollY); if (holds(box) && scrollY > top) scrollTo({ top }); }); });
-}
+// Bring keyboard focus back above the footer as it covers the last list.
+const also = document.querySelector('.also'), last = document.querySelector('.last');
+glow(last);
+also.addEventListener('focusin', (e) => {
+  if (e.target.matches(':focus-visible')) requestAnimationFrame(() => {
+    if (!holds(also)) return;
+    const pin = also.firstElementChild;
+    const above = e.target.getBoundingClientRect().top - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) < 0;
+    const offset = above ? also.getBoundingClientRect().top : last.getBoundingClientRect().top - innerHeight;
+    if (offset < 0) scrollBy({ top: offset });
+  });
+});
 
 // The projects: each symbol is a block. Lines gather into it while it comes into view, and it turns with the scroll and the pointer.
 // A wide poster has its block beside the name, and it may leave on the right. In the others the block stands between the tape and the name.
@@ -97,4 +172,4 @@ if (block) {
 } else work.classList.add('flat');
 
 // Another size of the window, for example of a turned phone, gives the page another length. The reader stays at the same place of the same part.
-stay(document.querySelectorAll('.first, .mission, .work, .row, .decide, .also, .last'));
+stay(document.querySelectorAll('.first, #research, #security, #blood, .mission, #models, .work, .row, .also, .last'));

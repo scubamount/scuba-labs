@@ -1,0 +1,70 @@
+<p class="intro">On {{sample}} claims, {{smallModel}} returned {{fewerErrors}} fewer wrong answers with Scuba Decide. It also returned {{fewerRight}} fewer correct ones and left {{reviews}} for review.</p>
+<p>We counted saved predictions. We didn’t run the models again or ask people to resolve the cases sent for review.</p>
+<div class="sources"><a class="sc-button route jump" href="#examples">Inspect a decision</a><a class="route jump" href="#recount">Reproduce the table</a></div>
+
+<h2>What changed?</h2>
+<p>Each model saw the same source sentence and claim. The question was “{{question}}” The baseline answered yes or no every time. Scuba Decide used separate cutoffs for yes and no. It could also leave the pair for review.</p>
+{{results}}
+<p>Each row totals {{sample}}. “Wrong” counts only answers that the model returned. We count a request for review separately, never as a correct answer.</p>
+
+<h2>Where the difference came from</h2>
+<p>Of the {{initialErrors}} errors {{smallModel}} made on its own, {{deferredErrors}} went to review and {{corrected}} became correct answers. The rule also sent {{deferredRight}} correct answers to review and changed {{broken}} right answer to a wrong one.</p>
+<p>For {{largeModel}}, the rule sent {{largeDeferredErrors}} wrong and {{largeDeferredRight}} right answers to review. Among the remaining answers, {{largeCorrected}} changed from wrong to right and {{largeBroken}} from right to wrong.</p>
+
+<h2>Which mistakes got through?</h2>
+<p>A wrong yes accepts a claim the source doesn’t support. A wrong no rejects a claim the source does support. The two kinds of error may have very different costs.</p>
+{{errors}}
+
+<section id="examples" class="examples" aria-labelledby="example-heading">
+  <h2 id="example-heading">Read the evidence</h2>
+  <div class="chooser" hidden>
+    <label>Model<select id="model"><option>{{smallModel}}</option><option>{{largeModel}}</option></select></label>
+    <label>Decision<select id="subset">
+      <option value="all">All pairs</option>
+      <option value="right">Correct with Decide</option>
+      <option value="wrong">Wrong with Decide</option>
+      <option value="review">Sent for review</option>
+      <option value="fixed">Wrong to right</option>
+      <option value="broken">Right to wrong</option>
+      <option value="miss">Still wrong</option>
+      <option value="accepted">Wrong yes</option>
+      <option value="rejected">Wrong no</option>
+    </select></label>
+    <div class="stepper"><button type="button" id="prev">Previous</button><output for="model subset" id="position"></output><button type="button" id="next">Next</button></div>
+  </div>
+  <div class="observation" aria-live="polite" aria-atomic="true">
+    <p class="sc-mono" id="pair">Pair {{pairNumber}} of {{sample}} · {{smallModel}}</p>
+    <dl class="pair-text">
+      <div><dt>Source</dt><dd>{{premise}}</dd></div>
+      <div><dt>Claim</dt><dd>{{claim}}</dd></div>
+    </dl>
+    <dl class="pair-verdict">
+      <div><dt>Label</dt><dd>{{gold}}</dd></div>
+      <div><dt>Alone</dt><dd>{{alone}}</dd></div>
+      <div><dt>With Decide</dt><dd>{{decision}}</dd></div>
+    </dl>
+  </div>
+  <p>Pair numbers follow the order in <code>decide.json</code>, starting at 1. The label comes from the dataset, not a reviewer in this study.</p>
+</section>
+
+<h2 id="recount">Reproduce the table</h2>
+<p>Save both files in one folder. Run the command from that folder with Python 3. The script checks the data fingerprint before counting. It uses the standard library and works offline.</p>
+<div class="downloads">
+  <a href="{{edition}}decide.json" download>Saved answers <span>decide.json</span></a>
+  <a href="{{edition}}recount.py" download>Counting script <span>recount.py</span></a>
+</div>
+<pre><code>python3 recount.py</code></pre>
+<p>Compare the four rows with both tables. The last two columns split the wrong answers into yes and no. The script also counts answers that changed or went to review. In the file, <code>alone</code> is the baseline, <code>said</code> is the decision, and <code>?</code> means review.</p>
+<details><summary>File fingerprints (SHA-256)</summary><dl class="hashes"><dt>decide.json</dt><dd><code>{{dataHash}}</code></dd><dt>recount.py</dt><dd><code>{{scriptHash}}</code></dd></dl></details>
+
+<h2>How the sample was built</h2>
+<p>The examples come from the validation split of the <a href="{{dataset}}">Stanford Natural Language Inference corpus</a> (Bowman, Angeli, Potts and Manning, 2015). The authors of the example set filtered the draw by topic and used one pair per source sentence. Entailment became yes. Neutral and contradiction both became no.</p>
+<p>We set cutoffs on {{smallExamples}} other examples for {{smallModel}} and the first {{largeExamples}} of those for {{largeModel}}. The two models had different calibration budgets. The <a href="{{study:decide}}">sampling and measurement notes</a> describe the selection, prompt and model setup. The download does not include the calibration scores, so you can check the decisions but cannot fit the cutoffs from this file.</p>
+<p>The <a href="{{study:predictions}}">saved file</a> adds scores and decisions to the adapted pairs. It carries the <a href="{{dataLicense}}">CC BY-SA 4.0 license</a>. The recount script uses <a href="/licenses/LICENSE.txt">Apache 2.0</a>. See <a href="/licenses/NOTICE.txt">credits and notices</a>.</p>
+
+<h2>What this comparison leaves open</h2>
+<p>Answering everything is only one baseline. We didn’t test which rule makes the fewest mistakes at a fixed review budget here. The sample is small and filtered. We can’t infer how much time a person would save or how the results would change on a new task.</p>
+
+<h2 id="history">Version and corrections</h2>
+<p>{{date}} · Version {{version}}. First recount of these saved answers. This note has not been independently replicated or peer reviewed.</p>
+<p>To report a discrepancy, <a href="mailto:{{contact}}?subject=Answer%20or%20review%20v{{version}}">email the lab</a> with the version and pair number or the output you saw. See <a href="/publishing/#corrections">how we correct a result</a>.</p>

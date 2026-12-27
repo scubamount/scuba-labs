@@ -204,6 +204,36 @@ main>.flags{padding-left:calc(var(--sc-gutter) + 24px)}
 @keyframes hoist{from{clip-path:inset(0 0 100%);translate:0 28px}}
 .keys .done b{color:var(--sc-accent)}
 .keys .done .dash{fill:var(--sc-accent)}
+#morse,#pictures,#model-cards{scroll-margin-top:var(--top)}
+.initial{margin-top:clamp(28px,3vw,48px);border-top:1px solid var(--sc-rule)}
+.byline,.placement,.send,.signals,.proofs{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
+.byline{justify-content:space-between;margin-top:12px}
+.byline>label,.proofs label{color:var(--sc-muted);font-size:16px}
+.placement label,.signals a{display:flex;align-items:center;min-height:var(--sc-hit);font-weight:650;letter-spacing:-.015em}
+.placement input{position:absolute;width:1px;height:1px;opacity:0}
+.placement label:has(:checked){color:var(--sc-accent);text-decoration:underline;text-underline-offset:5px}
+.typecase{container-type:inline-size;position:relative;display:grid;align-items:center;height:clamp(100px,15vw,230px);margin:10px 0 20px}
+.typecase input,.imprint{font-size:min(var(--fit),var(--sc-display-size))}
+.typecase input{width:100%;min-width:0;height:100%;min-height:var(--sc-hit);border:0;background:none;letter-spacing:-.035em;line-height:1;font-weight:750;text-transform:uppercase;caret-color:var(--sc-accent);padding:0 0 0 var(--indent);cursor:text}
+.imprint{position:absolute;pointer-events:none;display:flex;align-items:center}
+.imprint svg{width:auto;height:.15em}
+.imprint:empty{display:none}
+[data-place=under] .imprint{top:calc(50% + .42em);left:var(--left)}
+[data-place=under] .imprint svg{height:calc(var(--unit)*2)}
+[data-place=beside] .imprint{left:0;top:50%;translate:0 -50%}
+[data-place=rule] .imprint{left:0;right:0;bottom:0;gap:16px}
+[data-place=rule] .imprint::after{content:"";height:1px;background:var(--sc-divider);flex:1}
+.send{min-height:var(--sc-hit);gap:12px 16px}
+.reading{display:flex;gap:16px;align-items:center;margin-right:auto}
+.send output{font-weight:650;font-size:clamp(18px,1.8vw,28px);letter-spacing:-.02em}
+.telegraph svg{width:auto;height:clamp(15px,1.6vw,24px)}
+.telegraph:empty{display:none}
+.send button:disabled{background:none;border-color:var(--sc-rule);color:var(--sc-muted);cursor:default}
+.initial .note{margin-top:18px}
+.signals{border-block:1px solid var(--sc-rule);margin:32px 0 clamp(40px,5vw,80px);padding:10px 0;justify-content:space-between}
+.signals a{gap:12px;text-decoration:underline;text-underline-offset:4px;font-size:clamp(18px,2.1vw,30px)}
+.signals .dash{fill:var(--sc-accent);width:calc(var(--n)*.16em);height:.32em}
+@media(hover:hover){.placement label:hover,.signals a:hover{color:var(--sc-accent)}}
 .morse{display:grid;gap:clamp(12px,1.6vw,24px);margin-top:32px}
 .morse p{display:flex}
 .morse span{flex:var(--n) 1 0}.morse i{flex:3 1 0}
@@ -213,7 +243,8 @@ main>.flags{padding-left:calc(var(--sc-gutter) + 24px)}
 .morse.sent .dash{clip-path:inset(0);transition:clip-path var(--sc-motion-fast) linear calc(var(--i)*26ms)}
 
 /* The drip */
-main>.drip{padding:0;height:230svh}
+main>.drip{padding:0}
+.drip .track{height:230svh}
 .hold{position:sticky;top:0;height:100svh;overflow:hidden}
 .drip .hold{display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:640px}
 .stage{position:relative;overflow:hidden;cursor:ns-resize}
@@ -244,7 +275,13 @@ main>.drip{padding:0;height:230svh}
 .pull label:has(:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
 /* The block covers the last row of cells, where a line that has let go leaves a dash. */
 .code{position:relative;margin-top:-3px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:24px;background:var(--sc-surface);padding:16px var(--edge) 16px var(--sc-gutter)}
-.code>div{display:grid;justify-items:end;gap:4px}
+.code .controls{grid-column:2;grid-row:1;display:grid;justify-items:end;gap:4px}
+.poses{display:flex;gap:12px}
+.poses button{min-width:var(--sc-hit);min-height:var(--sc-hit);text-align:center;font-weight:650}
+.poses button[aria-pressed=true]{color:var(--sc-accent);text-decoration:underline;text-underline-offset:4px}
+.drip-guide{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:24px var(--edge) 32px var(--sc-gutter);color:var(--sc-muted)}
+.drip-guide p{max-width:60ch}
+.drip-guide b{color:var(--sc-text);font-weight:600}
 .code pre{align-content:center;min-height:9em;font-size:13px;line-height:1.5;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .code code{font-size:inherit;line-height:inherit;letter-spacing:inherit}
 .code b{font-weight:500;color:var(--sc-accent)}
@@ -365,12 +402,29 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
 .steps li{flex:var(--s) 1 0;min-width:0}
 .steps i{display:block;aspect-ratio:1;background:var(--sc-text)}
 .steps b{display:block;white-space:nowrap;margin-top:12px;font-size:19px;font-weight:650;letter-spacing:-.02em;line-height:1}
-.reel{position:relative;display:grid;gap:12px;margin:0 calc(var(--right)*-1) calc(var(--top)*-1) calc(var(--sc-gutter)*-1);padding-bottom:12px;background:var(--sc-canvas)}
+.reel{--print:min(90%,92svh,960px);position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-color:var(--sc-accent) var(--sc-surface);scrollbar-width:thin;gap:12px;margin:0 calc(var(--right)*-1) calc(var(--top)*-1) calc(var(--sc-gutter)*-1);padding-bottom:12px;background:var(--sc-canvas)}
 .layout h3{margin-top:clamp(32px,4.4vw,64px)}
+.model-plate{display:grid;gap:24px}
+.plate-fields{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr) 116px;gap:16px}
+.plate-fields label{display:grid;gap:8px;min-width:0;font-size:16px;color:var(--sc-muted)}
+.plate-fields :is(select,input){width:100%;min-width:0;height:var(--sc-hit);padding-inline:12px;font:600 17px var(--sc-font-sans);color:var(--sc-text);background:var(--sc-canvas);border:1px solid var(--sc-divider);border-radius:0}
+.plate-fields input:invalid{border-color:var(--sc-accent)}
+/* The page's antialiasing changes the exported glyph edges. Match the batch printer. */
+.model-plate canvas{width:100%;height:auto;image-rendering:auto;-webkit-font-smoothing:auto}
+.plate-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.plate-actions .note{margin-right:auto}
+.model-plate:invalid .note{color:var(--sc-accent)}
+.plate-actions button:disabled{color:var(--sc-muted);border-color:var(--sc-rule);background:none;cursor:default}
+@media(max-width:940px){.plate-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plate-actions .note{width:100%}}
+@media(max-width:570px){.plate-fields{grid-template-columns:minmax(0,1fr) 104px;gap:12px}.plate-fields label:nth-child(-n+2){grid-column:1/-1}.plate-fields :is(select,input){padding-inline:8px;font-size:16px}.plate-actions button{padding-inline:12px;font-size:15px}}
+.proofs{gap:12px}
+.proofs label{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-right:auto}
+.proofs select{max-width:100%;min-height:var(--sc-hit);padding:0 28px 0 12px;font:650 18px var(--sc-font-sans);color:var(--sc-text);background:var(--sc-canvas);border:1px solid var(--sc-divider);border-radius:0}
 .layout .line{margin-top:-16px}.layout .line+.line{margin-top:-24px;color:var(--sc-muted)}
-.reel>div{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none}
-.reel img{flex:none;width:auto;height:clamp(180px,41svh,440px)}
-.reel .header img{height:clamp(120px,25svh,270px)}
+.reel>div{display:grid;gap:12px;flex:none;width:var(--print);scroll-snap-align:center}
+.reel>div:first-child{margin-left:calc((100% - var(--print))/2)}
+.reel>div:last-child{margin-right:calc((100% - var(--print))/2)}
+.reel img{display:block;width:100%;height:auto}
 .reel:focus-visible{outline-offset:-3px;z-index:1}
 
 /* Right and wrong */
@@ -474,7 +528,7 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
 @media(max-height:767px) and (min-aspect-ratio:1/1){.from{display:flex;flex-wrap:nowrap;gap:0 20px;width:max-content}}
 /* A short window: nothing is pinned, because it would not fit. */
 @media(max-height:639px){
-  main>.drip,main>.blocks{height:auto}
+  .drip .track,main>.blocks{height:auto}
   .drip .hold,.blocks .hold{position:relative;height:auto;overflow:hidden}
   .stage{height:560px}
 }
@@ -545,8 +599,17 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
   .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:16px 8px;margin-top:32px}
   .keys .dash,.spell .dash{height:10px}
   .morse{margin-top:32px}
+  .placement{gap:0 14px;font-size:15px}
+  .byline>label{order:1;margin-top:8px}
+  .send{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px 12px}
+  .send .sc-button,.proofs .sc-button{font-size:15px;padding-inline:12px}
+  .reading{grid-column:1/-1;gap:12px}
+  .signals{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .signals a{gap:8px;font-size:17px}
+  .proofs label{width:100%}
+  .proofs select{flex:1;min-width:0;padding-right:4px}
 
-  main>.drip{height:auto}
+  .drip .track{height:auto}
   .drip .hold{position:static;display:block;height:auto}
   .stage{height:86svh;min-height:660px}
   .stage .head{top:22px}
@@ -555,9 +618,11 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
   .pull label{width:44px}
   .pull b{font-size:14px}
   .pull span::before{width:12px}
-  .code{display:block;padding-block:24px}
+  .code{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-block:12px 24px}
   .code pre{min-height:16.5em}
-  .code>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:12px}
+  .code .controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}
+  .poses{justify-content:space-between;flex:1 0 100%}
+  .drip-guide{grid-template-columns:1fr;gap:12px}
 
   .pick{display:grid;grid-template-columns:1fr 1fr}
   .sizes li:is(:nth-child(3),:nth-child(4)){display:none}
@@ -582,7 +647,6 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
   .icons{grid-template-columns:repeat(7,minmax(0,1fr))}
   .parts{grid-template-columns:minmax(0,1fr)}
   .parts{--z:3px}
-  .reel img{height:250px}.reel .header img{height:150px}
 
   .rules h2 span{display:block;width:max-content}
   .cases{grid-template-columns:1fr}
@@ -603,14 +667,16 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
 /* With less motion nothing is pinned, and everything shows its end. No transition at all, because letters() reads a size in the moment it is set. */
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important}
-  main>.drip,main>.blocks{height:auto}
+  .send .trace{display:none}
+  .send .sc-button{grid-column:1/-1;justify-self:start}
+  .drip .track,main>.blocks{height:auto}
   .drip .hold,.blocks .hold{position:relative}
 }
 /* Without WebGL the crew is there as a still print, away from the words. */
 .flat .sheet::before,.flat .figure{background:url("crew-dark.png") 50% 0/auto 100% no-repeat;image-rendering:pixelated}
 .flat .sheet::before{content:"";position:absolute;inset:0 0 38%}.flat .figure{left:46%}
 .flat .sheet canvas,.flat .figure canvas,.flat .size,.flat .sheet::after,.flat .grip,.flat .split,.flat .ramp{display:none}
-.flat main>:is(.drip,.blocks),main>.still{height:auto}
+.flat .drip .track,.flat main>.blocks,main>.still{height:auto}
 /* Without scripts only the first parts and the last screen have something to show. */
 @media(scripting:none){main>section:nth-child(n+4),.weights,.touch,.touch~*,.pairs,.how button{display:none}}
 /* High contrast: the pictures go away, and what people read and press stays. */
@@ -623,6 +689,7 @@ main>.layout{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:e
   .up .squares svg{visibility:visible}
   .squares svg,.pick label:not(:has(:checked)) svg,.icons svg{stroke:CanvasText}
   .dash{fill:CanvasText}
+  .signals .dash,.imprint svg,.telegraph svg{fill:CanvasText}
   .fields li,.pairs li,.tones button,.mast,.mast a>span,.hoist,.tape,.spell svg,.keys svg,.locks div,.hit b,.rings i{forced-color-adjust:none}
   .steps i,.curve i,.lanes i::before,.touch i::before,.pull span::before,.disc{forced-color-adjust:none;background:CanvasText}
   .order .on{forced-color-adjust:none;background:CanvasText;color:Canvas}

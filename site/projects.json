@@ -1,9 +1,71 @@
 {
   "url": "https://scubalabs.pages.dev/",
-  "title": "Scuba Labs: open source tools to empower agents",
-  "description": "Scuba Labs is an independent AI lab. We study how models learn and decide, and how agents get work done. What we find goes into open source.",
+  "title": "Scuba Labs | AI and software security research",
+  "description": "Independent research in AI and software security. We train models, study how they make decisions and analyze software vulnerabilities.",
   "source": "https://github.com/scubamount/scuba-labs",
-  "github": "https://github.com/scubamount",
+  "github": "https://github.com/scubalabs",
+  "studies": {
+    "decide": "https://github.com/scubamount/scuba-decide/blob/46e2843dcfacd8e4c41a98c5adc56aca388ecde0/examples/README.md",
+    "predictions": "https://github.com/scubamount/scuba-labs/blob/092f58d91e44561425340b6820ae9be05fc12c4d/site/decide.json",
+    "search": "https://github.com/scubamount/scuba-research/blob/6c7b7b7e8b356a2ae60246d34b35bcfa9639de3f/bench/RESULT.md",
+    "cite": "https://github.com/scubamount/scuba-cite/blob/78693c77532d3254e4622dabf1cafc77ec5b9e91/bench/RESULT.md",
+    "filter": "https://github.com/scubamount/scuba-filter/blob/dffe4507ece5aa6cf20982aab14525e5879b3344/README.md#what-claude-reads",
+    "blood": "https://github.com/anomalyco/blood/releases/tag/v0.0.23",
+    "inflightSource": "https://github.com/scubamount/agent-inflight/tree/4e8d582ad92aaa3131a62e6965218223b0e00a45",
+    "inflightBuild": "https://github.com/scubamount/agent-inflight/blob/4e8d582ad92aaa3131a62e6965218223b0e00a45/blood/README.md#build-and-install",
+    "inflightBench": "https://github.com/scubamount/agent-inflight/blob/4e8d582ad92aaa3131a62e6965218223b0e00a45/blood/compare.py",
+    "linkRoutes": "https://github.com/scubamount/scubadive/blob/4e8ede91e7f07993ece17803e6f76a41a6618c45/blood/README.md#speed-and-safety"
+  },
+  "pages": {
+    "answer-or-review": {
+      "path": "/research/answer-or-review/",
+      "title": "When should a model ask for help?",
+      "description": "Recount 200 saved claim checks. See which errors went to review, which answers changed and what the comparison leaves open.",
+      "date": "2026-12-26",
+      "version": 1
+    },
+    "blood": {
+      "path": "/research/blood/",
+      "title": "Where does Blood save time?",
+      "description": "Compare 14 paired Inflight timings, check the medians in Blood and see which Scubadive Link route ran slower than Rust.",
+      "date": "2026-12-26",
+      "version": 1
+    },
+    "security": {
+      "path": "/security/",
+      "title": "Security reports",
+      "description": "Compare what Claude Code sent in five tests with Scuba Filter on and off. See how we distinguish scanner warnings from confirmed issues.",
+      "date": "2026-12-26"
+    },
+    "publishing": {
+      "path": "/publishing/",
+      "title": "How we publish",
+      "description": "How Scuba Labs reports results, releases software and models, and corrects the research record.",
+      "date": "2026-12-26"
+    },
+    "privacy": {
+      "path": "/privacy/",
+      "title": "Privacy policy",
+      "description": "How this site delivers pages, what happens when you contact Scuba Labs and how to make a privacy request.",
+      "date": "2026-12-26"
+    },
+    "terms": {
+      "path": "/terms/",
+      "title": "Site terms",
+      "description": "Terms of use for the Scuba Labs site and where to find licenses for software, datasets, models, fonts and artwork.",
+      "date": "2026-12-26"
+    }
+  },
+  "policies": {
+    "cloudflare": "https://www.cloudflare.com/privacypolicy/",
+    "google": "https://policies.google.com/privacy"
+  },
+  "topics": {
+    "scuba-decide": ["Check an AI answer", "#research"],
+    "scuba-filter": ["Can AI see your keys?", "#security"],
+    "agent-inflight": ["Resume a coding task", "#agent-inflight"],
+    "scubadive": ["Give AI a desktop", "#scubadive"]
+  },
   "models": "https://huggingface.co/SCUBALABS",
   "contact": "scubamount@gmail.com",
   "mission": {
@@ -16,8 +78,15 @@
       ["uses a computer.", "scuba-os"],
       ["proves its work.", "scuba-replay"]
     ],
-    "end": ["Then we build.", "What we find goes into open source."]
+    "end": ["Then we build.", "We share selected tools and models. Each release has its own license."]
   },
+  "tasks": [
+    ["Resume a coding session", "agent-inflight"],
+    ["Give an agent a desktop", "scubadive"],
+    ["Mask keys in file reads", "scuba-filter"],
+    ["Check a citation", "scuba-cite"],
+    ["Verify a code fix", "scuba-replay"]
+  ],
   "groups": [
     {
       "id": "agents",
@@ -41,8 +110,7 @@
     },
     {
       "id": "decisions",
-      "name": "Pick a model.",
-      "line": "Every tool here that needs a language model works with the one you pick.",
+      "name": "Claim verification",
       "projects": [
         "scuba-decide"
       ],
@@ -64,11 +132,11 @@
   "projects": {
     "scuba-os": {
       "kind": "Virtual machine",
-      "line": "A real Linux computer for your AI agent to work in, break and put back in milliseconds.",
-      "mark": "A real Linux computer",
+      "line": "Give your agent a Linux computer. Restore its memory and disk from a snapshot.",
+      "mark": "Restore its memory and disk",
       "links": [
         [
-          "Site",
+          "Try the OS",
           "https://scubaos.pages.dev/"
         ],
         [
@@ -88,7 +156,7 @@
       "mark": "mouse and keyboard",
       "links": [
         [
-          "Site",
+          "See demos",
           "https://scubamount.github.io/scubadive/"
         ],
         [
@@ -108,7 +176,7 @@
       "mark": "picks up the same task",
       "links": [
         [
-          "Site",
+          "See handoff",
           "https://scubamount.github.io/agent-inflight/"
         ],
         [
@@ -135,8 +203,8 @@
     },
     "scuba-filter": {
       "kind": "Key filter",
-      "line": "Takes keys and tokens out of tool output before your agent reads it.",
-      "mark": "Takes keys and tokens out",
+      "line": "Masks recognized keys in successful Claude Code tool results. Failed calls can still expose them.",
+      "mark": "Masks recognized keys",
       "links": [
         [
           "Source",
@@ -146,8 +214,8 @@
     },
     "scuba-research": {
       "kind": "Research tool",
-      "line": "Searches open databases for your agent and tells it when nothing new turns up.",
-      "mark": "Searches open databases",
+      "line": "Searches six databases and saves sources. Suggests when to stop as results repeat or a limit is reached.",
+      "mark": "saves sources",
       "links": [
         [
           "Source",
@@ -157,8 +225,8 @@
     },
     "scuba-cite": {
       "kind": "Citation check",
-      "line": "Finds the wrong numbers, names and sources in your agent’s report.",
-      "mark": "Finds the wrong numbers",
+      "line": "Flags possible mismatches between a report and the sources it cites.",
+      "mark": "Flags possible mismatches",
       "links": [
         [
           "Source",
@@ -168,8 +236,8 @@
     },
     "model-mesh": {
       "kind": "Model router",
-      "line": "One local address for hosted models. When one fails, the next one answers.",
-      "mark": "the next one answers",
+      "line": "Routes requests to hosted models. Use an alias to try another model if the first fails.",
+      "mark": "try another model",
       "links": [
         [
           "Source",
@@ -190,7 +258,7 @@
     },
     "scuba-decide": {
       "kind": "Decision tool",
-      "line": "Gets a yes or a no from an AI model, and asks you when the model is guessing.",
+      "line": "Uses labeled examples to choose which model answers to return and which to flag for review.",
       "links": [
         [
           "Source",
@@ -200,7 +268,7 @@
     },
     "scuba-tank": {
       "kind": "Model server",
-      "line": "Runs a local model for your agents, and gives the card back to your games.",
+      "line": "Runs a local model on demand. In auto mode, it unloads the model when it detects a game.",
       "mark": "Runs a local model",
       "links": [
         [
@@ -211,8 +279,8 @@
     },
     "dlss-version-toolkit": {
       "kind": "Windows tool",
-      "line": "Keeps DLSS up to date on Windows, with your preset in every game.",
-      "mark": "Keeps DLSS up to date",
+      "line": "Updates DLSS files on Windows and lets you set presets for supported driver profiles.",
+      "mark": "Updates DLSS files",
       "links": [
         [
           "Source",
@@ -227,11 +295,11 @@
     },
     "graphics-card": {
       "kind": "3D model",
-      "line": "Take a graphics card apart in your browser, and watch it heat up.",
+      "line": "Take a graphics card apart in your browser and simulate how it heats up.",
       "mark": "Take a graphics card apart",
       "links": [
         [
-          "Open",
+          "Inspect parts",
           "https://scubamount.github.io/graphics-card/"
         ],
         [

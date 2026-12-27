@@ -1,0 +1,28 @@
+<p class="intro">Scuba Filter kept test keys out of three of the five requests we checked. Keys in attachments and failed commands still went through.</p>
+<div class="sources"><a class="sc-button route jump" href="#filter">Compare five cases</a><a class="route" href="/publishing/#security-reports">Report a security issue</a></div>
+
+<h2 id="filter">What Claude Code sent</h2>
+<p>We compared requests from Claude Code 2.1.348 on macOS with Scuba Filter off and on. We used test API keys. A local server stood in for the model and recorded the requests.</p>
+<table class="results key-trace">
+  <caption>Did Claude Code send the test key?</caption>
+  <thead><tr><th scope="col">Source</th><th scope="col">Without filter</th><th scope="col">With filter</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Text file read</th><td>Yes</td><td>No</td></tr>
+    <tr><th scope="row">Notebook read</th><td>Yes</td><td>No</td></tr>
+    <tr><th scope="row">Search result</th><td>Yes</td><td>No</td></tr>
+  </tbody>
+  <tbody>
+    <tr><th scope="row">File attachment</th><td>Yes</td><td><strong class="flame">Yes</strong></td></tr>
+    <tr><th scope="row">Failed command</th><td>Yes</td><td><strong class="flame">Yes</strong></td></tr>
+  </tbody>
+</table>
+<p>Scuba Filter could change successful tool results. It removed the test key in all three of those cases. The key still appeared in the attachment and the failed command’s output.</p>
+<div class="sources"><a class="route" href="{{study:filter}}">Read the original test report</a></div>
+
+<h2 id="limits">What the test tells us</h2>
+<p>These five observations describe one version and setup. The test measured what reached the local server. It did not measure what a model provider stores or whether another tool or release would behave the same way.</p>
+
+<h2 id="scans">How we report software scans</h2>
+<p>A scanner can flag a dependency by name and version. That warning alone doesn’t establish that a particular application is affected. In a vulnerability report, we distinguish the scanner’s warning from the behavior we confirmed, identify the releases we checked and state whether we verified a fix.</p>
+<p>The Scuba Filter comparison above is a data-handling study, not a vulnerability advisory.</p>
+<div class="sources"><a class="route" href="/publishing/">How we publish and correct results</a></div>

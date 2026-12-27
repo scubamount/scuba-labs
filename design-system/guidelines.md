@@ -43,6 +43,21 @@ The values are in [`tokens.json`](tokens.json) and [`tokens.css`](tokens.css). S
 - Cards have square corners, a 1 px line and 12 px of canvas between them.
 - Everything that you can press is 44 px high or more. A list of names for the mouse may go down to 32 px, and for fingers it is 44 px again. The focus ring is 3 px of Flame on the canvas, and ink on Flame.
 
+## Research and project pages
+
+The lab asks a question. A project answers part of it. Use the [research section](../site/index.html) for a comparison and the project’s own page for instructions. A reader should be able to go from a result to the exact examples and method without running a model.
+
+- **Start with the decision.** “When should a model ask for help?” is a question a reader can test. Give the baseline, the number of cases and the consequence of changing the rule. Put a cost or failure beside the gain.
+- **Keep the table still.** Use Host Grotesk, tabular figures, right-aligned counts and a left-aligned row heading. Group each model with its comparison. Use a rule between groups. Flame calls attention to the cost of review. Label it in words too. On a phone, wrap the model name before shrinking the numbers.
+- **Make the explanation independent of motion.** Pair a source and a claim with the model’s answer before and after the review rule. Show what a referral costs. Let the reader change models without scrolling through a presentation. A saved decision is not live inference.
+- **Separate the lab from its catalog.** Describe the scope of the research first. The work includes designing and training models. A release is one example, not the boundary of the lab. On its card, distinguish original training from adaptation, conversion or quantization. Credit the original authors and link the license. For tools, name the compatible runtime and what the user supplies.
+- **Make the destination clear.** Use a labeled Flame button for the main action. A right arrow opens a page, a down arrow jumps within it, and a diagonal arrow leads to another site. Keep secondary links visible without hover. Name the project or result the link opens.
+- **Keep a route back.** Link a correction to the result it concerns. Send a reproducible bug to the project and a research question to the lab. Use the same project name and mark on the site, in the README and on the model card.
+- **Make a research print from the data.** In the [first note](../site/answer-or-review.html), one square represents one decision, in file order. White is correct, hollow is wrong and Flame went to review. Keep the key and counts beside the print. The [share picture](templates/scuba-labs/answer-or-review.png) uses the same marks. A reader must be able to recover the numbers without seeing the picture.
+- **Give the note room to read.** Use a sentence-case question, the version, date and kind of check, then the outcome and its limit. Keep the contents list beside the text on a wide screen. On a phone, bring the evidence and download links into the first paragraphs. Use the same contact and publication links on every page.
+
+The [project catalog](../site/projects.json) supplies project descriptions and source links. The [manifest](manifest.json) supplies the lab line, display names and marks. When the lab line changes, render its social card again. Review the page at phone and desktop widths, with and without motion.
+
 ## Marks
 
 - Each project has one glyph on a 32-unit grid: 2.5 stroke, square caps, sharp joins.
@@ -69,6 +84,18 @@ Ships and dive boats spell words with flags, one for each letter: checks, crosse
 - Spell a name: the family or the project. Do not make a pattern of random letters.
 - The letters are in [`flags.json`](flags.json). [`flags/`](flags) has each one as an SVG file, and [`tapes/`](tapes) has each project's name, or what `flags` in the manifest says: DLSS for DLSS Version Toolkit.
 
+## Morse initials
+
+A single letter can sign a heading, a link or a rule. In the [live type specimen](index.html#morse), type a name and move its signal. Try **Research** (R: dot dash dot), **Security** (S: three dots) and **Models** (M: two dashes). Trace the signal once to see what takes time. Copy the SVG for a still print.
+
+- **Under the initial.** Keep the letter whole. Draw the signal in Flame under its ink, not under the whole word. Leave enough air for the next line. In a tight heading move it beside the name instead.
+- **Beside the name.** Keep one unit the same width down a list. An E is a single short stroke, a T a long one. Do not stretch both to fill the same box. Keep the full link text, its underline and the focus ring.
+- **In the rule.** Start with the letter, leave a gap, then continue the divider in carbon. Do not let the line touch the last bar. It would change what the signal says.
+- For a project name, skip the separate word “Scuba” and mark the next word. Scuba Cite takes C. Scubadive is one word and takes S. A number or quotation mark before the first letter does not get a signal. If there is no letter from A to Z, leave it out.
+- A single print gets one treatment. The dots and dashes repeat readable type, never replace it. Mark a redundant SVG `aria-hidden="true"`. Leave a still signal for people who prefer less motion.
+
+[`morse.js`](morse.js) supplies the alphabet to the reference, the project covers and the site build. `bars('R')` gives a path seven units wide and two high. A dot takes one unit, a dash takes three, and the space between them takes one. The same proportions work in time: the specimen travels one unit in 140 ms, on request, without a loop or sound.
+
 ## The print
 
 Pictures do most of the work, and words step back. A picture is a print in white, ink and Flame: one sample for each cell, a cell of 2 or 3 px, `image-rendering: pixelated`. No blur and no other colour. Behind words it is carbon. A cell is always a whole number of screen pixels: `cells()` in [`diver.js`](diver.js) sizes a canvas that way.
@@ -84,7 +111,7 @@ Pictures do most of the work, and words step back. A picture is a print in white
 - Words can cover the chest. They do not cover an eye.
 - One picture in a frame: one diver, one crew or one block.
 - A pattern says something: a name in flags, a sentence in Morse, a symbol as a block.
-- The diver looks at the pointer or at the part that matters. When the project changes, the rows slip once, for 280 ms. In a scene the scroll plays the change: the eye falls apart into its cells and comes together as the next symbol.
+- The diver looks at the pointer or at the part that matters. A project change takes 280 ms. On the poster, rows of the print slip once. In the tool finder, the old mark falls in columns and the next one rises in its place. The prompt in the other eye stays intact.
 - With less motion everything stands still and keeps its shape. Without WebGL or scripts there is a still print: `crew.png`, `crew-dark.png`, and one for a first screen.
 
 ## The drip
@@ -106,6 +133,49 @@ Things run. Upright lines come off the lower edge of a mask, a letter, a symbol 
 - Only one thing drips on a screen, and it can fall into a Flame block below.
 - It is a picture: hidden from screen readers, and the pointer goes through it.
 
+### Try a print
+
+Open [The drip](index.html#drip) on the live reference page. Choose **Diver** and type the actual headline in place of “Things run.” Check it at **Rest**, **Pull** and **Release**. Pull a slider to set a different frame. Turn **The scroll pulls** back on to play the sequence as you scroll.
+
+- **Diver** samples the moving edge of the visor and the shoulders. Change the project in [The diver](index.html#diver) to see how its mark reads in the mask.
+- **Letters** takes ink from the feet of the type. Try a short word with a descender and a long word with repeated stems. The line should start on a stroke, not in the space between letters.
+- **Sun** makes it easy to check the spacing of the strands against a plain silhouette. **Screen** samples the project artwork instead. A strand should carry the colour of the pixel above it.
+
+**Copy the code** gives you the selected frame, not a recording. Save the example as HTML beside the shared styles and scripts. Open it through the same local server as the reference, at the width where you chose the frame. Measure again if the type, source or available width changes.
+
+### Compose the first screen
+
+The [Labs poster](../site/hero.js) puts the diver behind real text. A second, transparent print carries only the strands that cross the large name. Both prints use the same cell size, pose and origin. They share one WebGL renderer. The foreground canvas ignores the pointer and is hidden from screen readers.
+
+| Moment | What to look for | What changes |
+|---|---|---|
+| Rest | Both eyes face the reader. Flame hangs from the mask. The name is clear. | Keep the front print empty. Set `reach` to .14 and print Carbon behind the name. |
+| Pull | The body breaks into straight strands. Some pass in front of the name. | Bring `melt` and `reach` up to 1. Move the gaps with `run`. Limit the foreground with `cover`. |
+| Release | The face returns first. The last foreground strands detach and the full name reads again. | Raise `fall` on the front print from 0 to 1. Hide that print once it clears. Keep the lines behind the name. |
+
+On a tall screen, the pull peaks about two fifths of the way through the scene. The name clears by two thirds. A short window lets the poster scroll away instead. The [tool finder](../site/mission.js) needs only the back print: the lines stay under the mask, clear of every link. Project blocks gather out of lines as they enter. On the [last screen](#the-last-screen), the ink runs from the headline towards the crew. The evidence, charts and report links between these pictures stay still.
+
+### Tune the ink
+
+For a change inside one lens, pass both marks to `sign([old, next])` once. Move `cascade` from 0 to 1 to change them in columns. With less motion, go straight to 1. To move the entire print instead, use one mark and take `slip` from 1 back to 0.
+
+Use `cells()` once per size for the two layers. The diver measures rows from the **bottom** in cells, not CSS pixels. For example, to stop above a subtitle, subtract its top from the bottom of the canvas and divide by the cell size. Round up and leave a few cells of air.
+
+| If you see this | Change this |
+|---|---|
+| Strands start too high on the body | Reduce `melt`. To change the number that start at the visor, adjust `bleed` instead. |
+| The print competes with the headline | On the back, set `hush: [low, high, right]` around the type. On the front, use `only: 2` and reduce `cover`. |
+| Lines reach a caption or a button | Set `stop` on the foreground print. On a phone, measure the wrapped name and keep the entire link list clear. |
+| The strands have no room to lengthen | Reserve `tail` rows under the diver or set `drop` on a flat picture. Then adjust `reach`, the share of that space the lines can use. |
+| A second copy of the last frame stays on the word | Replace the transparent foreground on each draw. Hide it at rest and after release. |
+
+### Check the interaction
+
+1. Move across the poster, then stop. The head follows briefly and returns to centre. Hover a link, Tab through the list, or hold a finger on a row. The gaze follows the active item. A project changes the mark in the right eye. A link still works on the first tap.
+2. Leave the pointer still. The finished print rises slightly with each breath. The lettering and controls stay fixed. The pause button at the foot of the flag strip stops the breathing of both portraits. Neither portrait needs another WebGL draw for a breath.
+3. Scroll down, stop during the pull, then reverse. The large name clears. Small text, focus rings and links stay usable throughout. Check a phone in both orientations as well as a wide screen.
+4. Enable reduced motion. Both heads face forward, the marks change without a wipe and the page scrolls without holding the poster. With WebGL or scripts off, the still prints take the place of the canvases. Try the same links again.
+
 ## The marker
 
 One orange marker lies on the words that matter: `<mark class="sc-mark">`, from [`scene.css`](scene.css). It looks like selected text, and the scroll can run it over the words.
@@ -123,7 +193,7 @@ A significant part of a page holds: it stands still while the page goes on, and 
 - **Then it rests once more.** Before the next part covers it, everything stands there for two fifths of a window. What comes last in a scene, or stands lowest, needs this time most.
 - **It finishes its sentence.** When the scroll rests between two results, the scene plays on to the next one. The page does not move, so nobody looks at half an animation.
 - **It waits for a reader.** A place in `stops` can be a stretch, `[from, to]`. Nothing plays on there, so nobody loses a text while reading it.
-- **It is long enough for people who scroll fast.** A scene holds for one and a half to three windows, a scene with several stories for one window each. At a steady 2,000 pixels a second its result still stands there for a quarter of a second. So `pace` is shorter than the time that the hold takes at that speed.
+- **It is long enough for people who scroll fast.** Give a story one and a half to three windows, or about a window for each part. The Labs poster has just one gesture: it holds for 1.2 windows. The finder has no hold. A reader can jump straight to a tool.
 - **It catches up.** After a fling it plays the steps in order, in a second or two, and never jumps over them.
 - **No empty way between two scenes.** The next part comes up over the scene that still stands there. For that, the box is one window taller, and its margin at the end is negative by one window.
 - **Its headline stays.** What a scene is about is in the window for as long as it holds, so nobody has to remember it.
@@ -177,7 +247,9 @@ A page that ends at night uses the dark form, `.sc-end.dark` with `.sc-crew.dark
 ## Pictures and film
 
 - README headers are 1280 by 320, saved at twice that size. Social cards are 1280 by 640. Both have the project's two lines, its diver and its hoist. They are in [`templates/`](templates), and `scripts/render-art.mjs` prints them.
-- The pages of the organization on GitHub and Hugging Face open with a moving header, 1280 by 480: the mission, one ending after another, each with the symbol of the tool that came from it. It plays four times and rests on the name. `scripts/render-mission.mjs` prints [`mission.gif`](templates/scuba-labs/mission.gif), and `mission.png` for everybody who wants no motion.
+- In [Pictures](index.html#pictures), select a project, swipe or use the arrow keys. Save the header and social card as a pair. Check the words at the size of a link preview before saving either file. On product covers the initial shares the colour of its Morse signal. Check that the print still has its own mask, hoist and clear lettering.
+- [Model cards](index.html#model-cards) are 1400 by 400. The flags spell the family and the drip shows the default bit width. Read `quantization.bits` in the published `config.json`. The Ornith oQ2.7e preset defaults to 2 bits, but individual layers can use more. The preset name is not a measured average. Keep the edition name, copy the alt text and save `edition.png` beside the model card. The [release list](model-cards.json) also supplies the website links.
+- The GitHub and Hugging Face organization header displays at 1280 by 480. It plays once and comes back to the name. `scripts/render-mission.mjs` prints [`mission.gif`](templates/scuba-labs/mission.gif) and the matching [still](templates/scuba-labs/mission.png) at 1920 by 720. Where the platform supports a reduced-motion source, supply the still first.
 - Drawings are simple lines with clear labels. Do not draw a product screen that does not exist.
 - Films start on the canvas: white first, Flame second, flat cuts, readouts in Martian Mono. Keep type 96 px from the sides and 72 px from the top and bottom at 1920 by 1080.
 - Show a demonstration only from a real recording. Every number has a source.

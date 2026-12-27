@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Apodex 1.0",
+    "size": "4B SFT",
+    "base": "Apodex-1.0-4B-SFT",
+    "variants": {
+      "4-bit": { "edition": "mlx-4Bit", "bits": 4 },
+      "8-bit": { "edition": "mlx-8Bit", "bits": 8 },
+      "oQ8 MTP": { "edition": "oQ8-mtp", "bits": 8 }
+    }
+  },
+  {
+    "name": "Ornith 1.5",
+    "size": "35B A3B",
+    "base": "Ornith-1.5-35B-A3B",
+    "variants": {
+      "oQ2.7e": { "edition": "oQ2.7e-mtp", "bits": 2 },
+      "oQ4e": { "edition": "oQ4e-mtp", "bits": 4 },
+      "oQ8e": { "edition": "oQ8e-mtp", "bits": 8 }
+    }
+  },
+  {
+    "name": "Nanbeige 4.2",
+    "size": "3B",
+    "base": "Nanbeige4.2-3B",
+    "variants": { "oQ8e": { "edition": "oQ8e", "bits": 8 } }
+  },
+  {
+    "name": "VibeThinker",
+    "size": "3B",
+    "base": "VibeThinker-3B",
+    "variants": { "oQ8": { "edition": "oQ8", "bits": 8 } }
+  }
+]

@@ -1,0 +1,26 @@
+<p class="intro">A reader should be able to trace a result back to the examples behind it. Start with <a href="/research/answer-or-review/">the 200 decisions in our first research note</a>. You can check the counts without running a model.</p>
+
+<h2>What a research note includes</h2>
+<p>We state the question, what we compared, how we chose the examples and what counted as an error. We report the cost of a decision alongside its benefit. A model that answers fewer questions can make fewer mistakes simply by leaving more work to a person.</p>
+<p>We identify the data, model and software versions we used, where known. We describe missing measurements and changes to the method. We report failures and results that favor the simpler approach.</p>
+
+<h2>What you can reproduce</h2>
+<dl class="definitions">
+  <dt>Recount</dt><dd>Calculate the result from saved observations. This checks the arithmetic, not the system that made the observations.</dd>
+  <dt>Rerun</dt><dd>Run the method again on the specified inputs. We name the dependencies, settings and sources of variation.</dd>
+  <dt>Replication</dt><dd>Test the finding independently. We identify who did the work, what changed and whether the conclusion held.</dd>
+</dl>
+<p>Each note says which check the available materials support. We distinguish our own work from independent checks and external peer review.</p>
+
+<h2>What we release</h2>
+<p>We decide separately whether to publish a finding, its data, a tool, source code or model weights. We may publish a method while keeping an implementation private. When we can’t share an input, we explain what that prevents a reader from checking.</p>
+<p>Each release has its own terms. For a model, we distinguish training from conversion or quantization and credit the upstream work. For software, use the license that accompanies that version. See <a href="/terms/">site terms and attribution</a>.</p>
+
+<h2 id="security-reports">Report a security issue</h2>
+<p>To report a vulnerability in a Scuba Labs project, use the private reporting channel in its security policy. If the project doesn’t list one, email us the project name, version and a brief description of the impact.</p>
+<p>Leave out credentials, personal data and private logs. Please keep sensitive details out of public issues.</p>
+<div class="sources"><a class="sc-button route" href="mailto:{{contact}}?subject=Scuba%20Labs%20security%20report">Email a security report</a></div>
+
+<h2 id="corrections">Corrections and withdrawals</h2>
+<p>Email <a href="mailto:{{contact}}?subject=Research%20correction">{{contact}}</a> with the note, version, disputed claim and the evidence or steps that would let us check it. Please omit private data.</p>
+<p>For a material correction, we date a new version, identify the change and say whether the conclusion changed. We keep the earlier record available when we can. If a result no longer holds or we must remove material, we leave a dated withdrawal notice at the original address explaining why.</p>

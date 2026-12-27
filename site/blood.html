@@ -1,0 +1,66 @@
+<p class="intro">In our local trials, Agent Inflight read 32 tasks in {{bloodTime}} ms with Blood, down from {{pythonTime}} ms with Python. Scubadive Link took longer on one kind of request.</p>
+<p>We tested two proposed releases. For Inflight, we timed the whole command. For Link, we timed just the routing decision. Neither comparison measures a live deployment.</p>
+<div class="sources"><a class="sc-button route jump" href="#recount">Check the numbers</a><a class="route jump" href="#link">See where Blood was slower</a></div>
+
+<figure class="timing-scope">
+  <figcaption>Where the clock starts and stops</figcaption>
+  <dl>
+    <div>
+      <dt>Inflight brief <span>ms</span></dt>
+      <dd><span>Launch</span><strong>Read 32 tasks and capture output</strong><span>Exit</span></dd>
+    </div>
+    <div>
+      <dt>Link <span>ns</span></dt>
+      <dd><span>Draft in</span><strong>Choose a route</strong><span>Decision out</span></dd>
+    </div>
+  </dl>
+  <p>The lines show which work we timed, not how long it took.</p>
+</figure>
+
+<h2 id="inflight">How long does a brief take?</h2>
+<p>We ran <code>brief --all --json</code> to read 32 open tasks. The Python command took {{briefRatio}} times as long at the median. The difference was {{briefSaved}} ms per invocation.</p>
+{{bloodTable}}
+<p>Ratio is the Python median divided by the Blood median, using unrounded times. Lower times are better. <code>--version</code> saved {{versionSaved}} ms without reading any tasks. That gap is about as large as the gap for the whole brief. A user who starts a command for every handoff sees the cost of launching it. A program that stays open may not.</p>
+<p>We timed each fresh process from launch through exit, including output capture. For each command we discarded one warm-up per implementation, then ran seven pairs, alternating which went first. We kept every measured pair.</p>
+<details>
+  <summary>Inspect the 14 pairs</summary>
+  {{rawPairs}}
+</details>
+
+<h2 id="checks">Did the work stay intact?</h2>
+<p>For every brief we checked all 32 task IDs, owners, revision numbers and next steps against the synthetic tracker. Neither reader changed the file. We didn’t require identical formatting or compare every JSON field.</p>
+<p>Both commands refused to close an ambiguous task, release someone else’s work, insert a forged section or store a synthetic credential. The tracker stayed byte-for-byte the same after each refusal. These checks cover those cases, not every possible input.</p>
+
+<h2 id="link">Where did Blood take longer?</h2>
+<p>Link decides whether to accept a request, suggest an alternative or refuse it. We sent the same 724 drafts to the Rust and Blood routers. All decisions and explanations matched for both the Mac and Windows rules. Direct Windows requests took 62 ns longer in Blood.</p>
+<table class="results">
+  <caption>Link · median time per draft in nanoseconds</caption>
+  <thead><tr><th scope="col">Route</th><th scope="col">Rust</th><th scope="col">Blood</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Mac, direct</th><td>500</td><td>208</td></tr>
+    <tr><th scope="row">Mac, suggest or refuse</th><td>1,708</td><td>459</td></tr>
+    <tr><th scope="row">Windows, direct</th><td>83</td><td><strong class="flame">145</strong></td></tr>
+    <tr><th scope="row">Windows, suggest or refuse</th><td>1,042</td><td>416</td></tr>
+  </tbody>
+</table>
+<p>Both modes ran on one Apple silicon Mac, not on a Windows machine. Link timed only the routing decision, excluding launch, network traffic, user approval and desktop actions. Timer precision and load matter at this scale. Matching the old router doesn’t establish that every decision was correct.</p>
+<p>These are <a href="{{study:linkRoutes}}">recorded results from one comparison</a> with Rust Build 10. The original executable isn’t included, so the files below do not reproduce this table.</p>
+
+<h2 id="recount">Check the Inflight numbers</h2>
+<p>Download both files into the same directory. With <a href="{{study:blood}}">Blood 0.0.23</a>, run the command below. It reads the saved times, sorts each set of seven and reports the middle value in nanoseconds. It doesn’t open your tracker or run a new benchmark.</p>
+<div class="downloads">
+  <a href="{{timingEdition}}timings.csv" download>14 timing pairs<span>timings.csv</span></a>
+  <a href="{{timingEdition}}recount.blood" download>Recount program<span>recount.blood</span></a>
+</div>
+<pre><code>blood run recount.blood -- timings.csv</code></pre>
+<details>
+  <summary>Verify the downloads with SHA-256</summary>
+  <dl class="hashes"><dt>timings.csv</dt><dd><code>{{timingHash}}</code></dd><dt>recount.blood</dt><dd><code>{{recountHash}}</code></dd></dl>
+</details>
+
+<h2 id="rerun">Run a fresh comparison</h2>
+<p>We used an M4 Pro Mac running macOS 27.3, Inflight 2.1.0 with Python 3.12.16, and Inflight 2.2 built with Blood 0.0.23. This compares two CLI implementations, not the languages in isolation. We did not time a model, a plugin or a full chat session.</p>
+<p>Start at the root of <a href="{{study:inflightSource}}">the measured Inflight revision</a>. Follow its <a href="{{study:inflightBuild}}">build requirements</a>. The <a href="{{study:inflightBench}}">comparison script</a> creates a temporary home and a synthetic tracker, checks the outcomes and writes a new CSV. Expect different times on another run.</p>
+<pre><code>make build
+python3.12 -B blood/compare.py --csv &gt; rerun.csv</code></pre>
+<p>Use <code>rerun.csv</code> in place of <code>timings.csv</code> to compare your medians with ours. See <a href="/publishing/">how we report results and corrections</a>.</p>

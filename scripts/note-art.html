@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Research note</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../site/decision-print.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{display:grid;grid-template-columns:565px 1fr;grid-template-rows:auto 1fr auto;gap:38px;padding:54px 62px 64px;width:1280px;height:640px;background:var(--sc-canvas);color:var(--sc-text);font:600 25px/1.18 var(--sc-font-sans);-webkit-font-smoothing:antialiased}
+header,footer{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}
+header{padding-bottom:18px;border-bottom:2px solid var(--sc-rule)}
+header b{display:flex;align-items:center;gap:16px;font-size:38px;letter-spacing:-.04em}
+header img{width:64px;height:54px}
+header span,footer span{color:var(--sc-accent)}
+h1{font-size:95px;line-height:.93;font-weight:750;letter-spacing:-.055em;text-wrap:balance;align-self:center}
+figure{align-self:center;font-size:24px}
+footer{font-size:30px;letter-spacing:-.025em}
+</style>
+<header><b><img src="../design-system/icons/scuba-labs/favicon.svg" alt="">scuba labs</b><span>Research note</span></header>
+<h1></h1>
+<footer></footer>
+<script type="module">
+import { decisionPrint } from './decision-print.mjs';
+const [site, data] = await Promise.all(['projects', 'decide'].map((name) => fetch(`../site/${name}.json`).then((r) => r.json())));
+const paper = site.pages['answer-or-review'];
+document.querySelector('h1').textContent = paper.title;
+const foot = document.querySelector('footer');
+foot.insertAdjacentHTML('beforebegin', decisionPrint(data));
+foot.innerHTML = `<span>Recount ${data.pairs.length} saved decisions</span>${data.models[0].name} + Scuba Decide`;
+await document.fonts.ready;
+await document.querySelector('img').decode();
+if (document.documentElement.scrollHeight > 640 || document.documentElement.scrollWidth > 1280) throw new Error('Research card does not fit');
+document.title = 'ready';
+</script>
+</html>

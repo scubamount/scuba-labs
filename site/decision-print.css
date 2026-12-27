@@ -1,0 +1,30 @@
+.decision-print{margin:0;color:var(--sc-text);font-variant-numeric:tabular-nums}
+.decision-print svg{display:block;width:100%;height:auto}
+.decision-print figcaption{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:1em;font-weight:600;line-height:1.2}
+.decision-print figcaption>*{display:flex;align-items:center;gap:.42em}
+.decision-print figcaption>*::before{content:"";width:.8em;height:.8em;background:currentColor}
+.decision-print figcaption>:nth-child(2)::before{background:none;border:.16em solid;box-sizing:border-box}
+.decision-print figcaption>:last-child{color:var(--sc-accent)}
+.case-prints:not([hidden]){display:grid;margin-block:18px 0;max-width:40rem}
+.case-prints p{margin:0 0 10px;font-size:14px}
+.case-prints figure{grid-area:2/1}
+.case-prints svg{background:var(--sc-canvas)}
+.case-prints figcaption{margin-top:2px;font-size:clamp(14px,1.1vw,17px)}
+.case-prints a{min-height:var(--sc-hit);text-decoration:underline;text-underline-offset:4px}
+.case-prints a:is(:hover,:focus-visible){text-decoration-thickness:2px}
+.case-prints [inert] figcaption{visibility:hidden}
+.case-prints figure:last-child svg{clip-path:inset(0)}
+.case-prints figure:last-child[inert] svg{clip-path:inset(0 100% 0 0)}
+@media screen and (prefers-reduced-motion:no-preference){
+  .case-prints figure:last-child svg{transition:clip-path var(--sc-motion-panel) var(--sc-ease)}
+  .case-prints path{transition:opacity var(--sc-motion-fast)}
+}
+.case-prints figure:has([data-subset=right]:is(:hover,:focus-visible)) path:not(:first-child),
+.case-prints figure:has([data-subset=wrong]:is(:hover,:focus-visible)) path:not(:nth-child(2)),
+.case-prints figure:has([data-subset=review]:is(:hover,:focus-visible)) path:not(:last-child){opacity:.16}
+@media(prefers-reduced-motion:reduce){
+  .case-prints :is(svg,path),.model-choice span,.model-choice span::before{transition-property:none}
+}
+@media(max-width:370px){.case-prints figcaption{font-size:13px}}
+@media(forced-colors:active){.case-prints svg,.case-prints figcaption>*::before{display:none}}
+@media print{.case-prints [inert]{display:none}.case-prints svg{print-color-adjust:exact}}
