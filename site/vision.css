@@ -1,0 +1,16 @@
+.vision-boards{min-inline-size:0;margin:1em 0 0;padding:0;border:0;break-inside:avoid}
+.vision-boards legend{padding:0;margin-bottom:1em;color:var(--sc-muted)}
+.vision-boards label{display:grid;grid-template-columns:auto 4em minmax(0,1fr);align-items:center;gap:8px;min-height:var(--sc-hit);padding:8px;border:2px solid var(--sc-rule);cursor:pointer;font-size:max(16px,.9em);font-weight:600}
+.vision-boards label+label{margin-top:12px}
+.vision-boards input{width:1em;height:1em;margin:0;cursor:pointer;accent-color:var(--sc-accent)}
+.vision-boards label:has(:checked){background:var(--sc-surface);border-color:var(--sc-accent)}
+.vision-boards label:has(:focus-visible){outline:2px dashed var(--sc-text);outline-offset:3px}
+.vision-boards svg{display:block;width:100%;height:auto}
+.vision-boards .vision-marks{fill:none;stroke:var(--sc-text);stroke-width:4}
+.vision-boards output{display:block;margin-top:1em}
+.vision-boards strong{color:var(--sc-accent);font-weight:650}
+.vision-boards output span:last-child,.vision-boards:has(#bottom-board:checked) output span:first-child{display:none}
+.vision-boards:has(#bottom-board:checked) output span:last-child{display:inline}
+@media(hover:hover){.vision-boards label:not(:has(:checked)):hover{border-color:var(--sc-divider)}}
+@media(prefers-reduced-motion:no-preference){.vision-boards label{transition:border-color var(--sc-motion-fast) var(--sc-ease),background-color var(--sc-motion-fast) var(--sc-ease)}}
+@media(max-width:520px){.vision-boards label{grid-template-columns:auto minmax(0,1fr);row-gap:0}.vision-boards svg{grid-column:1/-1}}

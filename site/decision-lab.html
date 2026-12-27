@@ -1,0 +1,37 @@
+<p class="intro">Which method gets both sides of a pair right? Change the scoring rule to see why second and third place switch.</p>
+<figure class="decision-rank" id="evidence" aria-labelledby="rank-caption">
+  <figcaption id="rank-caption">16 fictional cases, grouped into 8 contrasting pairs</figcaption>
+  <fieldset hidden>
+    <legend>Rank methods by</legend>
+    <label><input id="by-decisions" type="radio" name="ranking" checked>Right decisions</label>
+    <label><input id="by-pairs" type="radio" name="ranking">Both sides right</label>
+    <p role="status">Class centroids rank second with 10 correct decisions. The state-only rule gets 9.</p>
+  </fieldset>
+  <ol>
+    <li>
+      <strong>Liquid d1-2B</strong> <small>Saved run, unchanged model</small>
+      <div>Decisions <svg aria-hidden="true" viewBox="0 0 16 1" preserveAspectRatio="none"><rect width="11" height="1"/></svg>11/16</div>
+      <div>Pairs <svg aria-hidden="true" viewBox="0 0 8 1" preserveAspectRatio="none"><rect width="4" height="1"/></svg>4/8</div>
+    </li>
+    <li id="centroids">
+      <strong>EdgeCoder + class centroids</strong>
+      <div>Decisions <svg aria-hidden="true" viewBox="0 0 16 1" preserveAspectRatio="none"><rect width="10" height="1"/></svg>10/16</div>
+      <div>Pairs <svg aria-hidden="true" viewBox="0 0 8 1" preserveAspectRatio="none"><rect width="2" height="1"/></svg>2/8</div>
+    </li>
+    <li id="state-rule">
+      <strong>State-only rule</strong>
+      <div>Decisions <svg aria-hidden="true" viewBox="0 0 16 1" preserveAspectRatio="none"><rect width="9" height="1"/></svg>9/16</div>
+      <div>Pairs <svg aria-hidden="true" viewBox="0 0 8 1" preserveAspectRatio="none"><rect width="3" height="1"/></svg>3/8</div>
+    </li>
+    <li>
+      <strong>EdgeCoder + learned linear head</strong>
+      <div>Decisions <svg aria-hidden="true" viewBox="0 0 16 1" preserveAspectRatio="none"><rect width="6" height="1"/></svg>6/16</div>
+      <div>Pairs <svg aria-hidden="true" viewBox="0 0 8 1" preserveAspectRatio="none"><rect width="0" height="1"/></svg>0/8</div>
+    </li>
+  </ol>
+</figure>
+<h2 id="scoring">Why the ranking changes</h2>
+<p>Each pair contains two related cases that call for different decisions. Scoring each decision separately gives credit for getting one side right. A complete pair counts only when both answers are correct.</p>
+<p>Class centroids got 10 decisions right, but only 2 complete pairs. The state-only rule got 9 decisions right and completed 3 pairs. Liquid d1-2B led under both scoring rules.</p>
+<h2 id="limits">What eight pairs can tell us</h2>
+<p>One pair changes the score by 12.5 percentage points. These saved results come from a small fictional validation set used to select methods. They show how the scoring rule affects this ranking, not which method will perform best on new or real-world cases.</p>

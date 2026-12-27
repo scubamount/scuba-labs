@@ -17,6 +17,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const manifest = JSON.parse(text('design-system/manifest.json')), site = JSON.parse(text('site/projects.json'));
 const mark = Object.fromEntries(manifest.projects.map((p) => [p.id, p]));
 const listed = site.groups.flatMap((g) => g.projects);
+const demos = Object.entries(site.pages).filter(([, info]) => info.demo);
 
 if (existsSync(out) && readdirSync(out).length && !existsSync(join(out, 'release.json'))) throw new Error(`${out} is not empty and is not an earlier build`);
 rmSync(out, { recursive: true, force: true });
@@ -39,6 +40,10 @@ const css = ['design-system/tokens.css', 'design-system/base.css', 'design-syste
 const divers = readFileSync(join(root, 'site/crew.png')).readUInt32BE(16) / 80; if (divers < listed.length || !css.includes(`--all:${divers};`)) throw new Error(`site/crew.png has ${divers} divers for ${listed.length} projects, and site.css counts them in --all`);
 asset('site.css', css);
 asset('site.js', text('site/site.js'));
+for (const [key, info] of demos) {
+  asset(`${key}.css`, text(`site/${key}.css`));
+  if (info.module) asset(info.module, text(`site/${info.module}`));
+}
 asset('diver.js', text('design-system/diver.js'));
 asset('solid.js', text('design-system/solid.js'));
 asset('drip.js', text('design-system/drip.js'));
@@ -173,6 +178,7 @@ const values = {
   replay: ask.models.map(comparison).join('\n'), decideSource: site.projects['scuba-decide'].links[0][1],
   casePrints: ask.models.map((model) => decisionPrint({ pairs: ask.pairs, models: [model] }, { columns: 40, inspect: `${paper.path}#examples` })).join('\n'),
   paperPath: paper.path, securityPath: site.pages.security.path, edition, version: paper.version,
+  demos: demos.map(([, info]) => `          <li><a class="route" href="${esc(info.path)}"><strong>${esc(info.title)}</strong><span>${esc(info.demo)}</span></a></li>`).join('\n'),
   dataHash: sha(saved), scriptHash: sha(script), dataset: ask.from[1], dataLicense: ask.from[3],
   ...bloodTimings(pairs.toString('utf8')), timingPath: timing.path, timingEdition, timingHash: sha(pairs), recountHash: sha(recount),
   question: esc(ask.question), initialErrors: wrongs(one.alone), reviews: asks(one.said),
@@ -222,6 +228,7 @@ writePage('index.html', render('site/index.html', { head: head(site), header, na
 writePage('404.html', render('site/404.html'));
 for (const [key, info] of Object.entries(site.pages)) {
   const study = info === paper;
+  const script = study ? 'inspect.js' : info.module;
   const date = new Date(info.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const outline = [];
   const content = render(`site/${key}.html`, { date }).replace(/<h2(?: id="([^"]+)")?>([^<]+)<\/h2>/g, (_, id, label) => {
@@ -231,9 +238,12 @@ for (const [key, info] of Object.entries(site.pages)) {
   });
   writePage(`${info.path}index.html`, render('site/page.html', {
     head: head(info), header, footer: footer('reader-end'), heading: esc(info.title), content,
-    kind: info.version ? `Research note · Recount v${info.version}` : 'Scuba Labs', isoDate: info.date, date,
+    kind: info.demo ? 'Interactive demo' : info.version ? `Research note · Recount v${info.version}` : 'Scuba Labs', isoDate: info.date, date,
     illustration: study ? `<div class="print"><p>${esc(one.name)} + Decide</p>${decisionPrint(ask)}</div>` : info === timing ? values.bloodPlot : '',
-    script: study ? `<script type="module" src="${assets['inspect.js']}"></script>` : '',
+    extras: [
+      info.demo ? `<link rel="stylesheet" href="${assets[`${key}.css`]}">` : '',
+      script ? `<script type="module" src="${assets[script]}"></script>` : '',
+    ].filter(Boolean).join('\n'),
     outline: outline.join('\n        '),
   }));
 }

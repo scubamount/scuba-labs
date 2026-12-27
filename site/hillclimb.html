@@ -1,0 +1,58 @@
+<p class="intro">Adding two cuts the training error from 6 to 2. Should Hillclimb keep the change? Check what happens on the negative readings.</p>
+
+<h2 id="trials">Replay the trials</h2>
+<p>The goal is to double each sensor reading. Hillclimb uses positive readings for training and holds back the negative ones for validation. A change must lower both errors.</p>
+
+<figure class="climb">
+  <fieldset>
+    <legend>Choose a trial</legend>
+    <div class="climb-options">
+      <label><input type="radio" name="trial" id="trial-0">Starting line</label>
+      <label><input type="radio" name="trial" id="trial-1" checked>Add two</label>
+      <label><input type="radio" name="trial" id="trial-2">Double instead</label>
+    </div>
+  </fieldset>
+  <div class="climb-key"><span>Target</span><span>Trial output</span></div>
+  <svg viewBox="0 0 360 207" role="img" aria-label="Sensor reading on the horizontal axis, output on the vertical axis. Dashed lines show the distance from each output to its target.">
+    <rect x="28" width="164" height="182" fill="var(--sc-surface)"/>
+    <path d="M28 13H356M28 169H356" stroke="var(--sc-rule)"/>
+    <path d="M28 91H356M192 0V182" stroke="var(--sc-divider)"/>
+    <g text-anchor="end"><text x="22" y="18">6</text><text x="22" y="96">0</text><text x="22" y="174">−6</text></g>
+    <g text-anchor="middle">
+      <text x="54" y="201">−3</text><text x="100" y="201">−2</text><text x="146" y="201">−1</text>
+      <text x="238" y="201">1</text><text x="284" y="201">2</text><text x="330" y="201">3</text>
+    </g>
+    <g stroke="currentColor" stroke-dasharray="2 3" stroke-width="1.5">
+      <path class="starting" d="M54 130V169M100 117V143M146 104V117M238 78V65M284 65V39M330 52V13"/>
+      <path class="adding" d="M54 104V169M100 91V143M146 78V117M238 52V65M330 26V13"/>
+    </g>
+    <g stroke="var(--sc-accent)" stroke-width="3">
+      <path class="starting" d="M54 130L330 52"/>
+      <path class="adding" d="M54 104L330 26"/>
+      <path class="doubling" d="M54 169L330 13"/>
+    </g>
+    <path stroke="currentColor" stroke-width="10" d="M49 169h10M95 143h10M141 117h10M233 65h10M279 39h10M325 13h10"/>
+    <g stroke="var(--sc-accent)" stroke-width="6" stroke-linecap="round">
+      <path class="starting" d="M54 130h0M100 117h0M146 104h0M238 78h0M284 65h0M330 52h0"/>
+      <path class="adding" d="M54 104h0M100 91h0M146 78h0M238 52h0M284 39h0M330 26h0"/>
+      <path class="doubling" d="M54 169h0M100 143h0M146 117h0M238 65h0M284 39h0M330 13h0"/>
+    </g>
+  </svg>
+  <figcaption aria-live="polite" aria-atomic="true">
+    <div class="climb-errors">
+      <div>Validation error <strong><span class="starting">6</span><span class="adding">12</span><span class="doubling">0</span></strong><div class="climb-track"></div></div>
+      <div>Training error <strong><span class="starting">6</span><span class="adding">2</span><span class="doubling">0</span></strong><div class="climb-track"></div></div>
+    </div>
+    <small>Each white tick marks the starting error of 6.</small>
+    <div class="starting"><strong>Baseline: y = x</strong><p>Returning the reading unchanged misses each target by 1, 2 or 3 units. The errors add up to 6 on each side.</p></div>
+    <div class="adding"><strong>Reject: y = x + 2</strong><p>Adding two hits the target at 2, but moves all three negative readings farther from their targets. Validation error doubles.</p></div>
+    <div class="doubling"><strong>Keep: y = 2x</strong><p>Doubling the original reading hits all six targets. Both errors fall from 6 to 0.</p></div>
+  </figcaption>
+</figure>
+
+<h2 id="scoring">How to read the errors</h2>
+<p>Find a reading along the bottom and its output on the vertical axis. Each dashed line shows the gap between the trial output and the target. Add the lengths of the gaps on each side separately, counting every miss as positive.</p>
+<p>For example, adding two to −3 gives −1 instead of −6. That single miss costs 5 units, more than the training error across all three positive readings combined.</p>
+
+<h2 id="final-check">The final check</h2>
+<p>The recorded run paused after Hillclimb rejected “Add two.” It resumed from the starting line, so the next trial doubled the original readings. Hillclimb then tested that rule on three new readings it hadn’t used to choose between trials. It got all three right.</p>

@@ -31,6 +31,29 @@
       "date": "2026-12-26",
       "version": 1
     },
+    "decision-lab": {
+      "path": "/research/decision-lab/",
+      "title": "Scuba Decision Lab",
+      "description": "Rank four methods on 16 fictional decisions. See which methods change places when both answers in a pair have to be right.",
+      "date": "2026-12-27",
+      "demo": "What changes when you score decisions in pairs?",
+      "module": "decision-lab.js"
+    },
+    "vision": {
+      "path": "/research/vision/",
+      "title": "Scuba Vision",
+      "description": "Follow the blue job across two boards. The same check and cross trade places, and the answer changes.",
+      "date": "2026-12-27",
+      "demo": "Which job does the check mark belong to?"
+    },
+    "hillclimb": {
+      "path": "/research/hillclimb/",
+      "title": "Scuba Hillclimb",
+      "description": "Replay three sensor calibration trials. See why a change that cuts training error can make predictions worse on new readings.",
+      "date": "2026-12-27",
+      "demo": "Why reject a change that cuts training error?",
+      "module": "hillclimb.js"
+    },
     "security": {
       "path": "/security/",
       "title": "Security reports",

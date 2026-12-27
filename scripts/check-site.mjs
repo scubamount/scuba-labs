@@ -23,14 +23,14 @@ for (const out of builds) execFileSync(process.execPath, [join(root, 'scripts/bu
 const [out] = builds, files = walk(out);
 say(files.join() === walk(builds[1]).join() && files.every((f) => readFileSync(join(out, f)).equals(readFileSync(join(builds[1], f)))), 'two builds differ');
 
-// Only known files, and only public projects. The manifest is the list: a name that is not in it stops the release.
+// The design manifest names public projects. The site catalog also names standalone demos.
 const paper = site.pages['answer-or-review'], note = paper.path.slice(1), edition = `${note}v${paper.version}/`;
 const timing = site.pages.blood, timingNote = timing.path.slice(1), timingEdition = `${timingNote}v${timing.version}/`;
 const pages = ['index.html', ...Object.values(site.pages).map(({ path }) => `${path.slice(1)}index.html`)];
 const known = new Set([...pages, '404.html', 'share.png', 'robots.txt', 'sitemap.xml', 'site.webmanifest', '_headers', 'release.json',
   'licenses/HostGrotesk-OFL.txt', 'licenses/MartianMono-OFL.txt', 'licenses/THIRD-PARTY.txt', 'licenses/LICENSE.txt', 'licenses/NOTICE.txt',
 `${note}share.png`, `${edition}decide.json`, `${edition}recount.py`, `${timingEdition}timings.csv`, `${timingEdition}recount.blood`]);
-const asset = /^assets\/(site|hero|gaze|mission|diver|cyclist|solid|drip|crew|scene|decide|decide-data|inspect|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/;
+const asset = /^assets\/(site|hero|gaze|mission|diver|cyclist|solid|drip|crew|scene|decide|decide-data|inspect|decision-lab|vision|hillclimb|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/;
 for (const f of files) say(known.has(f) || asset.test(f), `unexpected file: ${f}`);
 for (const f of known) say(files.includes(f), `missing: ${f}`);
 const built = (f) => readFileSync(join(out, f), 'utf8');
@@ -45,7 +45,8 @@ for (const [path, dir, names] of [[note, edition, ['decide.json', 'recount.py']]
 say(built(`${edition}recount.py`).includes(release.files[`${edition}decide.json`]), 'recount expects different data');
 for (const f of ['LICENSE', 'NOTICE']) say(built(`licenses/${f}.txt`) === text(f), `stale ${f} in the site`);
 const ids = manifest.projects.map((p) => p.id), plain = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
-const allowed = new Set([...ids, ...manifest.projects.map((p) => p.name), 'scubamount', 'scubaos', 'scubalabs'].map(plain));
+const demos = Object.values(site.pages).filter((info) => info.demo);
+const allowed = new Set([...ids, ...manifest.projects.map((p) => p.name), ...demos.map((info) => info.title), 'scubamount', 'scubaos', 'scubalabs'].map(plain));
 const page = readFileSync(join(out, 'index.html'), 'utf8');
 // The whole repository is public, so its own files are read too, with their names.
 const own = walk(root).filter((f) => !/^(dist|node_modules|\.wrangler)\//.test(f) && !/^LICENSE$|-OFL\.txt$/.test(f)).map((f) => [f, join(root, f)]);
@@ -53,7 +54,7 @@ const contact = (s) => s.replaceAll(site.contact, '');  // the one address that 
 for (const [f, path] of [...files.filter((f) => !f.startsWith('licenses/')).map((f) => [`dist/${f}`, join(out, f)]), ...own]) {
   if (f === 'scripts/check-site.mjs') continue; // it holds the patterns themselves
   const body = `${f}\n${/\.(png|woff2)$/.test(f) ? '' : readFileSync(path, 'utf8')}`, flat = body.replace(/<span class="sc-open">(.)<\/span>/g, '$1').replace(/<[^>]*>|[_\s]+/g, ' ');
-  for (const [word] of flat.matchAll(/\bscuba[- ]?[a-z]*\b/gi)) { const w = plain(word); say(allowed.has(w) || w === 'scuba', `${f}: unknown project name "${word}"`); }
+  for (const [word] of flat.matchAll(/\bscuba(?:[- ]decision[- ]lab|[- ]?[a-z]*)\b/gi)) { const w = plain(word); say(allowed.has(w) || w === 'scuba', `${f}: unknown project name "${word}"`); }
   say(!/\/Users\/|\/home\/[a-z]|\\Users\\/.test(body), `${f}: a path from someone's computer`);
   say(!/[\w.+-]+@[\w-]+\.[a-z]{2,}/i.test(contact(body)), `${f}: an email address`);
   say(!/\b(gh[pousr]_|github_pat_|sk-|AKIA|ASIA|xox[a-z]-|npm_)[\w-]{16,}|-----BEGIN [A-Z ]*KEY|(?:token|secret|api_?key)["']?\s*[=:]\s*["']?[\w-]{24,}/i.test(body), `${f}: looks like a secret`);
@@ -89,6 +90,11 @@ for (const f of files.filter((f) => /\.(html|css)$/.test(f))) {
   }
 }
 
+for (const { path, title } of demos) {
+  say(page.includes(`href="${path}"`), `${title}: missing demo link`);
+  const content = built(`${path.slice(1)}index.html`).split('<main')[1].split('</main>')[0];
+  say(!/\bdownload\b|(?:href|src)="(?!#)|\bdata:|<iframe\b/i.test(content), `${title}: demo should stand alone without downloads or outside material`);
+}
 const sitemap = built('sitemap.xml');
 for (const f of pages) {
   const html = built(f), address = site.url + f.slice(0, -'index.html'.length);

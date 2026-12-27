@@ -14,6 +14,12 @@ Run `python3 site/recount.py` in this repository. It checks the [saved answers](
 
 [Read the note](https://scubalabs.pages.dev/research/answer-or-review/) · [Inspect the original method](https://github.com/scubamount/scuba-decide/blob/46e2843dcfacd8e4c41a98c5adc56aca388ecde0/examples/README.md) · [Replay the comparison](https://scubalabs.pages.dev/#scuba-decide)
 
+## Interactive demos
+
+- [Scuba Decision Lab](https://scubalabs.pages.dev/research/decision-lab/): Score individual decisions, then require both answers in each pair to be right.
+- [Scuba Vision](https://scubalabs.pages.dev/research/vision/): Follow the blue job as the check and cross swap places.
+- [Scuba Hillclimb](https://scubalabs.pages.dev/research/hillclimb/): Compare training and validation errors across three sensor calibration trials.
+
 ## What does a coding assistant send to the model?
 
 We compared the requests Claude Code sent to a local test server with and without Scuba Filter. The filter kept test keys out of successful file reads, but not out of file attachments or failed commands.
