@@ -17,15 +17,19 @@
       </div>
       {{illustration}}
     </header>
+    {{stage}}
     <div class="reading">
+      <nav aria-label="On this page" class="outline">
+        <p class="sc-mono">On this page</p>
+        <button type="button" aria-expanded="false" aria-controls="chapters" hidden>Contents<span></span></button>
+        <div id="chapters">
+          {{outline}}
+          <a href="#top">Back to top</a>
+        </div>
+      </nav>
       <div class="copy">
 {{content}}
       </div>
-      <nav aria-label="On this page" class="outline">
-        <p class="sc-mono">On this page</p>
-        {{outline}}
-        <a href="#top">Back to top</a>
-      </nav>
     </div>
   </article>
 </main>

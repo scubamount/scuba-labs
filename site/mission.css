@@ -1,12 +1,14 @@
-.mission{border-top:1px solid var(--sc-rule)}
+.mission{position:relative;z-index:1;border-top:1px solid var(--sc-rule);scroll-margin-top:calc(-1*var(--sc-space-6))}
+.mission .sc-glow{clip-path:inset(0 var(--band) 0 0)}
 .mission .shell{display:grid;grid-template-columns:minmax(0,1fr) 38%;align-items:center;column-gap:5%;padding-block:clamp(32px,3.6vw,56px)}
 .mission h2{--sc-section-size:clamp(40px,6vw,88px);margin-left:-.04em;text-wrap:balance}
 .mission ul{grid-column:1;margin-block:clamp(20px,2.1vw,32px) 14px;border-bottom:1px solid var(--sc-rule)}
 .mission li{border-top:1px solid var(--sc-rule)}
-.mission li a{display:grid;grid-template-columns:minmax(0,1fr) auto 16px;align-items:center;gap:4px clamp(12px,1.6vw,24px);min-height:clamp(54px,4.25vw,64px);padding-block:10px;font-size:clamp(18px,1.75vw,26px);font-weight:600;line-height:1.15;letter-spacing:-.025em;transition:color var(--sc-motion-fast)}
-.mission li small{display:flex;align-items:center;gap:10px;color:var(--sc-muted);font-size:clamp(14px,1.1vw,16px);font-weight:500;letter-spacing:-.01em}
+.mission li a{display:grid;grid-template-columns:minmax(0,auto) 16px 1fr;align-items:center;gap:4px 12px;min-height:clamp(54px,4.25vw,64px);padding-block:10px;font-size:clamp(18px,1.75vw,26px);font-weight:600;line-height:1.15;letter-spacing:-.025em;transition:color var(--sc-motion-fast)}
+.mission li a span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.mission li small{display:flex;align-items:center;justify-self:end;gap:10px;white-space:nowrap;color:var(--sc-muted);font-size:clamp(14px,1.1vw,16px);font-weight:500;letter-spacing:-.01em}
 .mission li .signal{height:6px}
-.mission li a::after{color:var(--sc-accent)}
+.mission li a::after{grid-area:1/2;color:var(--sc-accent)}
 .mission li a:is(:focus-visible,:active){color:var(--sc-accent)}
 .mission .route{grid-column:1;justify-self:start}
 .mission .mission-mask{grid-area:1/2/4/3;width:100%;aspect-ratio:6/5;align-self:end;background:url("diver.png") center top/cover no-repeat;image-rendering:pixelated;pointer-events:none}
@@ -22,7 +24,6 @@
 @media(max-width:540px){
   .mission .shell{grid-template-columns:minmax(0,1fr) 20%}
   .mission h2{--sc-section-size:clamp(32px,9.7vw,40px)}
-  .mission li a{grid-template-columns:minmax(0,1fr) 16px}
-  .mission li small{grid-column:1}
-  .mission li a::after{grid-area:1/2/3/3}
+  .mission li a{grid-template-columns:minmax(0,max-content) 16px;gap:6px 10px}
+  .mission li small{grid-column:1;justify-self:start}
 }

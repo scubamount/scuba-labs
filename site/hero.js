@@ -1,14 +1,9 @@
 import { cells } from './diver.js';
 import { portrait } from './gaze.js';
 import { still, watchHero } from './site.js';
-import { glow, hold, MOVES, stay } from './scene.js';
+import { chase, glow, hold, MOVES, stay } from './scene.js';
 import { solid } from './solid.js';
 const share = (v) => Math.min(1, Math.max(0, v)), css = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name));
-/** Calls step(ms) once for each frame while it returns true. With less motion it runs once, with a long step. */
-const loop = (step) => { let frame = 0, last = 0; const tick = (t) => { frame = 0; const more = step(Math.min(50, t - (last || t))); last = more ? t : 0; if (more) wake(); }, wake = () => { if (still.matches) step(1e6); else frame ||= requestAnimationFrame(tick); }; return wake; };
-const near = (now, goal, ms, speed) => { const e = 1 - Math.exp(-ms / speed); let far = 0; for (const k in goal) { now[k] += (goal[k] - now[k]) * e; far += Math.abs(goal[k] - now[k]); } return far; };
-/** The style sheet decides by the size of the window what holds: a box that holds is taller than what stands in it. */
-const holds = (box) => MOVES.matches && box.offsetHeight > box.firstElementChild.offsetHeight + 40;
 
 // The mask and shoulders share a print. Only the falling strands pass in front of the name.
 const first = document.querySelector('.first'), hero = first.querySelector('[data-map]');
@@ -67,7 +62,7 @@ function follow(yaw, pitch) {
 function drawHero(ink, pose, time) {
   opened ??= time;
   const p = still.matches ? 0 : held ? progress : share(scrollY / height);
-  const cover = (pose.stacked ? .22 : .36) * share(p / (held ? .22 : .42));
+  const cover = pose.stacked ? 0 : .27 * share(p / (held ? .22 : .42));
   const fall = held ? share((p - .38) / .28) : share((p - .52) / .42);
   pose.open = still.matches ? 1 : share((time - opened) / 900);
   pose.melt = restMelt + (1 - restMelt) * share(held ? p / .4 : p * 1.15);
@@ -112,64 +107,127 @@ hold(first, (p, enter, stands) => {
   progress = p;
   held = stands;
   wakeHero();
-}, { pace: 1.1, own: 1.6, stops: [0, .68] });
+}, { pace: .48, own: .8, stops: [0, [.68, 1]] });
 addEventListener('scroll', () => { if (!held && !still.matches) wakeHero(); }, { passive: true });
-glow(document.querySelector('#research'), { height: .08, most: 74 });
 
-// A row of projects holds in a wide window: the marker runs over what each project does, one after another, and then the row rests. When the scroll stops half way, the marker still finishes its words. Where the row does not hold, the style sheet runs the marker.
-const rows = new Map([...document.querySelectorAll('.row, .also')].map((row) => {
-  const s = { p: 1, enter: 1, held: false, wake: [] }, marks = [...row.querySelectorAll('.sc-mark')], inks = [], n = Math.max(2, marks.length), stops = marks.map((_, i) => .04 + .58 * (i + 1) / n);
-  hold(row, (p, enter, held) => {
-    Object.assign(s, { p, enter, held });
-    marks.forEach((mark, i) => { const v = share((p - .04) / .58 * n - i), ink = held ? `${Math.round(v * 1000) / 10}%` : ''; if (ink !== inks[i]) mark.style.setProperty('--sc-ink', inks[i] = ink); mark.closest('li')?.classList.toggle('on', v > .001); });
-    for (const f of s.wake) f();
-  }, { pace: .7, stops });
-  return [row, s];
-}));
-// In a narrow window no row holds, and the style sheet runs the marker over the words while they come up. When the scroll stops half way, the marker still finishes them. It can run again when they have left the window at its lower end.
-const marks = [...document.querySelectorAll('.sc-mark')]; let rest = 0, quiet = 0;
-const finish = () => { rest = 0; const left = Math.ceil(quiet - performance.now()); if (left > 0) { rest = setTimeout(finish, left); return; } for (const [mark, ink, runs] of marks.map((mark) => { const ink = css(mark, '--sc-ink'); return [mark, ink, ink > 0 && mark.getBoundingClientRect().top < innerHeight]; })) { if (runs && !mark.classList.contains('done')) mark.style.setProperty('--from', `${ink}%`); mark.classList.toggle('done', runs); } };
-addEventListener('scroll', () => { quiet = performance.now() + 320; rest ||= setTimeout(finish, 320); }, { passive: true });  // one clock runs, however often the scroll calls
-// Bring keyboard focus back above the footer as it covers the last list.
-const also = document.querySelector('.also'), last = document.querySelector('.last');
-glow(last);
-also.addEventListener('focusin', (e) => {
-  if (e.target.matches(':focus-visible')) requestAnimationFrame(() => {
-    if (!holds(also)) return;
-    const pin = also.firstElementChild;
-    const above = e.target.getBoundingClientRect().top - pin.getBoundingClientRect().top + (parseFloat(getComputedStyle(pin).top) || 0) < 0;
-    const offset = above ? also.getBoundingClientRect().top : last.getBoundingClientRect().top - innerHeight;
-    if (offset < 0) scrollBy({ top: offset });
-  });
+glow(document.querySelector('.mission'), { height: .04, most: 36 });
+glow(document.querySelector('.last'), { height: .1, most: 96 });
+stay(document.querySelectorAll('.first, main > section, .row, .card, .also, .last'));
+
+// The marker gets one pass. A jump straight to a project shows the finished line.
+const marks = new IntersectionObserver((entries) => {
+  for (const { target, isIntersecting, boundingClientRect } of entries) {
+    if (!isIntersecting) continue;
+    if (MOVES.matches && boundingClientRect.top > innerHeight * .65) target.classList.add('stroke');
+    marks.unobserve(target);
+  }
 });
+for (const mark of document.querySelectorAll('.work .sc-mark')) marks.observe(mark);
 
-// The projects: each symbol is a block. Lines gather into it while it comes into view, and it turns with the scroll and the pointer.
-// A wide poster has its block beside the name, and it may leave on the right. In the others the block stands between the tape and the name.
-const place = (W, H, text, tape, most) => { const room = H - text - tape; return W / H > 1.3 ? { at: [.82, .57], zoom: Math.min(1.6, H / 325) } : { at: [.5, (text + room / 2) / H], zoom: Math.min(1.5, room / H * most, W / H * 1.8) }; };
-let drawn = false; const work = document.querySelector('.work'), turns = [], block = solid((works = true) => { drawn ||= works; work.classList.toggle('flat', !drawn); for (const f of turns) f(); }), cards = [...document.querySelectorAll('.card')];
-if (block) {
-  const POSE = [[-.52, -.2], [.62, -.26], [-.66, .2], [.5, -.3], [-.42, -.46], [.66, .18]];
-  cards.forEach((card, i) => {
-    const canvas = card.querySelector('.art canvas'), over = card.querySelector('.over'), words = card.querySelector('.in'), [yaw, pitch] = POSE[i % POSE.length], paper = card.classList.contains('feature') ? 1 : 0, row = rows.get(card.closest('.row')), nth = [...card.parentElement.children].indexOf(card), now = { yaw, pitch, melt: still.matches ? 0 : 1, run: 0 }, hand = { yaw: 0, pitch: 0 }; let size, seen = false;
-    const measure = () => { const W = card.clientWidth, H = card.clientHeight, { cell, ...cut } = cells(canvas, W, H), text = words.clientHeight - parseFloat(getComputedStyle(words).paddingTop) + 8; cells(over, W, H); size = { ...cut, hush: [0, Math.round(text / cell), Math.round((Math.max(...[...words.querySelectorAll('h4 a, .say, .links')].map((el) => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect().right; })) - card.getBoundingClientRect().left + 14) / cell)], paper, stop: Math.round((card.getBoundingClientRect().bottom - words.querySelector('h4').getBoundingClientRect().bottom) / cell), ...place(W, H, text, card.querySelector('.tape').offsetHeight + 6, holds(card.closest('.row')) ? 1.5 : 1.62) }; };
-    const wake = loop((ms) => {
-      if (!block.ready) { work.classList.toggle('flat', !drawn); return false; }  // until the first blocks can be drawn, the flat symbols stand in their place
-      // In a row that holds, the blocks gather one after another while it comes up, and they turn on while it stands.
-      const r = card.getBoundingClientRect(), p = (innerHeight - r.top) / (innerHeight + r.height), turn = row.held ? (p - .5) * 1.1 + (share(row.p / .64) - .5) * .5 : (p - .5) * 1.5, come = row.held ? share((row.enter - nth * .14) / .64) : share((innerHeight - r.top) / (innerHeight * .62));
-      const far = near(now, still.matches ? { yaw, pitch, melt: 0, run: 0 } : { yaw: yaw + turn * Math.sign(yaw) + hand.yaw, pitch: pitch + turn / 3 + hand.pitch, melt: 1 - come, run: p * 300 }, ms, 140);
-      // Whoever scrolls fast gets here before the lines have gathered. Then the names are free of them at once, and the blocks hurry.
-      const stands = row.held && row.enter === 1; if (stands) now.melt *= Math.exp(-ms / 60);
-      block.draw(canvas, canvas.dataset.d, { ...size, ...now, deep: .34 });
-      // While they gather, the lines also run over the name.
-      if (now.melt > .02 && !stands) { block.draw(over, canvas.dataset.d, { ...size, ...now, deep: .34, only: 2, hush: [0, 0] }); if (over.hidden) over.hidden = false; } else if (!over.hidden) over.hidden = true; return seen && far > .003;
-    });
-    card.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || still.matches) return; const r = card.getBoundingClientRect(); hand.yaw = ((e.clientX - r.left) / r.width - .5) * -.7; hand.pitch = ((e.clientY - r.top) / r.height - .5) * -.5; wake(); }, { passive: true });
-    card.addEventListener('pointerleave', () => { hand.yaw = hand.pitch = 0; wake(); });
-    addEventListener('scroll', () => { if (seen && !still.matches) wake(); }, { passive: true }); still.addEventListener('change', wake); for (const all of [row.wake, turns]) all.push(() => { if (seen) wake(); });
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) wake(); }, { rootMargin: '80px' }).observe(card);
-    const sizes = new ResizeObserver(() => { measure(); if (seen) wake(); }); for (const e of [card, words]) sizes.observe(e); document.fonts.ready.then(() => { measure(); if (seen) wake(); }); measure();
+// Only the printed symbols turn. The page never stops for a row, and the ink
+// cannot run over a project name or link, even halfway through a fast swipe.
+const work = document.querySelector('.work');
+const poses = [[-.52, -.2], [.62, -.26], [-.66, .2], [.5, -.3], [-.42, -.46], [.66, .18]];
+const visible = new Set();
+let block, frame = 0, last = 0;
+
+function wake() {
+  if (block?.ready && visible.size && !document.hidden) frame ||= requestAnimationFrame(paint);
+}
+
+function paint(time) {
+  frame = 0;
+  if (!block.ready || !visible.size) return;
+  const dt = last ? Math.min(.05, (time - last) / 1000) : .016;
+  let moving = false;
+  for (const art of visible) {
+    const r = art.box.getBoundingClientRect();
+    const travel = (innerHeight - r.top) / (innerHeight + r.height);
+    const turn = MOVES.matches ? (travel - .5) * .86 : 0;
+    const yaw = art.yaw + turn * Math.sign(art.yaw) + (MOVES.matches ? art.handX : 0);
+    const pitch = art.pitch + turn / 3 + (MOVES.matches ? art.handY : 0);
+    const pose = art.pose;
+    // A new arrival starts where it is, not at the last angle seen off screen.
+    const snap = !MOVES.matches || art.arrived === null || Math.abs(travel - art.travel) > .4;
+    if (art.arrived === null) art.arrived = time;
+    art.travel = travel;
+    pose.yaw = snap ? yaw : chase(pose.yaw, yaw, dt, .2);
+    pose.pitch = snap ? pitch : chase(pose.pitch, pitch, dt, .2);
+    const fall = share((time - art.arrived - art.delay) / 420);
+    const rise = share((innerHeight - r.top) / Math.min(r.height, innerHeight * .48));
+    pose.melt = MOVES.matches ? Math.min(pose.melt, 1 - Math.max(fall, rise)) : 0;
+    pose.run = travel * 260;
+    block.draw(art.canvas, art.shape, pose);
+    moving ||= pose.melt > 0 || pose.yaw !== yaw || pose.pitch !== pitch;
+  }
+  last = moving ? time : 0;
+  if (moving) wake();
+}
+
+function posters() {
+  block = solid((ready = true) => {
+    work.classList.toggle('flat', !ready);
+    if (ready) wake();
   });
-} else work.classList.add('flat');
-
-// Another size of the window, for example of a turned phone, gives the page another length. The reader stays at the same place of the same part.
-stay(document.querySelectorAll('.first, #research, #security, #blood, .mission, #models, .work, .row, .also, .last'));
+  if (!block) return;
+  const artByBox = new Map();
+  const sizes = new ResizeObserver((entries) => {
+    for (const { target, contentRect: { width, height } } of entries) {
+      const { canvas, pose } = artByBox.get(target);
+      Object.assign(pose, cells(canvas, width, height));
+      pose.zoom = Math.min(1.4, 1.35 * width / height);
+    }
+    wake();
+  });
+  const view = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      const art = artByBox.get(target);
+      if (isIntersecting) visible.add(art);
+      else {
+        visible.delete(art);
+        art.arrived = null;
+        art.pose.melt = 1;
+      }
+    }
+    wake();
+  });
+  for (const [i, box] of document.querySelectorAll('.art').entries()) {
+    const canvas = box.querySelector('canvas'), card = box.parentElement;
+    const [yaw, pitch] = poses[i % poses.length];
+    const art = {
+      box, canvas, yaw, pitch, shape: canvas.dataset.d, handX: 0, handY: 0,
+      delay: [...card.parentElement.children].indexOf(card) * 65, arrived: null,
+      pose: { deep: .34, paper: Number(card.classList.contains('feature')), melt: 1, at: [.5, .5] }
+    };
+    artByBox.set(box, art);
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' || !MOVES.matches) return;
+      const rect = card.getBoundingClientRect();
+      art.handX = ((e.clientX - rect.left) / rect.width - .5) * -.55;
+      art.handY = ((e.clientY - rect.top) / rect.height - .5) * -.38;
+      wake();
+    }, { passive: true });
+    card.addEventListener('pointerleave', () => { art.handX = art.handY = 0; wake(); });
+    sizes.observe(box);
+    view.observe(box);
+  }
+  addEventListener('scroll', () => { if (MOVES.matches) wake(); }, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  MOVES.addEventListener('change', wake);
+}
+const directory = work.querySelector('details');
+directory.addEventListener('click', (event) => {
+  if (event.target.closest('a')) directory.open = false;
+});
+directory.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !directory.open) return;
+  directory.open = false;
+  directory.querySelector('summary').focus();
+});
+work.classList.add('flat');
+const approach = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting) return;
+  approach.disconnect();
+  posters();
+}, { rootMargin: '65% 0px' });
+approach.observe(work);

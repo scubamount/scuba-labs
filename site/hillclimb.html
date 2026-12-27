@@ -1,7 +1,10 @@
-<p class="intro">Adding two cuts the training error from 6 to 2. Should Hillclimb keep the change? Check what happens on the negative readings.</p>
-
-<h2 id="trials">Replay the trials</h2>
-<p>The goal is to double each sensor reading. Hillclimb uses positive readings for training and holds back the negative ones for validation. A change must lower both errors.</p>
+<section class="experiment" aria-labelledby="trials">
+  <div class="question">
+    <h2 id="trials">Keep the <span>change?</span></h2>
+    <p>The goal is to double each sensor reading. Adding two cuts the training error from 6 to 2.</p>
+    <p>Hillclimb trains on positive readings and checks the result on negative ones. Both errors must fall.</p>
+    <a class="route jump" href="#scoring">How to read the errors</a>
+  </div>
 
 <figure class="climb">
   <fieldset>
@@ -26,10 +29,10 @@
       <path class="starting" d="M54 130V169M100 117V143M146 104V117M238 78V65M284 65V39M330 52V13"/>
       <path class="adding" d="M54 104V169M100 91V143M146 78V117M238 52V65M330 26V13"/>
     </g>
-    <g stroke="var(--sc-accent)" stroke-width="3">
-      <path class="starting" d="M54 130L330 52"/>
-      <path class="adding" d="M54 104L330 26"/>
-      <path class="doubling" d="M54 169L330 13"/>
+    <g class="fit" stroke="var(--sc-accent)" stroke-width="3">
+      <path class="starting" pathLength="1" d="M54 130L330 52"/>
+      <path class="adding" pathLength="1" d="M54 104L330 26"/>
+      <path class="doubling" pathLength="1" d="M54 169L330 13"/>
     </g>
     <path stroke="currentColor" stroke-width="10" d="M49 169h10M95 143h10M141 117h10M233 65h10M279 39h10M325 13h10"/>
     <g stroke="var(--sc-accent)" stroke-width="6" stroke-linecap="round">
@@ -49,7 +52,8 @@
     <div class="doubling"><strong>Keep: y = 2x</strong><p>Doubling the original reading hits all six targets. Both errors fall from 6 to 0.</p></div>
   </figcaption>
 </figure>
-
+</section>
+<!-- notes -->
 <h2 id="scoring">How to read the errors</h2>
 <p>Find a reading along the bottom and its output on the vertical axis. Each dashed line shows the gap between the trial output and the target. Add the lengths of the gaps on each side separately, counting every miss as positive.</p>
 <p>For example, adding two to −3 gives −1 instead of −6. That single miss costs 5 units, more than the training error across all three positive readings combined.</p>

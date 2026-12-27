@@ -30,7 +30,7 @@ const pages = ['index.html', ...Object.values(site.pages).map(({ path }) => `${p
 const known = new Set([...pages, '404.html', 'share.png', 'robots.txt', 'sitemap.xml', 'site.webmanifest', '_headers', 'release.json',
   'licenses/HostGrotesk-OFL.txt', 'licenses/MartianMono-OFL.txt', 'licenses/THIRD-PARTY.txt', 'licenses/LICENSE.txt', 'licenses/NOTICE.txt',
 `${note}share.png`, `${edition}decide.json`, `${edition}recount.py`, `${timingEdition}timings.csv`, `${timingEdition}recount.blood`]);
-const asset = /^assets\/(site|hero|gaze|mission|diver|cyclist|solid|drip|crew|scene|decide|decide-data|inspect|decision-lab|vision|hillclimb|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/;
+const asset = /^assets\/(site|reader|hero|gaze|mission|diver|cyclist|solid|drip|crew|scene|decide|decide-data|inspect|decision-lab|vision|hillclimb|favicon|favicon-32|tile-512|host-grotesk|martian-mono)-[0-9a-f]{10}\.(css|js|svg|png|woff2)$/;
 for (const f of files) say(known.has(f) || asset.test(f), `unexpected file: ${f}`);
 for (const f of known) say(files.includes(f), `missing: ${f}`);
 const built = (f) => readFileSync(join(out, f), 'utf8');
@@ -64,7 +64,8 @@ for (const dir of ['icons', 'lockups', 'templates']) say(readdirSync(join(root, 
 for (const id of site.groups.flatMap((g) => g.projects)) say(ids.includes(id) && site.projects[id], `${id} is not in the manifest or has no entry`);
 
 // Links: inside ones exist, outside ones are in projects.json or decide.json.
-const outside = new Set([site.url, site.source, site.github, site.models, ...Object.values(site.studies), ...Object.values(site.policies), ...Object.values(site.projects).flatMap((p) => p.links.map((l) => l[1])), ...site.also.links.map((l) => l[2]), ...JSON.parse(text('site/decide.json')).from.filter((u) => /^https:/.test(u))]);
+const projectUrls = Object.values(site.projects).flatMap((p) => p.links.map(([, url]) => url));
+const outside = new Set([site.url, site.source, site.github, site.models, ...Object.values(site.studies), ...Object.values(site.policies), ...projectUrls.filter((u) => !u.startsWith('/')), ...site.also.links.map((l) => l[2]), ...JSON.parse(text('site/decide.json')).from.filter((u) => /^https:/.test(u))]);
 for (const { base, variants } of JSON.parse(text('design-system/model-cards.json'))) {
   for (const { edition, bits } of Object.values(variants)) {
     const repo = `${base}-${edition}`;

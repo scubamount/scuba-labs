@@ -193,7 +193,9 @@ A significant part of a page holds: it stands still while the page goes on, and 
 - **Then it rests once more.** Before the next part covers it, everything stands there for two fifths of a window. What comes last in a scene, or stands lowest, needs this time most.
 - **It finishes its sentence.** When the scroll rests between two results, the scene plays on to the next one. The page does not move, so nobody looks at half an animation.
 - **It waits for a reader.** A place in `stops` can be a stretch, `[from, to]`. Nothing plays on there, so nobody loses a text while reading it.
-- **It is long enough for people who scroll fast.** Give a story one and a half to three windows, or about a window for each part. The Labs poster has just one gesture: it holds for 1.2 windows. The finder has no hold. A reader can jump straight to a tool.
+- **Hold for a change a reader needs to see.** The computer comes apart to show where Linux runs. The paper plane lands when the new session takes ownership. Give each result a place to rest. Do not stop a list just to highlight words.
+- **Keep the way through a collection short.** The Labs poster holds for a third of a window on a wide screen. On a phone it moves with the page. The tool finder and projects scroll freely. Lines gather into each symbol as it arrives, clear of the name and links. A jump straight to a project shows the finished print.
+- **Keep the explanation with the action.** On a demo, put the question next to the working example. Let a reader change the result directly without scrolling through a sequence. On a long article, mark the current chapter and keep the contents available on a phone.
 - **It catches up.** After a fling it plays the steps in order, in a second or two, and never jumps over them.
 - **No empty way between two scenes.** The next part comes up over the scene that still stands there. For that, the box is one window taller, and its margin at the end is negative by one window.
 - **Its headline stays.** What a scene is about is in the window for as long as it holds, so nobody has to remember it.

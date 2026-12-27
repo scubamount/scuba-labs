@@ -19,7 +19,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .top nav .section-link::after{width:12px;height:12px;margin-left:8px}
 @media(max-width:940px){.top nav .section-link::after{display:none}}
 .outline a:last-child::after{rotate:-90deg}
-.route:is([href^="https:"],[href^="mailto:"])::after,.links a::after{clip-path:polygon(18% 6%,94% 6%,94% 82%,80% 82%,80% 30%,14% 96%,4% 86%,70% 20%,18% 20%)}
+.route:is([href^="https:"],[href^="mailto:"])::after,.links a[href^="https:"]::after{clip-path:polygon(18% 6%,94% 6%,94% 82%,80% 82%,80% 30%,14% 96%,4% 86%,70% 20%,18% 20%)}
 .route.sc-button{gap:18px;padding:12px 18px}
 .route:active{translate:0 1px}
 @media(hover:hover){
@@ -44,7 +44,8 @@ svg{display:block;max-width:100%;overflow:visible}
 @media(max-width:380px){.top nav .detail{display:none}.top nav a{padding-inline:4px}}
 
 /* Hero: a poster. The face fills it, the name lies across the chest, and the flags spell the name down the edge. */
-.hero{position:relative;z-index:1;--band:clamp(44px,5.4vw,96px);--head:clamp(28px,min(3.6vw,5svh),56px);overflow:clip}
+.hero,.mission{--band:clamp(44px,5.4vw,96px)}
+.hero{position:relative;z-index:1;--head:clamp(28px,min(3.6vw,5svh),56px);overflow:clip}
 .hero-in{position:relative;display:grid;grid-template:"lead" auto "nodes" 1fr "name" auto/minmax(0,1fr);height:clamp(600px,calc(100svh - 79px),1120px);padding:var(--head) calc(var(--band) + 24px) clamp(44px,calc(24svh - 118px),124px) var(--sc-gutter)}
 .hero h1{grid-area:name;--sc-display-size:min(14.9vw,30svh);margin:0 0 0 -.035em}
 .beat{display:inline-block;animation:rise var(--sc-motion-reveal) var(--sc-ease) both}
@@ -54,7 +55,7 @@ svg{display:block;max-width:100%;overflow:visible}
 /* --at and --eye: where the mask is. --zoom: its size for the height of the screen, --wide: the most for the width, or --fit: only for the width. */
 .diver{position:absolute;inset:0 var(--band) 0 0;pointer-events:none;container-type:size;--at:52.7%;--eye:28.5%;--zoom:1.56;--wide:.93;--fit:0;--melt:.3;--size:min(1cqh*var(--zoom),1cqw*var(--wide))}
 .diver canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-.drip{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated}
+.drip{position:absolute;left:0;top:0;pointer-events:none;image-rendering:pixelated;opacity:.7}
 .drip[hidden]{display:block;visibility:hidden}
 .breath{position:absolute;bottom:0;right:0;z-index:1;width:var(--band);height:44px;border:0;background:var(--sc-accent);color:var(--sc-on-accent);cursor:pointer}
 .breath::after{content:"";display:block;margin:auto;width:14px;height:16px;background:linear-gradient(to right,currentColor 35%,transparent 35% 65%,currentColor 65%)}
@@ -117,18 +118,16 @@ svg{display:block;max-width:100%;overflow:visible}
 
 /* One source, one claim, and the two possible ways to handle each answer. */
 .research,.models{border-top:1px solid var(--sc-rule);scroll-margin-top:calc(-1*var(--sc-space-6))}
-#research{position:relative;z-index:1;border-top:none}
-.waterline{color:var(--sc-carbon);background:var(--sc-canvas)}
-.waterline path{fill:currentColor}
 .summary,.models>.shell{padding-block:clamp(36px,4vw,64px)}
-.section-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px 24px}
+/* Leave the last links clear of the dots above the crew. */
+#research .summary{padding-bottom:calc(min(96px,10svh) + 24px)}
 .summary h2,.models h2{--sc-section-size:clamp(40px,6vw,88px);margin-left:-.035em}
 .signal{display:block;width:auto;height:8px;fill:var(--sc-accent)}
 .initial{position:relative}
 .initial .signal{position:absolute;left:.04em;top:calc(50% + .435em);height:.12em}
 @media(forced-colors:active){.signal{fill:CanvasText}}
 .summary h3{font-size:clamp(23px,2.05vw,31px);line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
-.study,.notes,.models>.shell,.performance{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:28px clamp(32px,6vw,96px)}
+.study,.notes,.reviews,.models>.shell{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:28px clamp(32px,6vw,96px)}
 .study,.notes{margin-top:clamp(28px,3vw,48px)}
 .study h3{font-size:clamp(32px,3.4vw,52px);line-height:1.01;letter-spacing:-.04em}
 .summary p,.models p{max-width:60ch;color:var(--sc-muted);line-height:1.5;text-wrap:pretty}
@@ -137,7 +136,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .summary p a{color:var(--sc-text);text-decoration:underline;text-underline-offset:3px}
 .summary p a:hover{color:var(--sc-accent)}
 .sources{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px}
-.performance .sources{margin-top:20px}
+.summary .sources{margin-top:20px}
 .evidence{display:flex;flex-direction:column;justify-content:center;margin:0;min-width:0}
 .evidence img{display:block;align-self:center;width:min(90%,424px);height:auto;max-height:236px;object-fit:contain;margin-bottom:20px}
 .evidence dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);border-top:1px solid var(--sc-rule)}
@@ -158,36 +157,25 @@ svg{display:block;max-width:100%;overflow:visible}
 .model-choice :checked+span::before{border-color:var(--sc-accent);background:var(--sc-accent)}
 .model-choice label:hover span{color:var(--sc-accent)}
 .model-choice :focus-visible+span{outline:3px solid var(--sc-focus);outline-offset:3px}
-.model-choice:not([hidden])+.replay h4{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.replay h4{margin:22px 0 10px;font-size:20px}
-.decision-flow{display:grid;grid-template-columns:1fr 1fr;position:relative;margin:0;padding:15px 0 17px;border-block:1px solid var(--sc-rule);gap:clamp(32px,5vw,70px)}
-.decision-flow::after{content:"";position:absolute;top:50%;left:calc(50% - 12px);width:clamp(32px,4.5vw,68px);height:22px;translate:-50% -50%;background:var(--sc-accent);clip-path:polygon(0 43%,calc(100% - 6px) 43%,calc(100% - 14px) 9%,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,calc(100% - 14px) 91%,calc(100% - 6px) 57%,0 57%);animation:pass 340ms var(--sc-ease) both}
-@keyframes pass{from{opacity:.5;translate:-70% -50%}}
-.decision-flow dt,.decision-flow dd span{font-size:clamp(14px,1.1vw,17px);font-weight:500;color:var(--sc-muted);letter-spacing:0;line-height:1.3}
-.decision-flow dd{margin:6px 0 0;font-size:clamp(32px,3.2vw,50px);line-height:1.02;font-weight:700;letter-spacing:-.04em}
-.decision-flow dd span{display:block;margin-top:5px}
-.decision-flow div+div dd{color:var(--sc-accent)}
+.comparison h3+p{margin-top:8px}
+.replay p+p{border-top:1px solid var(--sc-rule);padding-top:14px;font-variant-numeric:tabular-nums}
+.replay article:not([hidden])+article{margin-top:24px}
+.comparison .sources{margin-top:10px}
 .notes article{border-top:1px solid var(--sc-rule);padding-top:20px;display:flex;flex-direction:column;align-items:flex-start}
-.notes article p{margin:10px 0 4px;flex:1}
-.demos{margin-top:clamp(28px,3vw,48px)}
-.demos ul{margin:20px 0 0;padding:0;list-style:none}
-.demos li{border-top:1px solid var(--sc-rule)}
-.demos .route{display:grid;grid-template-columns:minmax(11em,1fr) 2fr auto;width:100%;gap:8px 24px;padding-block:18px;line-height:1.35;text-decoration:none}
-.demos .route span{font-weight:500;color:var(--sc-muted)}
-.demos .route:is(:hover,:focus-visible) strong{color:var(--sc-accent)}
+.notes article p{margin-top:10px;max-width:45ch}
+.notes article p+p{margin:4px 0 6px}
+.notes article a{margin-top:auto}
+.demos{margin-top:clamp(28px,3vw,48px);border-top:1px solid var(--sc-rule);padding-top:20px}
+.demos ul{display:flex;flex-wrap:wrap;gap:16px clamp(32px,6vw,96px);margin-top:20px}
+.demos li{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.demos li strong{color:var(--sc-muted);font-weight:500}
 @media(max-width:740px){
-  .demos .route{grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
-  .demos .route span{grid-column:1}
-  .demos .route::after{grid-column:2;grid-row:1/3}
+  .demos ul{flex-direction:column;gap:12px}
 }
-.security-study{grid-template-columns:repeat(2,minmax(0,1fr))}
-.security-study h3{font-size:clamp(27px,2.7vw,42px)}
-.filter-study .route{margin-top:4px}
-.performance{grid-template-columns:minmax(0,6fr) minmax(0,4fr);align-items:center}
-.performance h2{--sc-section-size:clamp(31px,4.35vw,68px);text-wrap:balance}
-.performance .pairs{justify-self:end;width:min(100%,404px)}
-.performance .pairs p{color:var(--sc-text);font-size:18px;font-weight:650;margin:0 0 10px}
-.performance .pairs figcaption{font-size:14px}
+.reviews{align-items:center}
+.reviews h2{max-width:9ch}
+.reviews p{max-width:46ch;margin:0;color:var(--sc-text);font-size:clamp(20px,1.8vw,28px);line-height:1.28;letter-spacing:-.02em}
+.reviews .sources{font-size:16px}
 .models>.shell{align-items:center}
 .models p{max-width:33ch;margin:20px 0 6px;font-size:clamp(19px,1.7vw,25px);letter-spacing:-.02em}
 .releases{border-bottom:1px solid var(--sc-rule);container-type:inline-size}
@@ -205,12 +193,11 @@ svg{display:block;max-width:100%;overflow:visible}
 }
 @media(max-width:1000px){.model-choice legend{float:none;min-height:auto;margin-bottom:8px;line-height:1.2}}
 @media(max-width:820px){
-  .study,.models>.shell,.performance{grid-template-columns:minmax(0,1fr)}
-  .models>.shell{gap:18px}
+  .study,.reviews,.models>.shell{grid-template-columns:minmax(0,1fr)}
+  .reviews,.models>.shell{gap:18px}
+  .reviews h2{max-width:none}
   .evidence{display:grid;grid-template-columns:1fr 1.6fr;align-items:center;gap:18px}
   .evidence img{margin-bottom:0;width:100%}
-  .performance .pairs{justify-self:start}
-  .decision-flow dd{font-size:40px}
 }
 @media(max-width:600px){
   .evidence,.notes{display:block}
@@ -219,11 +206,10 @@ svg{display:block;max-width:100%;overflow:visible}
   .notes article+article{margin-top:20px}
   .model-choice label{flex:1}
   .model-choice span{padding:8px 6px;gap:6px}
-  .decision-flow dd{font-size:34px}
   .notes h3{font-size:25px}
-  .filter-study{padding-top:24px;border-top:1px solid var(--sc-rule)}
+  .reviews .sc-button{flex-basis:100%}
 }
-@media(max-width:365px){.decision-flow dt{font-size:13px}.decision-flow dd{font-size:29px}.route.sc-button{gap:12px;padding-inline:14px}}
+@media(max-width:365px){.route.sc-button{gap:12px;padding-inline:14px}}
 @media(forced-colors:active){.model-choice input{width:18px;height:18px;opacity:1;top:calc(50% - 9px);left:4px}.model-choice span{padding-left:26px}.model-choice span::before{display:none}}
 .results{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;line-height:1.2}
 .results caption{text-align:left;font-weight:650;padding-bottom:16px;font-size:clamp(18px,1.6vw,24px)}
@@ -236,40 +222,53 @@ svg{display:block;max-width:100%;overflow:visible}
 @media(max-width:440px){.results :is(th,td){padding-left:6px;font-size:14px}.results th span{display:block}.results thead th{font-weight:600}}
 @media(max-width:359px){.results :is(th,td){padding-left:4px}}
 /* Projects: each one is a poster with its symbol as a solid block */
-.work{position:relative;scroll-margin-top:calc(var(--sc-space-6)*-1);background:var(--sc-canvas);border-top:1px solid var(--sc-rule);padding:clamp(56px,5.6vw,88px) 0 calc(min(190px,20svh) + 12px)}
-/* The names end where the glow of the last screen begins, and that is half as high on a phone. */
-@media(max-width:760px){.work{padding-bottom:calc(10svh + 24px)}}
-.work h2{--sc-section-size:clamp(50px,8.6vw,136px);margin:0 0 clamp(26px,3vw,44px) -.03em;line-height:.86}
+.work{scroll-margin-top:calc(var(--sc-space-6)*-1);border-top:1px solid var(--sc-rule);padding-block:clamp(36px,4vw,64px)}
+.work h2{--sc-section-size:clamp(44px,8.6vw,126px);margin:0 0 0 -.03em;line-height:.9}
+.directory{margin-block:12px clamp(18px,2.4vw,36px)}
+.directory summary{display:flex;gap:12px;align-items:center;width:fit-content;min-height:var(--sc-hit);font-weight:600;cursor:pointer;list-style:none}
+.directory summary::-webkit-details-marker{display:none}
+.directory summary::after{content:"";width:16px;height:16px;background:var(--sc-accent);clip-path:polygon(0 43%,43% 43%,43% 0,57% 0,57% 43%,100% 43%,100% 57%,57% 57%,57% 100%,43% 100%,43% 57%,0 57%)}
+.directory[open] summary::after{clip-path:inset(43% 0)}
+.directory nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0 24px;margin-top:8px}
+.directory a{display:flex;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--sc-rule);font-weight:600}
+.directory .glyph{color:var(--sc-accent);width:24px;height:24px}
+.directory :is(summary,a):is(:hover,:focus-visible){color:var(--sc-accent)}
+@media(min-width:901px){
+  .work .row:first-child{position:relative}
+  .directory{margin-top:clamp(24px,2.4vw,36px)}
+  .directory summary{position:absolute;right:var(--sc-gutter);top:calc(min(7.74vw,113px) - var(--sc-hit))}
+}
 .group{border-top:1px solid var(--sc-rule);padding:14px 0;color:var(--sc-accent);font-weight:500}
 .cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
 /* The last row of a group. The build marks it: a rule that asks what comes next makes the browser look at all cards again whenever a word changes there. */
-.row.row.end .cards{margin-bottom:clamp(28px,3vw,44px)}
+.row.end .cards{margin-bottom:clamp(28px,3vw,44px)}
 /* Work in the projects of others: only their names and how often */
-.also{border-top:1px solid var(--sc-rule)}
-.also h3{max-width:none;padding:18px 0 4px}
+.also h3{max-width:none;padding:18px 0 10px;border-top:1px solid var(--sc-rule)}
 .also ul{display:flex;flex-wrap:wrap;gap:0 clamp(22px,3.4vw,56px);margin:clamp(2px,.6vw,10px) 0 0 -.03em;font-size:clamp(min(34px,8.4vw),5.4vw,79px);font-weight:750;line-height:1.08;letter-spacing:-.045em;text-transform:uppercase}
-.also a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 .24em;transition:color var(--sc-motion-fast)}
+.also a{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 .24em;min-height:var(--sc-hit);transition:color var(--sc-motion-fast)}
 .also .sc-mark{margin:0;font-size:clamp(13px,.24em,30px);font-weight:600;letter-spacing:-.01em;text-transform:none}
-.card{position:relative;overflow:hidden;overflow:clip;grid-column:span 2;display:grid;align-items:end;min-height:clamp(430px,38vw,620px);background:var(--sc-canvas);border:1px solid var(--sc-divider)}
+.card{position:relative;container-type:inline-size;overflow:clip;grid-column:span 2;display:grid;grid-template: minmax(198px,1fr) auto/minmax(0,1fr);align-items:end;min-height:clamp(468px,39vw,590px);background:var(--sc-canvas);border:1px solid var(--sc-divider)}
 .card:target{border-color:var(--sc-accent);box-shadow:inset 0 0 0 2px var(--sc-accent)}
 .pair .card{grid-column:span 3}
-.one .card{grid-column:1/-1;min-height:clamp(460px,47vw,760px)}
-.art{position:absolute;inset:0}
-.art canvas,.over{display:block;width:100%;height:100%;image-rendering:pixelated}
-.over{position:absolute;inset:0;pointer-events:none}
-.over[hidden]{display:none}
-.art .glyph{display:none;position:absolute;left:50%;top:23%;width:auto;height:34%;transform:translate(-50%,-50%);color:var(--sc-accent)}
+.one .card{grid-column:1/-1;min-height:clamp(360px,36vw,526px)}
+.art{position:relative;align-self:stretch;margin-top:20px;overflow:clip}
+.art canvas{position:absolute;inset:0;display:block;image-rendering:pixelated}
+.art .glyph{display:none;position:absolute;left:50%;top:50%;width:auto;height:62%;transform:translate(-50%,-50%);color:var(--sc-accent)}
 .flat .art .glyph{display:block}
 @media(scripting:none){.art .glyph{display:block}}
 /* The first project is the one feature block: a Flame poster with a white block. */
 .card.feature{background:var(--sc-accent);color:var(--sc-on-accent);border-color:var(--sc-accent)}
 .card.feature .links a:hover{color:var(--sc-text)}
 .card.feature .links a:focus-visible{outline-color:var(--sc-on-accent)}
-.card.feature .art .glyph{color:var(--sc-text);left:80%}
-@media(max-aspect-ratio:1/1) and (max-width:700px){.card.feature .art .glyph{left:50%}}
+.card.feature .art .glyph{color:var(--sc-text)}
+@media(min-width:761px){
+  .one .card{grid-template:1fr/minmax(0,56fr) minmax(0,44fr)}
+  .feature .in{grid-area:1/1;padding-bottom:clamp(24px,3vw,46px)}
+  .feature .art{grid-area:1/2;margin-top:30px}
+}
 .feature .tape{--ff:var(--sc-canvas)}
 /* Each card carries its own name as a tape of flags. */
-.tape{position:absolute;right:-1px;top:-1px;gap:0;--z:16px}
+.tape{position:absolute;right:-1px;top:-1px;gap:0;--z:min(16px,4.4cqw)}
 .tape>.signal{align-self:center;width:auto;height:6px;margin-right:12px}
 .feature .tape>.signal{fill:var(--sc-canvas);height:9px}
 @media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
@@ -286,7 +285,7 @@ svg{display:block;max-width:100%;overflow:visible}
 .in{z-index:1;padding:clamp(18px,2vw,30px);padding-bottom:clamp(8px,1vw,14px)}
 .card h4{font-size:clamp(38px,3.9vw,64px);font-weight:750;line-height:.86;letter-spacing:-.045em;text-transform:uppercase}
 .pair h4{font-size:clamp(42px,5.4vw,79px)}
-.feature h4{font-size:clamp(58px,12vw,192px);margin-left:-.03em}
+.feature h4{font-size:clamp(54px,10vw,144px);margin-left:-.03em}
 .card h4 a::after{content:"";position:absolute;inset:0}
 .card h4 a:focus-visible{outline:0}
 .card:has(h4 a:focus-visible){outline:3px solid var(--sc-focus);outline-offset:3px}
@@ -296,9 +295,9 @@ svg{display:block;max-width:100%;overflow:visible}
 .feature .say{font-size:clamp(17px,1.5vw,22px);margin-top:22px;color:inherit}
 /* Words at the start of a line stay in line with those below them, and the marker hangs out. */
 .sc-mark.start{margin-left:-.2em}
-/* The scroll has stopped half way, and the marker runs on from there to the end of its words. */
-.sc-mark.done{animation:done 420ms var(--sc-ease)}
-@keyframes done{from{--sc-ink:var(--from)}}
+@media screen and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .sc-mark.stroke{animation:sc-ink 420ms var(--sc-ease)}
+}
 /* On Flame the marker is ink. */
 .feature .sc-mark{--sc-accent:var(--sc-canvas);--sc-on-accent:var(--sc-focus);--sc-quiet:var(--sc-canvas)}
 .links{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:0 4px;margin-inline:0 -10px}
@@ -337,9 +336,6 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
 .touch a{grid-area:mail;align-self:end;display:flex;align-items:flex-end;min-height:var(--sc-hit);margin-top:-12px;font-size:clamp(28px,3.5vw,57px);font-weight:750;line-height:.86;letter-spacing:-.03em;white-space:nowrap}
 @media(min-width:1100px) and (min-aspect-ratio:5/3){.sc-end .sc-crew{--strip:58px}.sc-end .sc-crew a{padding-bottom:20px}.sc-end>p{padding-top:22px}.sc-end .sc-name{padding-block:10px 12px}body{--foot-top:22px;--foot-end:18px}}
 
-[data-rise]{transition:opacity var(--sc-motion-fast),transform var(--sc-motion-reveal) var(--sc-ease),background var(--sc-motion-fast),color var(--sc-motion-fast)}
-.low{opacity:0;transform:translateY(24px)}
-
 /* Keep the quick links beside the mask, or below it on a phone. */
 @media(max-width:1279px){
   .diver{--at:58%}
@@ -364,7 +360,6 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .lead{max-width:16em;margin-bottom:12px}
   .diver{--at:50%;--eye:23%;--fit:.91;--melt:.13}
   .track,.tag,.code{display:none}
-  #research .sc-glow{max-height:18px}
   .map-nodes{margin:0;width:min(100%,368px);background:var(--sc-canvas)}
   .node{font-size:16px;min-height:44px}
 }
@@ -386,7 +381,7 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
 }
 @media(max-width:620px){
   .cards{grid-template-columns:minmax(0,1fr)}
-  .cards .card.card{grid-column:1/-1;min-height:max(430px,70svh)}
+  .cards .card.card{grid-column:1/-1;min-height:clamp(426px,58svh,520px)}
   /* The address goes across the whole width. */
   body{--touch:calc(38px + (100vw - 2*var(--sc-gutter))/10.7)}
   .last .sc-end{--links:64px}
@@ -399,53 +394,20 @@ footer{position:relative;margin-top:-1px;background:var(--sc-canvas)}
   .top{gap:8px}
   .brand{gap:8px;font-size:20px}
 }
-/* On a tall screen the ink pulls, drops clear of the name, then the poster scrolls away. */
-@media screen and (scripting:enabled) and (min-height:680px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  .first:not(.still){height:220svh}
+/* On a wide screen the ink pulls, clears the name, then the poster scrolls away. */
+@media screen and (scripting:enabled) and (min-width:761px) and (min-height:680px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  .first:not(.still){height:136svh}
   .first:not(.still)>.pin{position:sticky;top:var(--top,0px)}
   .first:not(.still) .hero-in{height:calc(100svh - 79px)}
 }
-@media screen and (scripting:enabled) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  .work{z-index:2}
-  .last,footer{z-index:3}
-}
-/* In a wide window a row is as high as the window, so the projects are a wall of posters that stops at each row. */
-@media screen and (scripting:enabled) and (min-width:861px) and (min-aspect-ratio:1/1) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){
-  .work{padding:0;border:0}
-  .row .card{scroll-margin-top:calc(var(--sc-space-6)*-1)}
-  .work.sc-stop{animation:none}
-  .row{--w:.45;height:calc((1 + var(--w))*100svh)}
-  :is(.row,.also)>.pin{position:sticky;top:0;display:flex;flex-direction:column;height:100svh;max-width:none;padding-block:6px}
-  .row .cards.cards{flex:1;grid-template:minmax(0,1fr)/repeat(6,minmax(0,1fr));min-height:0;margin:0}
-  .row .card.card{min-height:0}
-  .row .trio .card.card{grid-column:span 2}
-  .row .pair .card.card{grid-column:span 3}
-  .row .one .card.card{grid-column:1/-1}
-  .row h2{--sc-section-size:min(8.6vw,13svh);margin-block:min(2.4vw,3svh) min(1.4vw,2svh)}
-  .row h2 br{display:none}
-  .row .trio h4{font-size:clamp(38px,min(3.9vw,7svh),92px)}
-  .row .pair h4{font-size:clamp(42px,min(5.4vw,9svh),130px)}
-  .row .one h4{font-size:min(12vw,21svh)}
-  .row :is(.trio,.pair) .say{font-size:clamp(17px,1.32vw,24px)}
-  /* The last screen comes to rest softly and arrives later by --sc-stop, so the names stand for that much longer. */
-  .also{--w:.65;height:calc((2 + var(--w))*100svh + var(--sc-stop,0px));margin-bottom:calc(-100svh - var(--sc-stop,0px))}
-  :is(.row,.also) .sc-mark{animation:none}
-  .also{border:0}
-  .also>.pin{justify-content:center}
-  /* Each name comes to light when the marker begins to run beside it. */
-  .also li:not(.on,:has(:focus-visible)) a:not(:hover){color:var(--sc-divider)}
-  .also h3{padding-bottom:min(2.4vw,3.4svh)}
-  .also ul{flex-direction:column;margin-block:0;font-size:min(9.6vw,15.4svh);line-height:.94}
-}
-@media screen and (scripting:enabled) and (min-width:861px) and (max-width:1200px) and (min-aspect-ratio:1/1) and (min-height:620px) and (prefers-reduced-motion:no-preference) and (forced-colors:none){.row .trio .say{min-height:5.68em}}
-@media(prefers-reduced-motion:reduce){.beat,.node .glyph path,.stack>.on,.decision-flow::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.beat,.node .glyph path,.stack>.on{animation:none}}
 /* Paper: a canvas keeps the width of the screen, so the symbols and the crew come from their still pictures, and the crew stands in two rows. */
 @media print{
   .card,.last,.evidence,.also,.comparison{break-inside:avoid}
   .group{break-after:avoid}
   .work{padding-bottom:24px}
   .last .sc-end{min-height:0}
-  .diver,.drip,.breath,.over,.art canvas,.sc-pour,.sc-crew canvas,.mission-mask{display:none}
+  .diver,.drip,.breath,.art canvas,.sc-pour,.sc-crew canvas,.mission-mask{display:none}
   .art .glyph{display:block}
   .sc-end .sc-crew{--n:7!important;--strip:54px;--row:calc(141vw/7);--band:linear-gradient(var(--sc-canvas) 0 0);background:var(--band) 0 calc(var(--row) - 2px)/100% calc(var(--strip) + 2px) no-repeat,var(--band) 0 100%/100% calc(var(--strip) + 2px) no-repeat}
   .sc-end .sc-crew a{height:calc(var(--row) + var(--strip));padding-bottom:19px;font-size:min(15px,1.95vw)}

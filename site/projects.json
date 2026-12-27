@@ -26,8 +26,8 @@
     },
     "blood": {
       "path": "/research/blood/",
-      "title": "Where does Blood save time?",
-      "description": "Compare 14 paired Inflight timings, check the medians in Blood and see which Scubadive Link route ran slower than Rust.",
+      "title": "Where did switching to Blood save time?",
+      "description": "See how long Agent Inflight took to list 32 tasks in Python and Blood, check all 14 timing pairs and find out where Rust was faster in Scubadive Link.",
       "date": "2026-12-26",
       "version": 1
     },
@@ -36,7 +36,7 @@
       "title": "Scuba Decision Lab",
       "description": "Rank four methods on 16 fictional decisions. See which methods change places when both answers in a pair have to be right.",
       "date": "2026-12-27",
-      "demo": "What changes when you score decisions in pairs?",
+      "demo": "Change the scoring rule",
       "module": "decision-lab.js"
     },
     "vision": {
@@ -44,21 +44,21 @@
       "title": "Scuba Vision",
       "description": "Follow the blue job across two boards. The same check and cross trade places, and the answer changes.",
       "date": "2026-12-27",
-      "demo": "Which job does the check mark belong to?"
+      "demo": "Follow the blue square"
     },
     "hillclimb": {
       "path": "/research/hillclimb/",
       "title": "Scuba Hillclimb",
       "description": "Replay three sensor calibration trials. See why a change that cuts training error can make predictions worse on new readings.",
       "date": "2026-12-27",
-      "demo": "Why reject a change that cuts training error?",
+      "demo": "Replay three sensor trials",
       "module": "hillclimb.js"
     },
     "security": {
       "path": "/security/",
       "title": "Security reports",
-      "description": "Compare what Claude Code sent in five tests with Scuba Filter on and off. See how we distinguish scanner warnings from confirmed issues.",
-      "date": "2026-12-26"
+      "description": "How Scuba Labs investigates software vulnerabilities and checks fixes. See when Claude Code sent a test key and what changed after we fixed Scuba Filter.",
+      "date": "2026-12-27"
     },
     "publishing": {
       "path": "/publishing/",
@@ -85,7 +85,7 @@
   },
   "topics": {
     "scuba-decide": ["Check an AI answer", "#research"],
-    "scuba-filter": ["Can AI see your keys?", "#security"],
+    "scuba-filter": ["Hide API keys", "#scuba-filter"],
     "agent-inflight": ["Resume a coding task", "#agent-inflight"],
     "scubadive": ["Give AI a desktop", "#scubadive"]
   },
@@ -106,7 +106,7 @@
   "tasks": [
     ["Resume a coding session", "agent-inflight"],
     ["Give an agent a desktop", "scubadive"],
-    ["Mask keys in file reads", "scuba-filter"],
+    ["Hide API keys from Claude Code", "scuba-filter"],
     ["Check a citation", "scuba-cite"],
     ["Verify a code fix", "scuba-replay"]
   ],
@@ -209,6 +209,10 @@
         [
           "Releases",
           "https://github.com/scubamount/agent-inflight/releases"
+        ],
+        [
+          "Python vs. Blood",
+          "/research/blood/"
         ]
       ],
       "status": "Released"
@@ -225,13 +229,17 @@
       ]
     },
     "scuba-filter": {
-      "kind": "Key filter",
-      "line": "Masks recognized keys in successful Claude Code tool results. Failed calls can still expose them.",
-      "mark": "Masks recognized keys",
+      "kind": "Open-source key filter",
+      "line": "Hides API keys it recognizes in Claude Code results, failed commands and attached text files.",
+      "mark": "Hides API keys",
       "links": [
         [
           "Source",
           "https://github.com/scubamount/scuba-filter"
+        ],
+        [
+          "See the key test",
+          "/security/#filter"
         ]
       ]
     },

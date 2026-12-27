@@ -1,10 +1,15 @@
-<p class="intro">Scuba Filter kept test keys out of three of the five requests we checked. Keys in attachments and failed commands still went through.</p>
-<div class="sources"><a class="sc-button route jump" href="#filter">Compare five cases</a><a class="route" href="/publishing/#security-reports">Report a security issue</a></div>
+<p class="intro">Our reports show which versions we tested, what could go wrong for users and whether a fix worked.</p>
+<div class="sources"><a class="sc-button route jump" href="#filter">Read the Scuba Filter study</a><a class="route" href="/publishing/#security-reports">Report a security issue</a></div>
 
-<h2 id="filter">What Claude Code sent</h2>
-<p>We compared requests from Claude Code 2.1.348 on macOS with Scuba Filter off and on. We used test API keys. A local server stood in for the model and recorded the requests.</p>
+<h2 id="scans">How we check a fix</h2>
+<p>We document when a problem occurs and who it affects. Then we repeat the same test on the updated software. If we can’t check the fix, we say so.</p>
+<div class="sources"><a class="route" href="/#security">Ask about a security review</a><a class="route" href="/publishing/">How we publish and correct results</a></div>
+
+<h2 id="filter">Scuba Filter: what Claude Code sent</h2>
+<p>Scuba Filter is our open-source tool for hiding API keys. This study measured what left Claude Code. It was not a vulnerability advisory.</p>
+<p>We recorded what Claude Code 2.1.348 on macOS sent to a local server that stood in for the model. We used a made-up API key. These five cases compare the original requests with and without Scuba Filter 0.1.1.</p>
 <table class="results key-trace">
-  <caption>Did Claude Code send the test key?</caption>
+  <caption>Original test: did Claude Code send the key?</caption>
   <thead><tr><th scope="col">Source</th><th scope="col">Without filter</th><th scope="col">With filter</th></tr></thead>
   <tbody>
     <tr><th scope="row">Text file read</th><td>Yes</td><td>No</td></tr>
@@ -16,13 +21,12 @@
     <tr><th scope="row">Failed command</th><td>Yes</td><td><strong class="flame">Yes</strong></td></tr>
   </tbody>
 </table>
-<p>Scuba Filter could change successful tool results. It removed the test key in all three of those cases. The key still appeared in the attachment and the failed command’s output.</p>
+<p>Reading the file through a tool hid the key. Attaching that same file exposed it. The key also got through when a command printed it and then failed.</p>
 <div class="sources"><a class="route" href="{{study:filter}}">Read the original test report</a></div>
 
-<h2 id="limits">What the test tells us</h2>
-<p>These five observations describe one version and setup. The test measured what reached the local server. It did not measure what a model provider stores or whether another tool or release would behave the same way.</p>
+<h2 id="retest">What changed in Scuba Filter 0.1.2</h2>
+<p>We changed when the filter runs. It now checks attached file text and failed commands before Claude Code saves the conversation and sends it to the model.</p>
+<p>We repeated both cases with Claude Code 2.1.348 on macOS. <strong>The key appeared in neither the requests nor the transcript.</strong> The text around it was still readable, including the command’s exit code. We also checked a normal file read and a notice about a file that changed after an edit.</p>
 
-<h2 id="scans">How we report software scans</h2>
-<p>A scanner can flag a dependency by name and version. That warning alone doesn’t establish that a particular application is affected. In a vulnerability report, we distinguish the scanner’s warning from the behavior we confirmed, identify the releases we checked and state whether we verified a fix.</p>
-<p>The Scuba Filter comparison above is a data-handling study, not a vulnerability advisory.</p>
-<div class="sources"><a class="route" href="/publishing/">How we publish and correct results</a></div>
+<h2 id="limits">What the test tells us</h2>
+<p>The retest used an active Scuba Filter module. Some managed installations skip attachment hooks. We didn’t measure what a model provider stores, what appears on the user’s screen or how other tools and versions behave.</p>

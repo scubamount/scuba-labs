@@ -1,5 +1,5 @@
-<p class="intro">In our local trials, Agent Inflight read 32 tasks in {{bloodTime}} ms with Blood, down from {{pythonTime}} ms with Python. Scubadive Link took longer on one kind of request.</p>
-<p>We tested two proposed releases. For Inflight, we timed the whole command. For Link, we timed just the routing decision. Neither comparison measures a live deployment.</p>
+<p class="intro">We rewrote parts of two tools in Blood, a programming language from Anomaly. Agent Inflight listed 32 open tasks in {{bloodTime}} ms instead of {{pythonTime}} ms with Python. In Scubadive Link, Rust still handled one kind of request faster.</p>
+<p>We tested two proposed releases on one Mac. For Inflight, we timed the whole command an agent runs to see who owns each task and what to do next. For Link, we timed only the decision about how to handle a request. Neither test measured a live deployment.</p>
 <div class="sources"><a class="sc-button route jump" href="#recount">Check the numbers</a><a class="route jump" href="#link">See where Blood was slower</a></div>
 
 <figure class="timing-scope">

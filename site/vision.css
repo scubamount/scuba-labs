@@ -1,4 +1,7 @@
-.vision-boards{min-inline-size:0;margin:1em 0 0;padding:0;border:0;break-inside:avoid}
+#vision-question span{color:#659cff}
+.vision-boards{min-inline-size:0;margin:0;padding:0;border:0;break-inside:avoid}
+.vision-boards .trace{stroke:#659cff;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1}
+.vision-boards label:has(:checked) .trace{stroke-dashoffset:0}
 .vision-boards legend{padding:0;margin-bottom:1em;color:var(--sc-muted)}
 .vision-boards label{display:grid;grid-template-columns:auto 4em minmax(0,1fr);align-items:center;gap:8px;min-height:var(--sc-hit);padding:8px;border:2px solid var(--sc-rule);cursor:pointer;font-size:max(16px,.9em);font-weight:600}
 .vision-boards label+label{margin-top:12px}
@@ -12,5 +15,8 @@
 .vision-boards output span:last-child,.vision-boards:has(#bottom-board:checked) output span:first-child{display:none}
 .vision-boards:has(#bottom-board:checked) output span:last-child{display:inline}
 @media(hover:hover){.vision-boards label:not(:has(:checked)):hover{border-color:var(--sc-divider)}}
-@media(prefers-reduced-motion:no-preference){.vision-boards label{transition:border-color var(--sc-motion-fast) var(--sc-ease),background-color var(--sc-motion-fast) var(--sc-ease)}}
+@media(prefers-reduced-motion:no-preference){
+  .vision-boards label{transition:border-color var(--sc-motion-fast) var(--sc-ease),background-color var(--sc-motion-fast) var(--sc-ease)}
+  .vision-boards .trace{transition:stroke-dashoffset var(--sc-motion-panel) var(--sc-ease)}
+}
 @media(max-width:520px){.vision-boards label{grid-template-columns:auto minmax(0,1fr);row-gap:0}.vision-boards svg{grid-column:1/-1}}

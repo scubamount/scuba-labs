@@ -1,10 +1,5 @@
 // The research links and evidence are usable without motion.
 export const still = matchMedia('(prefers-reduced-motion: reduce)');
-// Text rises once, and only when it starts below the first screen.
-if (!still.matches) {
-  const seen = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { e.target.classList.remove('low'); seen.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
-  for (const el of document.querySelectorAll('[data-rise]')) if (el.getBoundingClientRect().top > innerHeight) { el.classList.add('low'); seen.observe(el); }
-}
 
 export function watchLinks(links, change) {
   let active = null, hover = null, focus = null, touch = null, frame = null;
@@ -91,7 +86,3 @@ export function watchHero(change) {
     change(link);
   });
 }
-
-const end = () => { for (const el of document.querySelectorAll('.low')) el.classList.remove('low'); };
-still.addEventListener('change', () => { if (still.matches) end(); });
-addEventListener('beforeprint', end);

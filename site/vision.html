@@ -1,4 +1,9 @@
-<p class="intro">Did the blue job pass?</p>
+<section class="experiment" aria-labelledby="vision-question">
+  <div class="question">
+    <h2 id="vision-question">Did the <span>blue job</span> pass?</h2>
+    <p>The jobs stay put. Only the check and the cross change places.</p>
+    <a class="route jump" href="#which-job">Which job owns the check?</a>
+  </div>
 <fieldset class="vision-boards">
   <legend>Select a board to see which mark belongs to the blue square.</legend>
   <label>
@@ -11,6 +16,7 @@
         <rect x="26" y="40" width="25" height="25" fill="#659cff"/>
         <path d="M234 38l15 14-15 15-14-15z" fill="#edb437"/>
       </g>
+      <path class="trace" pathLength="1" d="M57 52H137"/>
       <path class="vision-marks" d="M145 52l9 8 13-16M343 43l18 18m0-18-18 18"/>
     </svg>
   </label>
@@ -20,6 +26,7 @@
     <span id="bottom-marks" hidden>Left panel: blue square and cross. Right panel: gold diamond and check.</span>
     <svg viewBox="0 0 404 104" aria-hidden="true">
       <use href="#vision-jobs"/>
+      <path class="trace" pathLength="1" d="M57 52H137"/>
       <path class="vision-marks" d="M147 43l18 18m0-18-18 18M341 52l9 8 13-16"/>
     </svg>
   </label>
@@ -28,6 +35,8 @@
     <span><strong>Bottom: no.</strong> The cross shares a panel with the blue square.</span>
   </output>
 </fieldset>
+</section>
+<!-- notes -->
 <h2 id="which-job">Which job owns the check?</h2>
 <p>On the top board, the check sits closer to the gold diamond than to the blue square. If you match each mark to the nearest shape, you give the wrong job credit. The panel outline tells you where the check belongs.</p>
 <p>Both boards have one check and one cross. Only the marks trade places. Scuba Vision studies how models connect visual evidence to the subject of a question. This synthetic example shows the matching problem without running a model.</p>

@@ -2,7 +2,7 @@
 const chooser = document.querySelector('.model-choice');
 const comparisons = document.querySelectorAll('.replay article');
 const choices = chooser.querySelectorAll('input');
-const inspect = document.querySelector('.comparison .route');
+const inspect = document.querySelector('[data-inspect]');
 const example = new URL(inspect.href);
 const prints = document.querySelector('.case-prints');
 const plates = prints.querySelectorAll('figure');

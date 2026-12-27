@@ -9,7 +9,7 @@
 </head>
 <body id="top">
 {{flags}}
-<a class="skip" href="#research">Skip to research</a>
+<a class="skip" href="#work">Skip to tools</a>
 <div class="first hold">
   <header class="pin">
 {{header}}
@@ -34,97 +34,18 @@
   </header>
 </div>
 <main>
-  <section class="research" id="research" aria-labelledby="research-title">
-    <svg class="waterline" width="100%" height="12" aria-hidden="true"><defs><pattern id="halftone" width="8" height="12" patternUnits="userSpaceOnUse"><path d="M0 0h3v3H0zM4 5h2v2H4zM0 10h1v1H0z"/></pattern></defs><rect width="100%" height="12" fill="url(#halftone)"/></svg>
-    <div class="shell summary">
-      <div class="section-head">
-        <h2 class="sc-section" id="research-title">{{initial:AI research}}<span class="flame">.</span></h2>
-        <a class="sc-button route" href="{{paperPath}}">Read the research note</a>
-      </div>
-      <div class="study case-study" id="scuba-decide">
-        <figure class="evidence">
-          <img src="{{asset:cyclist.svg}}" width="560" height="288" alt="A lone cyclist lifts the front wheel of his bike.">
-          <figcaption>
-            <dl>
-              <dt>Source</dt><dd>“{{premise}}”</dd>
-              <dt>Claim</dt><dd>“{{claim}}”</dd>
-            </dl>
-            <p>Example {{pairNumber}} from <a href="{{dataset}}">SNLI</a> · <a href="{{dataLicense}}">CC BY-SA 4.0</a></p>
-          </figcaption>
-        </figure>
-        <div class="comparison">
-          <h3>{{question}}</h3>
-          <p>No. The source never mentions a crowd. The models saw only the text. We tested whether <a href="{{decideSource}}">Scuba Decide</a> could flag uncertain answers for review.</p>
-          <fieldset class="model-choice" hidden>
-            <legend>Compare models</legend>
-            <label><input type="radio" name="model" value="{{smallModel}}" checked><span>{{smallModel}}</span></label>
-            <label><input type="radio" name="model" value="{{largeModel}}"><span>{{largeModel}}</span></label>
-          </fieldset>
-          <div class="replay" aria-live="polite" aria-atomic="true">
-{{replay}}
-          </div>
-          <div class="case-prints" hidden>
-            <p>With Scuba Decide · One square per claim</p>
-{{casePrints}}
-          </div>
-          <a class="route" href="{{paperPath}}#examples">Inspect all {{sample}} claims</a>
-        </div>
-      </div>
-      <div class="notes">
-        <article id="search">
-          <h3>Which papers did search miss?</h3>
-          <p>Scuba Research found the expected paper in the first ten results for 27 of 30 questions. Some questions included words from the title.</p>
-          <a class="route" href="{{study:search}}">See the search results</a>
-        </article>
-        <article id="cite">
-          <h3>Can a citation checker spot a wrong number?</h3>
-          <p>Scuba Cite caught 135 of 136 altered digits. It also flagged 23 of 24 accurate paraphrases.</p>
-          <a class="route" href="{{study:cite}}">See the false alarms</a>
-        </article>
-      </div>
-      <nav class="demos" aria-labelledby="demos">
-        <h3 id="demos">Interactive demos</h3>
-        <ul>
-{{demos}}
-        </ul>
-      </nav>
-    </div>
-  </section>
-
-  <section class="research" id="security" aria-labelledby="security-title">
-    <div class="shell summary">
-      <div class="section-head">
-        <h2 class="sc-section" id="security-title">{{initial:Security}}<span class="flame">.</span></h2>
-        <div class="sources">
-          <a class="sc-button route" href="{{securityPath}}">Read security reports</a>
-          <a class="route" href="/publishing/#security-reports">Report a security issue</a>
-        </div>
-      </div>
-      <div class="study security-study">
-        <div>
-          <h3>What does a security scan tell you?</h3>
-          <p>We scan software and its dependencies for vulnerabilities. A warning about a library doesn’t tell you which users are at risk.</p>
-          <p>We check which releases are affected, what the issue means for users and whether the patch fixes it.</p>
-        </div>
-        <div class="filter-study">
-          <h3>Can a coding assistant see your API keys?</h3>
-          <p>We recorded what Claude Code sent to a local test server. Scuba Filter removed test keys from successful file reads, but not from attachments or failed commands.</p>
-          <a class="route" href="{{securityPath}}#filter">Compare the five test cases</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
 {{navigator}}
-  <section class="research" id="blood" aria-labelledby="blood-title">
-    <div class="shell summary performance">
+  <section class="research" id="security" aria-labelledby="security-title">
+    <div class="shell summary reviews">
+      <h2 class="sc-section" id="security-title">Security {{initial:Reviews}}<span class="flame">.</span></h2>
       <div>
-        <h2 class="sc-section" id="blood-title">Blood benchmark<span class="flame">.</span></h2>
-        <p>How much time can a rewrite save? On one Mac, Agent Inflight read 32 tasks in <strong>{{bloodTime}}&nbsp;ms</strong> with Blood, down from {{pythonTime}}&nbsp;ms with Python. Both times include startup.</p>
-        <p>In a separate test, Scubadive Link’s direct Windows route took <a href="{{timingPath}}#link">62 ns longer</a> with Blood than with Rust.</p>
-        <div class="sources"><a class="sc-button route" href="{{timingPath}}">Read the benchmark</a><a class="route" href="{{timingPath}}#recount">Check the numbers</a></div>
+        <p>Tell us about the software you build or rely on. We can check it for security flaws, explain who could be affected and test your fixes.</p>
+        <div class="sources">
+          <a class="sc-button route" href="mailto:{{contact}}?subject=Scuba%20Labs%20security%20review">Ask about a review</a>
+          <a class="route" href="{{securityPath}}">Read our reports</a>
+          <a class="route" href="/publishing/#security-reports">Report an issue</a>
+        </div>
       </div>
-      {{bloodPlot}}
     </div>
   </section>
 
@@ -141,13 +62,77 @@
     </div>
   </section>
 
-  <section class="work sc-inked sc-stop" id="projects" aria-labelledby="work-title">
-    <div class="hold row"><div class="pin shell">
-      <h2 class="sc-section" id="work-title" data-rise>All projects<span class="flame">.</span></h2>
+  <section class="work" id="projects" aria-labelledby="work-title">
+    <div class="row shell">
+      <h2 class="sc-section" id="work-title">All projects<span class="flame">.</span></h2>
+      <details class="directory">
+        <summary>Jump to a project</summary>
+        <nav aria-label="Project index">
+{{directory}}
+        </nav>
+      </details>
 {{first}}
-    </div></div>
+    </div>
 {{rows}}
 {{also}}
+  </section>
+
+  <section class="research sc-stop" id="research" aria-labelledby="research-title">
+    <div class="shell summary">
+      <h2 class="sc-section" id="research-title">{{initial:AI research}}<span class="flame">.</span></h2>
+      <div class="study" id="scuba-decide">
+        <figure class="evidence">
+          <img src="{{asset:cyclist.svg}}" width="560" height="288" alt="A lone cyclist lifts the front wheel of his bike.">
+          <figcaption>
+            <dl>
+              <dt>Source</dt><dd>“{{premise}}”</dd>
+              <dt>Claim</dt><dd>“{{claim}}”</dd>
+            </dl>
+            <p>Example {{pairNumber}} from <a href="{{dataset}}">SNLI</a> · <a href="{{dataLicense}}">CC BY-SA 4.0</a></p>
+          </figcaption>
+        </figure>
+        <div class="comparison">
+          <h3>Was there a crowd?</h3>
+          <p>The source never says. The models saw only the two sentences.</p>
+          <fieldset class="model-choice" hidden>
+            <legend>Compare models</legend>
+            <label><input type="radio" name="model" value="{{smallModel}}" checked><span>{{smallModel}}</span></label>
+            <label><input type="radio" name="model" value="{{largeModel}}"><span>{{largeModel}}</span></label>
+          </fieldset>
+          <div class="replay" aria-live="polite" aria-atomic="true">
+{{replay}}
+          </div>
+          <div class="case-prints" hidden>
+            <p>Each square is one claim.</p>
+{{casePrints}}
+          </div>
+          <div class="sources">
+            <a class="sc-button route" data-inspect href="{{paperPath}}#examples">Explore all {{sample}} claims</a>
+            <a class="route" href="{{paperPath}}">Read the study</a>
+          </div>
+        </div>
+      </div>
+      <div class="notes">
+        <article id="search">
+          <h3>Finding research papers</h3>
+          <p>Scuba Research found the right paper in the first ten results for <strong>27 of 30 questions</strong>.</p>
+          <p>Some questions used words from the paper’s title.</p>
+          <a class="route" href="{{study:search}}">See the search results</a>
+        </article>
+        <article id="cite">
+          <h3>Checking numbers against a source</h3>
+          <p>Scuba Cite caught <strong>135 of 136 changed digits</strong>.</p>
+          <p>It also flagged <strong>23 of 24 rewrites</strong> that kept the original meaning.</p>
+          <a class="route" href="{{study:cite}}">See what Cite flagged</a>
+        </article>
+      </div>
+      <nav class="demos" aria-labelledby="demos">
+        <h3 id="demos">Interactive demos</h3>
+        <ul>
+{{demos}}
+        </ul>
+      </nav>
+    </div>
   </section>
 
   <div class="last sc-stop">

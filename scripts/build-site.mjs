@@ -40,6 +40,7 @@ const css = ['design-system/tokens.css', 'design-system/base.css', 'design-syste
 const divers = readFileSync(join(root, 'site/crew.png')).readUInt32BE(16) / 80; if (divers < listed.length || !css.includes(`--all:${divers};`)) throw new Error(`site/crew.png has ${divers} divers for ${listed.length} projects, and site.css counts them in --all`);
 asset('site.css', css);
 asset('site.js', text('site/site.js'));
+asset('reader.js', text('site/reader.js'));
 for (const [key, info] of demos) {
   asset(`${key}.css`, text(`site/${key}.css`));
   if (info.module) asset(info.module, text(`site/${info.module}`));
@@ -109,15 +110,14 @@ const card = (id, feature) => {
           <p class="hoist tape" aria-hidden="true">${projectSignal(id)}${hoist(name)}</p>
           <div class="in"><h4><a href="${esc(p.links[0][1])}">${open}</a></h4>
           <p class="say">${marked(p)}</p>
-          <ul class="links">${links}${p.status && p.status !== 'Released' ? `<li class="state sc-mono">${esc(p.status)}</li>` : ''}</ul></div><canvas class="over" aria-hidden="true"></canvas></article>`;
+          <ul class="links">${links}${p.status && p.status !== 'Released' ? `<li class="state sc-mono">${esc(p.status)}</li>` : ''}</ul></div></article>`;
 };
-// A row is what stands in a wide window at one time. The first one also has the title of the part, and each group has its name over its first row.
 const title = (g) => `      <h3 class="group sc-mono caps">${esc(g.name)}</h3>\n`;
 const cards = (ids, kind) => `      <div class="cards ${kind}">\n${ids.map((id) => card(id, kind === 'one')).join('\n')}\n      </div>`;
-const row = (g, i, ids, end) => `    <div class="hold row${end ? ' end' : ''}"><div class="pin shell">\n${i ? '' : title(g)}${cards(ids, ids.length === 2 ? 'pair' : 'trio')}\n    </div></div>`;
+const row = (g, i, ids, end) => `    <div class="row shell${end ? ' end' : ''}">\n${i ? '' : title(g)}${cards(ids, ids.length === 2 ? 'pair' : 'trio')}\n    </div>`;
 // Pair numbers and both models’ answers come from the same saved predictions as the research note.
 const [one, two] = ask.models, right = ask.pairs.map((p) => p[0]).join(''), wrongs = (said) => [...said].filter((a, i) => a !== '?' && a !== right[i]).length, asks = (said) => [...said].filter((a) => a === '?').length, shown = ask.pairs.findIndex((p) => p[2] === ask.shown);
-if (one.alone[shown] === right[shown] || one.said[shown] !== '?' || two.said[shown] !== right[shown]) throw new Error('the pair on the page does not tell the story: wrong alone, asked with Scuba Decide, right with the bigger model');
+if (right[shown] !== 'n' || one.alone[shown] !== 'y' || one.said[shown] !== '?' || two.alone[shown] !== 'n' || two.said[shown] !== 'n') throw new Error('The cyclist example needs a mistaken yes held for review and a correct no kept by the larger model.');
 const fewerErrors = wrongs(one.alone) - wrongs(one.said);
 const outcomes = (model, errors) => {
   const cells = (said, label) => {
@@ -128,21 +128,16 @@ const outcomes = (model, errors) => {
   };
   return `          <tbody>\n${cells(model.alone, esc(model.name))}\n${cells(model.said, `${esc(model.name)} <span>+ Decide</span>`)}\n          </tbody>`;
 };
+const decide = `<a href="${esc(site.projects['scuba-decide'].links[0][1])}">Scuba&nbsp;Decide</a>`;
 // Follow the same claim through both policies. A referral has no correctness label.
 const comparison = (model) => {
-  const answer = (prediction) => {
-    const status = prediction === '?' ? 'Left unanswered' : prediction === right[shown] ? 'Correct' : 'Incorrect';
-    return `<dd>${labels[prediction]}<span>${status}</span></dd>`;
-  };
+  const verdict = model.alone[shown] === 'y' ? 'accepted' : 'rejected';
+  const action = model.said[shown] === '?' ? 'sent it for review' : 'kept that answer';
   const before = wrongs(model.alone), after = wrongs(model.said), deferred = asks(model.said);
-  const fewerRight = deferred - (before - after);
+  const answered = right.length - deferred;
   return `            <article aria-label="${esc(model.name)}">
-              <h4>${esc(model.name)}</h4>
-              <dl class="decision-flow">
-                <div><dt>Model alone</dt>${answer(model.alone[shown])}</div>
-                <div><dt>With Scuba Decide</dt>${answer(model.said[shown])}</div>
-              </dl>
-              <p>Across ${right.length} claims, wrong answers fell from <strong>${before} to ${after}</strong>. The rule left <strong>${deferred} for review</strong> and returned ${fewerRight} fewer correct answers.</p>
+              <p><strong>${esc(model.name)} ${verdict} the claim.</strong> ${decide} ${action}.</p>
+              <p>Across ${right.length} claims, wrong answers fell from <strong>${before} to ${after}</strong>. Scuba&nbsp;Decide returned ${answered} answers and sent <strong>${deferred} claims for review</strong>.</p>
             </article>`;
 };
 const rows = site.groups.flatMap((g, n) => { if (g.scene) return []; const list = n ? g.projects : g.projects.slice(1); let at = 0; const all = g.rows.map((k, i) => row(g, n ? i : i + 1, list.slice(at, at += k), i === g.rows.length - 1)); if (at !== list.length) throw new Error(`${g.id}: the rows hold ${at} of ${list.length} projects`); return all; });
@@ -175,12 +170,12 @@ const values = {
   smallModel: esc(one.name), largeModel: esc(two.name),
   results: table(`Same ${right.length} claims, two ways to answer`, ['Right', 'Wrong', 'Review']),
   errors: table('Wrong answers by type', ['Wrong yes', 'Wrong no'], true),
-  replay: ask.models.map(comparison).join('\n'), decideSource: site.projects['scuba-decide'].links[0][1],
+  replay: ask.models.map(comparison).join('\n'),
   casePrints: ask.models.map((model) => decisionPrint({ pairs: ask.pairs, models: [model] }, { columns: 40, inspect: `${paper.path}#examples` })).join('\n'),
   paperPath: paper.path, securityPath: site.pages.security.path, edition, version: paper.version,
-  demos: demos.map(([, info]) => `          <li><a class="route" href="${esc(info.path)}"><strong>${esc(info.title)}</strong><span>${esc(info.demo)}</span></a></li>`).join('\n'),
+  demos: demos.map(([, info]) => `          <li><strong>${esc(info.title)}</strong><a class="route" href="${esc(info.path)}">${esc(info.demo)}</a></li>`).join('\n'),
   dataHash: sha(saved), scriptHash: sha(script), dataset: ask.from[1], dataLicense: ask.from[3],
-  ...bloodTimings(pairs.toString('utf8')), timingPath: timing.path, timingEdition, timingHash: sha(pairs), recountHash: sha(recount),
+  ...bloodTimings(pairs.toString('utf8')), timingEdition, timingHash: sha(pairs), recountHash: sha(recount),
   question: esc(ask.question), initialErrors: wrongs(one.alone), reviews: asks(one.said),
   ...small, largeDeferredErrors: largeModel.deferredErrors, largeDeferredRight: largeModel.deferredRight,
   largeCorrected: largeModel.corrected, largeBroken: largeModel.broken,
@@ -197,9 +192,10 @@ const values = {
     if (!listed.includes(id)) throw new Error(`Unknown project for ${task}: ${id}`);
     return `      <li><a class="jump" href="#${id}" data-d="${mark[id].print ?? mark[id].geometry}"><span>${esc(task)}</span><small>${projectSignal(id)}${esc(mark[id].name)}</small></a></li>`;
   }).join('\n'),
+  directory: listed.map((id) => `          <a href="#${id}">${glyph(id)}${esc(mark[id].name)}</a>`).join('\n'),
   first: `${title(site.groups[0])}${cards(site.groups[0].projects.slice(0, 1), 'one')}`,
   rows: rows.join('\n'),
-  also: `    <div class="hold also"><div class="pin shell">\n      <h3 class="lead">${esc(site.also.name)}</h3>\n      <ul>${site.also.links.map(([name, n, url]) => `<li><a href="${esc(url)}"><span>${esc(name).replace(/[LERA](?=[AZ])/gi, '<span class="sc-open">$&</span>')}</span> <mark class="sc-mark">${n} merged</mark></a></li>`).join('')}</ul>\n    </div></div>`,
+  also: `    <div class="also shell">\n      <h3 class="lead">${esc(site.also.name)}</h3>\n      <ul>${site.also.links.map(([name, n, url]) => `<li><a href="${esc(url)}"><span>${esc(name).replace(/[LERA](?=[AZ])/gi, '<span class="sc-open">$&</span>')}</span> <mark class="sc-mark">${n} merged</mark></a></li>`).join('')}</ul>\n    </div>`,
 };
 const render = (path, local = {}) => text(path).replace(/\{\{([^}]+)\}\}/g, (all, key) => {
   if (key.startsWith('initial:')) {
@@ -231,16 +227,19 @@ for (const [key, info] of Object.entries(site.pages)) {
   const script = study ? 'inspect.js' : info.module;
   const date = new Date(info.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   const outline = [];
-  const content = render(`site/${key}.html`, { date }).replace(/<h2(?: id="([^"]+)")?>([^<]+)<\/h2>/g, (_, id, label) => {
+  const body = render(`site/${key}.html`, { date });
+  const [stage, notes] = info.demo ? body.split('<!-- notes -->') : ['', body];
+  const content = notes.replace(/<h2(?: id="([^"]+)")?>([^<]+)<\/h2>/g, (_, id, label) => {
     const anchor = id ?? label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
     outline.push(`<a href="#${anchor}">${label}</a>`);
     return `<h2 id="${anchor}">${label}</h2>`;
   });
   writePage(`${info.path}index.html`, render('site/page.html', {
-    head: head(info), header, footer: footer('reader-end'), heading: esc(info.title), content,
+    head: head(info), header, footer: footer('reader-end'), heading: esc(info.title), content, stage,
     kind: info.demo ? 'Interactive demo' : info.version ? `Research note · Recount v${info.version}` : 'Scuba Labs', isoDate: info.date, date,
     illustration: study ? `<div class="print"><p>${esc(one.name)} + Decide</p>${decisionPrint(ask)}</div>` : info === timing ? values.bloodPlot : '',
     extras: [
+      `<script type="module" src="${assets['reader.js']}"></script>`,
       info.demo ? `<link rel="stylesheet" href="${assets[`${key}.css`]}">` : '',
       script ? `<script type="module" src="${assets[script]}"></script>` : '',
     ].filter(Boolean).join('\n'),
